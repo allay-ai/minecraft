@@ -2,6 +2,10 @@
 
 The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field.
 
+## 6.38.5
+
+- ⬆️ Updated Fabric API to 0.167.0, NeoForge to 26.3.0.118, paper-api to build 271, Plan's API to 5.9-R1.4, and Open Parties and Claims' API to 0.34.1.
+
 ## 6.38.4
 
 - ⬆️ Updated NeoForge to 26.3.0.115, paper-api to build 259, and Flan's API to 1.12.9.
