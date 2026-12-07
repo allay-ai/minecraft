@@ -20,7 +20,7 @@ dependencies {
   // Shaded and relocated: bStats refuses to run from its own package.
   implementation("org.bstats:bstats-bukkit:3.2.1")
   compileOnly("me.clip:placeholderapi:2.12.3")
-  compileOnly("com.djrapitops:plan-api:5.9-R1.4")
+  compileOnly("com.djrapitops:plan-api:5.9-R1.5")
   // WorldAPI 4.5.0 and newer bring these classes: Allay's numbers show at /extensions/allay when it runs.
   compileOnly("com.mairwunnx:worldapi-expansion:2.1.0")
   compileOnly("com.github.GriefPrevention:GriefPrevention:16.18.8") { isTransitive = false }
