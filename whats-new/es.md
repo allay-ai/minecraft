@@ -6,7 +6,6 @@ Resúmenes breves de cada versión de Allay para jugadores y dueños de servidor
 
 - Tras una actualización, Allay cuenta una vez a los operadores qué hay de nuevo, con un enlace a todos los cambios.
 - Cuando sale un Allay más nuevo, los operadores se enteran una vez, con lo que trae y un enlace para descargarlo.
-- Dueños de servidores: ui.whats_new y releases.check en config.yml desactivan los mensajes. El permiso allay.notify.updates decide quién los ve.
 
 ## 6.38.2
 

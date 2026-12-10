@@ -6,7 +6,6 @@ Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Da
 
 - Nach einem Update erzählt Allay Operatoren einmal, was neu ist, mit einem Link zu allen Änderungen.
 - Wenn ein neueres Allay erscheint, erfahren Operatoren es einmal, mit dem, was es bringt, und einem Download-Link.
-- Serverbetreiber: ui.whats_new und releases.check in config.yml schalten die Nachrichten aus. Die Berechtigung allay.notify.updates bestimmt, wer sie sieht.
 
 ## 6.38.2
 
