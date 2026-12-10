@@ -1,9 +1,12 @@
 package chat.allay.fabric.gametest
 
 import chat.allay.core.Permissions
+import chat.allay.core.SealedFile
+import chat.allay.core.Updates
 import chat.allay.core.tools.TrailClock
 import chat.allay.fabric.client.AllayClient
 import chat.allay.modcore.Mod
+import chat.allay.modcore.ModPlayer
 import chat.allay.modcore.Perms
 import chat.allay.modcore.tools.Trails
 
@@ -11,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
 import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.client.gui.components.ChatComponent
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngleState
 import net.minecraft.core.BlockPos
 import net.minecraft.core.GlobalPos
@@ -19,6 +23,8 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.storage.LevelResource
 import net.minecraft.world.phys.Vec3
+import java.io.File
+import java.nio.file.Files
 
 /**
  * A real client in a fresh singleplayer world: Allay starts on the game's own server as `integrated`, keeps the
@@ -50,6 +56,10 @@ class SingleplayerClientTest : FabricClientGameTest {
       check(context.computeOnClient<Boolean, RuntimeException> { !AllayClient.mine() }) { "the mod in the game answers instead of the game's own server" }
       world.server.runCommand("allay status")
       context.waitTicks(20)
+      whatsNew(context, world, "en")
+      context.runOnClient<RuntimeException> { it.player!!.connection.sendCommand("allay language ru") }
+      context.waitTicks(20)
+      whatsNew(context, world, "ru")
       compassInTheNether(context, world)
     }
 
@@ -61,6 +71,37 @@ class SingleplayerClientTest : FabricClientGameTest {
         check(!local) { "the mod in the player's game answered for a server that has Allay" }
       }
     }
+  }
+
+  /**
+   * “What's new” reaches the world's owner, who needs no operator rights for it: this jar's own summaries as if the world
+   * ran 6.38.0 before 6.39.0, and a made-up 6.40.0 as the newest release. The screenshots show both messages, in
+   * [language], for a look by eye.
+   */
+  private fun whatsNew(context: ClientGameTestContext, world: TestSingleplayerContext, language: String) {
+    context.runOnClient<RuntimeException> { it.gui.hud.chat.clearMessages(false) }
+    val newest = """{"releases":[{"version":"6.40.0","new":4,"improved":0,"fixed":7,"points":{
+      "en":["A server panel in the browser: spending, players, and the license on allay.chat.","Allay tells you what's new after an update."],
+      "ru":["Панель сервера в браузере: траты, игроки и лицензия на allay.chat.","Allay сам пишет, что нового, после обновления."]}}]}"""
+    val (may, latest) = world.server.computeOnServer<Pair<Boolean, String?>, RuntimeException> { server ->
+      val allay = Mod.allay!!
+      val folder = Files.createTempDirectory("allay-whats-new").toFile()
+      File(folder, Updates.FILE).writeText("""{"announced":"6.38.0","previous":"6.38.0"}""")
+      val sealed = SealedFile(File(folder, Updates.SEALED), { "client test" }, "allay whats-new test", allay.platform.log)
+      val updates = Updates(allay.platform, allay.locales, { allay.config }, allay.buttons, sealed, version = "6.39.0", folder = folder) { newest }
+      updates.start(installed = true)
+      updates.check()
+      val owner = ModPlayer(server.playerList.players.single())
+      updates.joined(owner)
+      owner.can(Permissions.NOTIFY_UPDATES) to updates.latest?.to
+    }
+    check(may) { "the world's owner doesn't get what's new" }
+    check(latest == "6.40.0") { "the newer release isn't found: $latest" }
+    context.waitTicks(100)
+    context.runOnClient<RuntimeException> { it.gui.openChatScreen(ChatComponent.ChatMethod.MESSAGE) }
+    context.waitTicks(5)
+    context.takeScreenshot("allay-whats-new-$language")
+    context.runOnClient<RuntimeException> { it.gui.setScreen(null) }
   }
 
   /**
