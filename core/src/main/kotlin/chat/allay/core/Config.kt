@@ -67,6 +67,12 @@ class Config(private val config: YamlConfig, private val pluginVersion: String) 
       .filterKeys { !it.equals("X-Plugin-Version", ignoreCase = true) }
   }
 
+  /** Whether and where Allay looks for a newer release (since 6.39). */
+  val releases = Releases() ; inner class Releases {
+    val check = config.boolean("releases.check", true)
+    val url = config.string("releases.url", Updates.LATEST).trim().ifEmpty { Updates.LATEST }
+  }
+
   val ui = UI() ; inner class UI {
     val actionBarEnabled = config.boolean("ui.action_bar.enabled", true)
     val spinnerFrames = config.string("ui.action_bar.spinner", "·✢✳✶✻✽")

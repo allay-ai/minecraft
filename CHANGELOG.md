@@ -7,6 +7,7 @@ The “Release” workflow takes the notes for a version from its section here, 
 ### New
 
 - 📰 **What's new after an update.** At their first join after an update, operators see what it brought: how many new features, improvements, and fixes, the main points in their language, and **[Full list]**, every change on GitHub. Skipped versions add up into one message, and each player sees it once. In singleplayer and a LAN world the world's owner sees it. **[Don't show again]** stops it for that player, `ui.whats_new: false` for everyone, and `allay.notify.updates` decides who gets it. The log gets one line at the first start of a new version. A fresh install says nothing.
+- 📬 **A newer Allay is news too.** At start and every 12 hours Allay reads the newest release's `whats-new.json` from GitHub, off the server thread. A newer version gets one line in the log, and the same operators hear of it once at their next join: what every version since theirs adds up to, its main points, and **[Download]**. A network error or a firewall says nothing. `releases.check: false` never asks, since GitHub sees the server's address, and `releases.url` takes a mirror of the file. Each release now carries its `whats-new.json`.
 
 ## 6.38.6
 

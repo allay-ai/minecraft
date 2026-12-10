@@ -211,6 +211,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     }
     log.info("Allay ${platform.version} is on")
     updates.start(installed)
+    updates.watch()
   }
 
   /** Reads `config.yml` and the languages, and builds everything that depends on them; `/allay reload` runs it again. */
@@ -268,6 +269,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     if (::game.isInitialized) game.stop()
     if (::reminders.isInitialized) reminders.cancelAll()
     watch?.stop()
+    if (::updates.isInitialized) updates.stop()
     // Before the scope goes: what changed is sent, or sealed into the spool for the next start.
     if (::data.isInitialized) data.stop(SHUTDOWN_MS)
     if (::history.isInitialized) history.stop(SHUTDOWN_MS)

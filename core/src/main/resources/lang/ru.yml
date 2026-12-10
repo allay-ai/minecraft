@@ -1072,6 +1072,9 @@ chat_history:
 whats_new:
   title: "&8※ Allay обновился до {version}: {changes}"
   title_since: "&8※ Allay обновился с {from} до {version}: {changes}"
+  out: "&8※ Вышел Allay {version}, на сервере {current}: {changes}"
+  download: "&7[Скачать]"
+  download_hover: "&7Релиз на GitHub со всеми изменениями"
   new: "{n} {n|новая возможность|новые возможности|новых возможностей}"
   improved: "{n} {n|улучшение|улучшения|улучшений}"
   fixed: "{n} {n|исправление|исправления|исправлений}"

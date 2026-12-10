@@ -373,6 +373,15 @@ time:
 # false turns off bStats metrics (bstats.org) at the next start. Paper and Spigot only.
 metrics: true
 
+# Whether a newer Allay is out: at start and every 12 hours, Allay reads the newest
+# release's whats-new.json from GitHub, off the server thread. A newer version gets one
+# line in the log, and players with allay.notify.updates hear of it once at their next
+# join (ui.whats_new). GitHub sees this server's address; false never asks.
+releases:
+  check: true
+  # Where to read it: a mirror of the same file works, for a server without GitHub.
+  url: "https://github.com/allay-ai/minecraft/releases/latest/download/whats-new.json"
+
 # Commands /askx may never run, whatever the request. Who may use the commands is up to
 # permissions: allay.ask, allay.askall, allay.chat, and allay.automation (everyone by default),
 # allay.askx, allay.askall.nocooldown, and allay.reload (operators).

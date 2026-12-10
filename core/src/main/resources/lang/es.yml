@@ -1072,6 +1072,9 @@ chat_history:
 whats_new:
   title: "&8※ Allay se actualizó a {version}: {changes}"
   title_since: "&8※ Allay se actualizó de {from} a {version}: {changes}"
+  out: "&8※ Salió Allay {version}, este servidor tiene {current}: {changes}"
+  download: "&7[Descargar]"
+  download_hover: "&7La versión en GitHub, con todos los cambios"
   new: "{n} {n|novedad|novedades}"
   improved: "{n} {n|mejora|mejoras}"
   fixed: "{n} {n|corrección|correcciones}"

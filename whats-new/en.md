@@ -5,7 +5,8 @@ Short summaries of each Allay version for players and server owners, shown in th
 ## 6.39.0
 
 - After an update, Allay tells operators once what’s new, with a link to every change.
-- Server owners: turn it off with ui.whats_new in config.yml. The allay.notify.updates permission decides who sees it.
+- When a newer Allay is out, operators hear of it once, with what it brings and a download link.
+- Server owners: ui.whats_new and releases.check in config.yml turn the messages off. The allay.notify.updates permission decides who sees them.
 
 ## 6.38.2
 

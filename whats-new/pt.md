@@ -5,7 +5,8 @@ Resumos curtos de cada versão do Allay para jogadores e donos de servidores, mo
 ## 6.39.0
 
 - Depois de uma atualização, o Allay conta uma vez aos operadores o que há de novo, com um link para todas as mudanças.
-- Donos de servidores: desative com ui.whats_new no config.yml. A permissão allay.notify.updates decide quem vê.
+- Quando sai um Allay mais novo, os operadores ficam sabendo uma vez, com o que ele traz e um link para baixar.
+- Donos de servidores: ui.whats_new e releases.check no config.yml desligam as mensagens. A permissão allay.notify.updates decide quem as vê.
 
 ## 6.38.2
 

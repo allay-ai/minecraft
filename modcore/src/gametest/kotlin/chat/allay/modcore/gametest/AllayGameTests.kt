@@ -105,10 +105,14 @@ class AllayGameTests {
       WhatsNew.Release("6.38.0", new = 1, improved = 1, fixed = 0, points = mapOf("en" to listOf("Older point"))),
     )
     val sealed = SealedFile(File(folder, Updates.SEALED), { "game test" }, "allay whats-new test", allay.platform.log)
-    val updates = Updates(allay.platform, allay.locales, { allay.config }, allay.buttons, sealed, releases, "6.39.0", folder)
+    // And GitHub's newest release is 6.40.0.
+    val newest = """{"releases":[{"version":"6.40.0","new":1,"improved":0,"fixed":0,"points":{"en":["Out point"]}}]}"""
+    val updates = Updates(allay.platform, allay.locales, { allay.config }, allay.buttons, sealed, releases, "6.39.0", folder) { newest }
     File(folder, Updates.FILE).writeText("""{"announced":"6.37.0","previous":"6.36.0"}""")
     updates.start(installed = true)
     equal(helper, updates.baseline, "6.37.0", "what a reader without a record saw")
+    updates.check()
+    equal(helper, updates.latest?.to, "6.40.0", "the newer release")
     val operator = survivor(helper)
     val players = helper.level.server.playerList
     // The test server's own level for operators is no level at all, so the test names a game master's.
@@ -123,7 +127,9 @@ class AllayGameTests {
       equal(helper, titles, listOf("※ Allay updated from 6.37.0 to 6.39.0: 3 new features, 1 improvement, 1 fix"), "the operator's title")
       helper.assertTrue(" • Newest point" in operator.chat && " • Older point" in operator.chat, "the points, newest first: ${operator.chat}")
       helper.assertTrue(operator.chat.any { "[Full list]" in it && "[Don't show again]" in it }, "the buttons: ${operator.chat}")
-      helper.assertTrue(player.chat.none { "Allay updated" in it }, "a player without allay.notify.updates sees nothing")
+      equal(helper, operator.chat.filter { "is out" in it }, listOf("※ Allay 6.40.0 is out, this server runs 6.39.0: 1 new feature"), "the newer release, once")
+      helper.assertTrue(" • Out point" in operator.chat && operator.chat.any { "[Download]" in it }, "its point and the download: ${operator.chat}")
+      helper.assertTrue(player.chat.none { "Allay updated" in it || "is out" in it }, "a player without allay.notify.updates sees nothing")
       players.deop(NameAndId(operator.gameProfile))
       operator.discard()
       player.discard()
