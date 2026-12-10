@@ -43,7 +43,7 @@ abstract class WhatsNew : DefaultTask() {
   @get:Input
   abstract val languages: SetProperty<String>
 
-  /** The version a release builds, empty for a dev build. */
+  /** The version a build makes: X.Y.Z for a release, empty or dev-<sha> otherwise. */
   @get:Input
   abstract val release: Property<String>
 
@@ -102,7 +102,8 @@ abstract class WhatsNew : DefaultTask() {
       counts[version] = kinds.take(3).associateWith { points[it]?.size ?: 0 }
     }
     val release = release.get()
-    if (release.isNotEmpty() && sections(log.readText()).none { it.first == release })
+    // Only a release has a section of its own: CI's dev-<sha> builds don't.
+    if (Regex("""\d+\.\d+\.\d+""").matches(release) && sections(log.readText()).none { it.first == release })
       problems += "CHANGELOG.md has no “## $release” section for this release"
 
     val shown = counts.filterValues { it.values.sum() > 0 }.keys
