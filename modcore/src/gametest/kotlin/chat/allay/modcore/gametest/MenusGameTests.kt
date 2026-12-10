@@ -300,6 +300,12 @@ class MenusGameTests {
     click(player, 12, 0, ContainerInput.PICKUP)
     equal(helper, allay.languages.chosen(audience), first, "the language picked")
     equal(helper, back, 1, "back to the settings")
+    // The typed command picks a language too, and then hands the choice back.
+    val commands = helper.level.server.commands
+    commands.performPrefixedCommand(player.createCommandSourceStack(), "allay language ru")
+    equal(helper, allay.languages.chosen(audience), "ru", "the language typed")
+    commands.performPrefixedCommand(player.createCommandSourceStack(), "allay language auto")
+    equal(helper, allay.languages.chosen(audience), null, "back to automatic")
     allay.languages.choose(audience, null)
     done(helper, player)
   }

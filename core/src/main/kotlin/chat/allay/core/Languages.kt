@@ -20,8 +20,11 @@ class Languages(private val locales: Locales, private val settings: PlayerSettin
     else lang.send(player, "messages.language_set", "language" to name(code))
   }
 
-  /** `/allay language <code|auto>`; false when there's no such language. */
-  fun choose(player: PlayerAudience, typed: String): Boolean {
+  /**
+   * `/allay language <code|auto>`; false when there's no such language. A name of its own: as an overload of [choose],
+   * Kotlin picked it again for a known code, and the command ran until the stack overflowed.
+   */
+  fun typed(player: PlayerAudience, typed: String): Boolean {
     val wanted = LocaleResolver.normalize(typed)
     if (wanted == "auto") return true.also { choose(player, null) }
     val code = locales.codes.firstOrNull { it == wanted } ?: locales.codes.firstOrNull { it == wanted.substringBefore('_') } ?: return false

@@ -35,7 +35,7 @@ class Commands(private val allay: Allay<*>) {
       word == "language" || word == "lang" -> when {
         player == null -> lang.send(sender, "messages.players_only")
         args.size == 1 -> allay.game.languages(player)
-        args.size == 2 -> if (!allay.languages.choose(player, args[1])) lang.send(sender, "messages.language_unknown", "code" to args[1], "codes" to (allay.languages.codes() + "auto").joinToString(", "))
+        args.size == 2 -> if (!allay.languages.typed(player, args[1])) lang.send(sender, "messages.language_unknown", "code" to args[1], "codes" to (allay.languages.codes() + "auto").joinToString(", "))
         else -> usage(sender, lang)
       }
       word == "chat" || word == "hints" -> when {
