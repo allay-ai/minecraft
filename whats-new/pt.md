@@ -2,6 +2,11 @@
 
 Resumos curtos de cada versão do Allay para jogadores e donos de servidores, mostrados no jogo depois de uma atualização. Todas as mudanças estão no CHANGELOG.md.
 
+## 6.39.0
+
+- Depois de uma atualização, o Allay conta uma vez aos operadores o que há de novo, com um link para todas as mudanças.
+- Donos de servidores: desative com ui.whats_new no config.yml. A permissão allay.notify.updates decide quem vê.
+
 ## 6.38.2
 
 - A prévia de uma construção aparece com blocos reais que só você vê, e dá para esbarrar nas paredes dela.

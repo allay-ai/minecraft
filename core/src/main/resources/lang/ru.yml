@@ -1067,3 +1067,17 @@ chat_history:
   reset_confirm: "&6Стереть историю чата Allay?\n&7Allay забудет всё, что хранит из чата этого сервера за последние 72 часа, у всех игроков. Сам чат останется как был. Точно? &f/allay chathistory reset confirm"
   reset_done: "&aИстория чата Allay стёрта: {count} {count|строка|строки|строк}."
   reset_failed: "&cНе получилось стереть историю чата ({error}). Попробуй через минуту."
+
+# Что нового после обновления, при следующем входе оператора (ui.whats_new). Пункты берутся из jar.
+whats_new:
+  title: "&8※ Allay обновился до {version}: {changes}"
+  title_since: "&8※ Allay обновился с {from} до {version}: {changes}"
+  new: "{n} {n|новая возможность|новые возможности|новых возможностей}"
+  improved: "{n} {n|улучшение|улучшения|улучшений}"
+  fixed: "{n} {n|исправление|исправления|исправлений}"
+  point: "&8 • {text}"
+  all: "&7[Весь список]"
+  all_hover: "&7Все изменения на GitHub"
+  hide: "&8[Не показывать]"
+  hide_hover: "&7Больше не сообщать об обновлениях Allay"
+  hidden: "&7Хорошо, об обновлениях больше не пишу. Они есть на GitHub: &fgithub.com/allay-ai/minecraft/releases"

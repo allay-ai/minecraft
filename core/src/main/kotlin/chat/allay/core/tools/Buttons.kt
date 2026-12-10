@@ -85,6 +85,9 @@ sealed interface Button {
   /** Stops the chat mode tip for good. */
   data class HideTips(override val label: String) : Button
 
+  /** Stops “What's new” after updates for this player (since 6.39). */
+  data class HideWhatsNew(override val label: String) : Button
+
   /** Stops the question named [request] while it waits for a lost backend; a question that ended since stays as it is. */
   data class StopQuestion(override val label: String, val request: String) : Button
 

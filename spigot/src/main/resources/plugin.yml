@@ -48,6 +48,9 @@ permissions:
   allay.admin:
     description: See and pay for Allay's model with /allay status and /allay link, see why a player got their language with /allay locale, export or erase a player's data with /allay privacy; hear about the subscription
     default: op
+  allay.notify.updates:
+    description: See what's new in Allay once after each update, at the next join
+    default: op
   allay.automation:
     description: Start automation agents that sort chests, smelt, brew, and craft near the base; each kind also needs its own permission
     default: true

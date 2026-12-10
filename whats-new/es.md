@@ -2,6 +2,11 @@
 
 Resúmenes breves de cada versión de Allay para jugadores y dueños de servidores, que el juego muestra tras una actualización. Todos los cambios están en CHANGELOG.md.
 
+## 6.39.0
+
+- Tras una actualización, Allay cuenta una vez a los operadores qué hay de nuevo, con un enlace a todos los cambios.
+- Dueños de servidores: desactívalo con ui.whats_new en config.yml. El permiso allay.notify.updates decide quién lo ve.
+
 ## 6.38.2
 
 - La vista previa de una construcción aparece con bloques reales que solo tú ves, y puedes chocar con sus paredes.

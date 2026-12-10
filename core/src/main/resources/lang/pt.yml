@@ -1066,3 +1066,17 @@ chat_history:
   reset_confirm: "&6Apagar o histórico do chat do Allay?\n&7O Allay esquece tudo o que guarda do chat deste servidor, as últimas 72 horas, de todos os jogadores. O chat em si continua igual. Certeza? &f/allay chathistory reset confirm"
   reset_done: "&aHistórico do chat do Allay apagado: {count} {count|linha|linhas}."
   reset_failed: "&cNão deu para apagar o histórico do chat ({error}). Tente de novo em um minuto."
+
+# Novidades depois de uma atualização, na próxima entrada de um operador (ui.whats_new). Os pontos vêm do jar.
+whats_new:
+  title: "&8※ O Allay foi atualizado para {version}: {changes}"
+  title_since: "&8※ O Allay foi atualizado de {from} para {version}: {changes}"
+  new: "{n} {n|novidade|novidades}"
+  improved: "{n} {n|melhoria|melhorias}"
+  fixed: "{n} {n|correção|correções}"
+  point: "&8 • {text}"
+  all: "&7[Lista completa]"
+  all_hover: "&7Todas as mudanças, no GitHub"
+  hide: "&8[Não mostrar mais]"
+  hide_hover: "&7Não avisar mais sobre as atualizações do Allay"
+  hidden: "&7Certo, não aviso mais sobre atualizações. Elas estão no GitHub: &fgithub.com/allay-ai/minecraft/releases"

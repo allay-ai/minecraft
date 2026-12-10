@@ -116,6 +116,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
   lateinit var announcements: Announcements; private set
   lateinit var consented: Consented; private set
   lateinit var ages: Ages; private set
+  /** “What's new” after an update; outlives `/allay reload`. */
+  lateinit var updates: Updates; private set
   lateinit var data: PlayerData; private set
   lateinit var settings: PlayerSettings; private set
   lateinit var zones: TimeZones; private set
@@ -149,6 +151,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
   private val log get() = platform.log
 
   fun enable() {
+    // Whether Allay ran here before, for “What's new”: a fresh install has nothing new to tell.
+    val installed = File(platform.shared, "config.yml").exists() || File(platform.shared, License.FILE).exists()
     saveDefaultConfig()
     // Both outlive /allay reload: the license file, and what operators already heard about the subscription.
     license = License(platform.shared)
@@ -157,6 +161,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     val secret = { config.server.token.ifEmpty { license.read() } }
     consented = Consented(SealedFile(File(platform.shared, Consented.FILE), secret, "allay consented v1", log), log)
     ages = Ages(SealedFile(File(platform.shared, Ages.FILE), secret, "allay ages v1", log), log)
+    updates = Updates(platform, locales, { config }, buttons, SealedFile(File(platform.shared, Updates.SEALED), secret, "allay whats-new v1", log))
     // Players' state in memory and what waits to be sent; the backend calls go to the service of the moment.
     data = PlayerData(
       backend = object : PlayerData.Backend {
@@ -205,6 +210,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
       game.agents?.joined(player)
     }
     log.info("Allay ${platform.version} is on")
+    updates.start(installed)
   }
 
   /** Reads `config.yml` and the languages, and builds everything that depends on them; `/allay reload` runs it again. */
@@ -238,7 +244,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
       if (catalog.download) scope.launch(Dispatchers.IO) { names.fetch(catalog.languages) }
     }
     clicks = Clicks(platform, config, locales, books, chat, buttons, game.buttons, { player, question, public -> handler.ask(player, question, Run.Mode.ASK, public) }, { memory },
-      { player, request -> handler.stop(player, request) }, { game.agents })
+      { player, request -> handler.stop(player, request) }, { game.agents }, { updates })
     memory = MemoryCommands(platform, locales, service, scope, buttons)
     privacy = PrivacyCommands(platform, config, locales, service, consents, settings, data, { game.forget(it); usage.forget(it) }, ages, scope) { game.stopAgents(it) }
     registerServer()
@@ -275,6 +281,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
   fun joined(player: PlayerAudience) {
     data.join(player.uuid)
     game.agents?.joined(player)
+    updates.joined(player)
   }
 
   fun quit(player: UUID) {

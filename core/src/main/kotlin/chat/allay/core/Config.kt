@@ -83,6 +83,8 @@ class Config(private val config: YamlConfig, private val pluginVersion: String) 
 
     val chatStatusEnabled = config.boolean("ui.chat_status.enabled", false)
     val bookAuthor = config.string("ui.book_author", "Allay")
+    /** “What's new” after an update for players with `allay.notify.updates`; the log's line stays. */
+    val whatsNew = config.boolean("ui.whats_new", true)
 
     val soundsEnabled = config.boolean("ui.sounds.enabled", true)
     val successSound = sound("success", 1.0, 1.0)

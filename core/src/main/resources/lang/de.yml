@@ -1067,3 +1067,17 @@ chat_history:
   reset_confirm: "&6Allays Chatverlauf löschen?\n&7Allay vergisst alles, was es vom Chat dieses Servers speichert, die letzten 72 Stunden, für alle Spieler. Der Chat selbst bleibt, wie er ist. Sicher? &f/allay chathistory reset confirm"
   reset_done: "&aAllays Chatverlauf ist gelöscht: {count} {count|Zeile|Zeilen}."
   reset_failed: "&cDer Chatverlauf ließ sich nicht löschen ({error}). Versuch es in einer Minute noch mal."
+
+# Was neu ist nach einem Update, beim nächsten Betreten eines Operators (ui.whats_new). Die Punkte kommen aus dem Jar.
+whats_new:
+  title: "&8※ Allay ist jetzt auf {version}: {changes}"
+  title_since: "&8※ Allay ist von {from} auf {version}: {changes}"
+  new: "{n} {n|Neuerung|Neuerungen}"
+  improved: "{n} {n|Verbesserung|Verbesserungen}"
+  fixed: "{n} {n|Fehlerbehebung|Fehlerbehebungen}"
+  point: "&8 • {text}"
+  all: "&7[Alle Änderungen]"
+  all_hover: "&7Jede Änderung, auf GitHub"
+  hide: "&8[Nicht mehr zeigen]"
+  hide_hover: "&7Keine Nachrichten mehr über Allays Updates"
+  hidden: "&7Alles klar, keine Nachrichten mehr über Updates. Sie stehen auf GitHub: &fgithub.com/allay-ai/minecraft/releases"

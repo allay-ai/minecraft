@@ -1,9 +1,13 @@
 package chat.allay.modcore.gametest
 
+import chat.allay.core.SealedFile
+import chat.allay.core.Updates
+import chat.allay.core.WhatsNew
 import chat.allay.core.tools.CLIENT_TOOLS
 import chat.allay.core.tools.OPERATOR_TOOLS
 import chat.allay.core.tools.ToolError
 import chat.allay.modcore.Mod
+import chat.allay.modcore.ModPlayer
 import chat.allay.modcore.gametest.Players.run
 import chat.allay.modcore.gametest.Players.survivor
 import chat.allay.modcore.tools.Tools
@@ -21,8 +25,13 @@ import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.permissions.LevelBasedPermissionSet
+import net.minecraft.server.players.NameAndId
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
+import java.io.File
+import java.nio.file.Files
+import java.util.Optional
 
 /** Allay on a real server with real players: the platform, the locator bar, marks, and books. */
 class AllayGameTests {
@@ -84,6 +93,42 @@ class AllayGameTests {
     asker.discard()
     other.discard()
     helper.succeed()
+  }
+
+  @GameTest(maxTicks = 120)
+  fun whatsNewReachesOperatorsOnceAVersion(helper: GameTestHelper) {
+    val allay = Mod.allay!!
+    // A jar of its own: 6.39.0 after 6.38.0, on a server that last ran 6.37.0.
+    val folder = Files.createTempDirectory("allay-whats-new").toFile()
+    val releases = listOf(
+      WhatsNew.Release("6.39.0", new = 2, improved = 0, fixed = 1, points = mapOf("en" to listOf("Newest point"))),
+      WhatsNew.Release("6.38.0", new = 1, improved = 1, fixed = 0, points = mapOf("en" to listOf("Older point"))),
+    )
+    val sealed = SealedFile(File(folder, Updates.SEALED), { "game test" }, "allay whats-new test", allay.platform.log)
+    val updates = Updates(allay.platform, allay.locales, { allay.config }, allay.buttons, sealed, releases, "6.39.0", folder)
+    File(folder, Updates.FILE).writeText("""{"announced":"6.37.0","previous":"6.36.0"}""")
+    updates.start(installed = true)
+    equal(helper, updates.baseline, "6.37.0", "what a reader without a record saw")
+    val operator = survivor(helper)
+    val players = helper.level.server.playerList
+    // The test server's own level for operators is no level at all, so the test names a game master's.
+    players.op(NameAndId(operator.gameProfile), Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty())
+    val player = survivor(helper, Vec3(2.5, 2.0, 1.5))
+    // A quick rejoin brings it once.
+    updates.joined(ModPlayer(operator))
+    updates.joined(ModPlayer(operator))
+    updates.joined(ModPlayer(player))
+    helper.succeedWhen {
+      val titles = operator.chat.filter { "Allay updated" in it }
+      equal(helper, titles, listOf("※ Allay updated from 6.37.0 to 6.39.0: 3 new features, 1 improvement, 1 fix"), "the operator's title")
+      helper.assertTrue(" • Newest point" in operator.chat && " • Older point" in operator.chat, "the points, newest first: ${operator.chat}")
+      helper.assertTrue(operator.chat.any { "[Full list]" in it && "[Don't show again]" in it }, "the buttons: ${operator.chat}")
+      helper.assertTrue(player.chat.none { "Allay updated" in it }, "a player without allay.notify.updates sees nothing")
+      players.deop(NameAndId(operator.gameProfile))
+      operator.discard()
+      player.discard()
+      folder.deleteRecursively()
+    }
   }
 
   @GameTest

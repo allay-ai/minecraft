@@ -2,6 +2,12 @@
 
 The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field. Since 6.37.0 each version sorts its points under “### New”, “### Improved”, “### Fixed”, and “### Updated” (dependencies), and Allay counts the first three in “What’s new”, the message operators get after an update. Its short summaries for players live in `whats-new/`.
 
+## 6.39.0
+
+### New
+
+- 📰 **What's new after an update.** At their first join after an update, operators see what it brought: how many new features, improvements, and fixes, the main points in their language, and **[Full list]**, every change on GitHub. Skipped versions add up into one message, and each player sees it once. In singleplayer and a LAN world the world's owner sees it. **[Don't show again]** stops it for that player, `ui.whats_new: false` for everyone, and `allay.notify.updates` decides who gets it. The log gets one line at the first start of a new version. A fresh install says nothing.
+
 ## 6.38.6
 
 ### Updated

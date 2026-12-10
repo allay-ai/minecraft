@@ -117,6 +117,10 @@ ui:
     animation_interval: 250   # Milliseconds between bursts
   chat_status:
     enabled: false            # Also say “asking the assistant…” in chat
+  # After an update, players with allay.notify.updates (operators by default) see what's
+  # new once, at their next join: the counts, the main points, and a link to every change.
+  # The log gets one line at the first start either way.
+  whats_new: true
   # The author of the books the assistant writes when a player asks for detail.
   book_author: "Allay"
   # Allay sounds like an allay. The game plays these quietly on its own, so a volume

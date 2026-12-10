@@ -28,6 +28,8 @@ class Clicks(
   private val stopQuestion: (PlayerAudience, String) -> Unit = { _, _ -> },
   /** The automation agents, for their stop buttons. */
   private val agents: () -> Agents? = { null },
+  /** “What's new” after updates, for its “don't show” button. */
+  private val updates: () -> Updates? = { null },
 ) {
   /** The buttons that reach into the game, on this platform. */
   interface Game {
@@ -175,6 +177,7 @@ class Clicks(
     is Button.TakeBook -> lang.text("buttons.hover.take_book", "title" to (books.find(player.uuid, button.book)?.title ?: ""))
     is Button.ChatMode -> lang.text("chat_mode.tip_enable_hover")
     is Button.HideTips -> lang.text("chat_mode.tip_hide_hover")
+    is Button.HideWhatsNew -> lang.text("whats_new.hide_hover")
     is Button.Reply -> lang.text("buttons.hover.reply")
     is Button.Pick -> lang.text("buttons.hover.pick_${button.action}")
     is Button.Undo -> lang.text("buttons.hover.undo")
@@ -208,6 +211,7 @@ class Clicks(
       is Button.Copy -> Unit
       is Button.ChatMode -> chat.set(player, true)
       is Button.HideTips -> chat.hints(player, false)
+      is Button.HideWhatsNew -> updates()?.hide(player)
       is Button.StopQuestion -> stopQuestion(player, button.request)
       is Button.StopAgent -> agents()?.stop(player, button.task) ?: lang.send(player, "automation.gone")
       else -> game.press(player, button)

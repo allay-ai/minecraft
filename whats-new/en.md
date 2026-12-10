@@ -2,6 +2,11 @@
 
 Short summaries of each Allay version for players and server owners, shown in the game after an update. CHANGELOG.md has every change.
 
+## 6.39.0
+
+- After an update, Allay tells operators once what’s new, with a link to every change.
+- Server owners: turn it off with ui.whats_new in config.yml. The allay.notify.updates permission decides who sees it.
+
 ## 6.38.2
 
 - A build’s preview stands as real blocks only you see, and you can walk into its walls.

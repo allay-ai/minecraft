@@ -1069,3 +1069,17 @@ chat_history:
   reset_confirm: "&6Erase Allay's chat history?\n&7Allay forgets everything it keeps of this server's chat, the last 72 hours, for every player. The chat itself stays as it was. Sure? &f/allay chathistory reset confirm"
   reset_done: "&aAllay's chat history is erased: {count} {count|line|lines}."
   reset_failed: "&cCouldn't erase the chat history ({error}). Try again in a minute."
+
+# What's new after an update, at an operator's next join (ui.whats_new). The points come from the jar.
+whats_new:
+  title: "&8※ Allay updated to {version}: {changes}"
+  title_since: "&8※ Allay updated from {from} to {version}: {changes}"
+  new: "{n} new {n|feature|features}"
+  improved: "{n} {n|improvement|improvements}"
+  fixed: "{n} {n|fix|fixes}"
+  point: "&8 • {text}"
+  all: "&7[Full list]"
+  all_hover: "&7Every change, on GitHub"
+  hide: "&8[Don't show again]"
+  hide_hover: "&7No more messages about Allay's updates"
+  hidden: "&7Got it, no more news about updates. They're on GitHub: &fgithub.com/allay-ai/minecraft/releases"

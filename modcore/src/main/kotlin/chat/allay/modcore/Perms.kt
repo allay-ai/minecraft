@@ -24,7 +24,7 @@ object Perms {
     return Mod.loader.permission(player, permission, fallback)
   }
 
-  private val OWNERS = setOf(Permissions.ADMIN, Permissions.RELOAD)
+  private val OWNERS = setOf(Permissions.ADMIN, Permissions.RELOAD, Permissions.NOTIFY_UPDATES)
 
   /** The player whose game runs this singleplayer world, opened to LAN or not. */
   fun owner(player: ServerPlayer): Boolean = player.level().server.let { !it.isDedicatedServer && it.isSingleplayerOwner(player.nameAndId()) }

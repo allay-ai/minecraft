@@ -2,6 +2,11 @@
 
 Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Das Spiel zeigt sie nach einem Update. Alle Änderungen stehen in CHANGELOG.md.
 
+## 6.39.0
+
+- Nach einem Update erzählt Allay Operatoren einmal, was neu ist, mit einem Link zu allen Änderungen.
+- Serverbetreiber: Schalte es mit ui.whats_new in config.yml aus. Die Berechtigung allay.notify.updates bestimmt, wer es sieht.
+
 ## 6.38.2
 
 - Die Vorschau eines Baus steht als echte Blöcke, die nur du siehst, und du läufst gegen ihre Wände.
