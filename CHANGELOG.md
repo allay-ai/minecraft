@@ -1,48 +1,71 @@
 # Changelog
 
-The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field.
+The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field. Since 6.37.0 each version sorts its points under “### New”, “### Improved”, “### Fixed”, and “### Updated” (dependencies), and Allay counts the first three in “What’s new”, the message operators get after an update. Its short summaries for players live in `whats-new/`.
 
 ## 6.38.6
+
+### Updated
 
 - ⬆️ Updated Kotlin to 2.5.0, Fabric API to 0.169.0, NeoForge to 26.3.0.119, paper-api to build 273, and Plan's API to 5.9-R1.5.
 
 ## 6.38.5
 
+### Updated
+
 - ⬆️ Updated Fabric API to 0.167.0, NeoForge to 26.3.0.118, paper-api to build 271, Plan's API to 5.9-R1.4, and Open Parties and Claims' API to 0.34.1.
 
 ## 6.38.4
+
+### Updated
 
 - ⬆️ Updated NeoForge to 26.3.0.115, paper-api to build 259, and Flan's API to 1.12.9.
 
 ## 6.38.3
 
+### Updated
+
 - ⬆️ Updated kotlinx-serialization to 1.13.0, Fabric API to 0.166.2, NeoForge to 26.3.0.103, paper-api to build 253, and the WorldAPI expansion library to 2.1.0.
 
 ## 6.38.2
 
+### New
+
 - 👻 **The preview stands as the build will.** It shows as full-size blocks only you see, the whole build at once, with no outlines over everything: the server tells your game a block stands there, and the world itself never changes. Where something of the world is in the way, a red box marks it. Your game takes the preview's blocks for solid, so you walk into its walls as into a real house; they go back to the world's own the moment you clear, move, or build it. Big builds no longer show only their nearest 1 500 blocks, and the preview costs the server no entities.
+
+### Improved
+
 - 📋 **The estimate is a chest.** Each material shows as its item, what's short first, with how many it takes, how many you have, and what's in your ender chest in its tooltip; what's all there shines. The top row sums it up: what's short in all, the hoe's and shovel's uses, the water bucket, what nobody can get, and the free heads. A long list goes on over pages.
 - ⛏️ **Drops as a player gets them.** Dirt, sand, and plants drop as by hand. Stone and ores drop only for a pickaxe from your sources that can mine them, the worst first, which wears for it, so diamond ore no longer vanishes under a wooden pickaxe's rules. Without one they break for nothing. A container's contents always come to you. Tools wear as in the game: Unbreaking spares uses, an unbreakable one never wears.
+- 🛠️ **No author's tools.** Command blocks, barriers, light, and structure blocks go as air, so the builder no longer asks what to build them with. The catalog dropped them too.
+- 📚 **A catalog looked over by hand.** Every build was tried in the game, and what didn't stand as a home or as a build for survival went out: 33 remain, from a watchtower to a baroque palace.
+- 📦 What finds no room falls at your feet every couple of seconds in full stacks, not one item at a time. Each broken block costs the build's speed, a felled tree too. The estimate counts your ender chest apart, since the builder takes from it only once you allow it. Paintings two blocks wide or tall hang where their author hung them, mirrored too. Builds nobody uses leave memory after `building.keep_minutes`, and a waiting builder remembers what it waits for and every spot in the way across a restart.
+
+### Fixed
+
 - ⏯️ **A skip or a swap lets a waiting builder go on.** Leaving out the block it waited for kept it waiting until its hours ran out. It now looks again at once, past skipped kinds and what stands already.
 - 🚫 **A build is made of blocks you pay for.** A swap to water, lava, fire, or a free head is refused: they placed for nothing, an endless source of lava buckets. A swap names a block the build has, and the builder checks that too.
 - 🧱 **Builds look as their authors saved them.** 1.13's stone slab goes up as today's smooth stone slab. Signs keep their text from any version: 1.13's four lines and the JSON of 1.20 to 1.21.4 read as plain text. A stone floor sunk into a hillside goes up as stone: only the lot's own ground stays as the world's, and any of the world's own solid ground counts there, sandstone and terracotta too. Doors an old conversion stacked half on half come whole.
 - 📏 **Within the world's height.** A preview too high or too low moves until it fits, and a move past the top or bottom is refused, instead of taking blocks for spots where nothing could stand.
-- 🛠️ **No author's tools.** Command blocks, barriers, light, and structure blocks go as air, so the builder no longer asks what to build them with. The catalog dropped them too.
 - 🕳️ **Basements and pits are dug out.** Under the lot's surface the builder left the world's ground alone, so a cellar, a tunnel, or an arena's pit stayed full of earth. Air the build closes in is dug out now, and the air at the lot's edge stays the world's.
 - 🌾 **A lot's grass and flowers never get in the way.** Tufts, flowers, ferns, saplings, and snow layers of a build's lot pass by a spot where something stands already, a chest or a block of yours, with no red box and nothing in the way at the end.
 - 🔁 **A finished builder makes room.** Once every block it could place is up, a builder that waits only for you to clear spots in the way counts as done: a new build ends it by itself, instead of the chat saying the builder is busy.
-- 📚 **A catalog looked over by hand.** Every build was tried in the game, and what didn't stand as a home or as a build for survival went out: 33 remain, from a watchtower to a baroque palace.
-- 📦 What finds no room falls at your feet every couple of seconds in full stacks, not one item at a time. Each broken block costs the build's speed, a felled tree too. The estimate counts your ender chest apart, since the builder takes from it only once you allow it. Paintings two blocks wide or tall hang where their author hung them, mirrored too. Builds nobody uses leave memory after `building.keep_minutes`, and a waiting builder remembers what it waits for and every spot in the way across a restart.
 
 ## 6.38.1
+
+### Improved
+
+- 📏 **Long messages in the game's lines.** A text longer than 256 characters goes out as several lines, split between words, colors carried on, never a line starting with `/`. Control characters are dropped. Needs Allay Server 6.34.1 for texts over 256.
+
+### Fixed
 
 - 🔇 **Mutes count for Allay too.** A private message Allay sent for a player went around `PlayerCommandPreprocessEvent`, so a muted player could still whisper through a Reply button or `send_message`. It goes out as a typed `/msg` now, which LiteBans, AdvancedBan, and anti-spam plugins see. On NeoForge Allay's lines now pass `ServerChatEvent` too.
 - ✅ **“Sent” means sent.** A line a mute, a chat filter, or an anti-spam stopped was still reported as sent and kept in the chat history as public. Now Allay tells the model the chat refused it, and keeps nothing. Without the right to use `/msg` the player hears so, and the model no longer says the addressee is offline.
 - 🔒 **Paper's chat channels stay closed.** On Paper a chat plugin such as CarbonChat narrows who reads a staff, party, or local line after Spigot's chat event, so such a line was kept as public. Allay reads Paper's `AsyncChatEvent` now, with the readers the plugin left.
-- 📏 **Long messages in the game's lines.** A text longer than 256 characters goes out as several lines, split between words, colors carried on, never a line starting with `/`. Control characters are dropped. Needs Allay Server 6.34.1 for texts over 256.
 - 📦 A batch of chat lines the backend calls malformed (400, 413, 422) no longer blocks every line after it: it's dropped with a warning. Anything else, a backend down, a license being fixed, too many lines a minute, waits for the next round as before. A line the player typed while Allay sent one for them no longer passes for Allay's.
 
 ## 6.38.0
+
+### New
 
 - 📜 **Allay reads the chat with you.** Ask “what did he just write?”, “translate what Steve said”, “who swore the most today, and how often?”, or “is his offer a scam?”, and Allay reads the server's chat of the last 72 hours: the public chat, local lines you saw, and your own private messages, never anyone else's. It pages back as far as you like, finds words in any form and language, counts by player, and reads the talk around a line before it judges it. Needs Allay Server 6.34.
 - ✉️ **Replies that go back the right way.** “Tell him I have no diamonds” gets a reply in the language of his message with a **Reply** button. A private message gets a private reply through the server's own `/msg`, so Essentials and other chat plugins format it as usual. Say “send it” or “write to him”, and Allay sends it at once (`send_message`). A say button takes `to` for a private message too.
@@ -50,22 +73,32 @@ The “Release” workflow takes the notes for a version from its section here, 
 
 ## 6.37.1
 
+### Improved
+
 - 🏷️ **Labels in your language.** The labels over chests, furnaces, and brewing stands name things in the player's language (“Iron Ingot”, «Железный слиток»), not by the game's ids. A chest's label is two short lines now, its category over what it holds most of, so the labels of chests side by side no longer run into each other.
 
 ## 6.37.0
+
+### New
 
 - 🏠 **Builds from Allay's catalog.** Ask for “a modern villa” or «домик у озера», and Allay finds real builds by their authors in [allay-ai/schematics](https://github.com/allay-ai/schematics), then shows one in front of you as a preview only you see: its outside, nearest blocks first, a frame of particles around the whole box, and red boxes where something of the world stands in the way. Move it, turn it, mirror it, or build it of other blocks: cobblestone into stone bricks takes the stairs, slabs, and walls along.
 - 👷 **The builder.** Say “build it”, and an agent builds the preview from your own blocks: from your inventory, the chests around, and your ender chest once you allow it, at the server's speed (`building.tiers`), solid blocks first and layer by layer, as WorldEdit places them. Each block goes through the server's place event, so claims and CoreProtect see it. Short of something, it says what and goes on by itself once it's there, without spending a question on it. Its bar shows how far it got, in percent. It survives restarts, pauses while you're away, and keeps what it placed when you cancel it. One per player, beside your other agents.
 - 🖼️ **The details of a build.** Banners go up plain white, a player head with its skin and for free, a mob head from your things or, when you have none, Steve's for free. Item frames, paintings, and armor stands go up empty, each for its item, once the blocks are up. Builds an older game saved ask for the blocks by their names today (short grass, oak signs).
 - 🌳 **The site makes way.** Before it builds, the builder clears the box of the world's own ground, stone, plants, and trees, top down, through the server's break event; a tree goes whole, leaves and all. What drops goes to your inventory, then the chests it builds from, then at your feet. Whatever a player built stays, and the builder goes around it. Fences, panes, bars, and walls join, stairs turn into corners, and doors come whole, as the game settles them when you place a block yourself, even where an older schematic didn't save it.
 - 📋 **What a build takes.** The estimate opens as a window: each material with how many you have in your inventory, ender chest, and chests around, what's short, the hoe and shovel uses, the water bucket, and blocks no survival player can get. In creative it lists what the build is made of: the builder takes nothing there.
-- 🧭 **The way's bar shows how far you got.** The boss bar of a trail adds how much of the way is behind you, in percent.
 - 🧩 **The chunk you stand in.** “Which chunk am I in?”, “is this a slime chunk?”, “which region file?”: `get_world` tells the chunk, its region file, where you are in it, whether slimes spawn there, and how long players spent in it. The seed only for operators, as `/seed`.
 - 🕐 **Pick your time zone in `/allay`.** The clock opens a window like the language's: your country's zones with the time in each, every other country by name, and Automatic. The game's names of countries and zones come in your language.
-- 🕰️ **Each player's own time.** Every question carries the player's local time. A player who never named their zone now gets their country's, as GeoIP finds it (the capital's in a country of many zones), and only then `time.zone`, which defaults to `auto`, the server machine's own zone, instead of Europe/Moscow. A Moscow stamp nudged the model toward Russian on servers far from Moscow. A zone set in `config.yml` stays.
-- 🗣️ **Better wording sticks.** Since 6.29 a release's new wording of a text you never changed reached your server for one start only, and the next start took the old text in `lang/` for yours. Allay now remembers the old wording of untouched texts, so new ones stay. A copy that already fell back keeps its old texts: delete its lang file to get the new ones.
-- 🎮 Every question tells Allay your game mode, the world's day, the time of day, and the weather, so it never holds a build back for blocks you don't need in creative. An agent's last line no longer shows twice when it said it just before.
 - ⚙️ `building` in config.yml, **off until you turn it on** with `building.enabled: true`: while it's off, its tools cost no tokens, and Allay tells a player who asks where it's turned on. Tiers by `allay.build.<tier>` with the biggest build, its longest side, its speed, and how long it waits; `allay.build.unlimited` lifts the size limits. Needs Allay Server 6.33.
+
+### Improved
+
+- 🧭 **The way's bar shows how far you got.** The boss bar of a trail adds how much of the way is behind you, in percent.
+- 🕰️ **Each player's own time.** Every question carries the player's local time. A player who never named their zone now gets their country's, as GeoIP finds it (the capital's in a country of many zones), and only then `time.zone`, which defaults to `auto`, the server machine's own zone, instead of Europe/Moscow. A Moscow stamp nudged the model toward Russian on servers far from Moscow. A zone set in `config.yml` stays.
+- 🎮 Every question tells Allay your game mode, the world's day, the time of day, and the weather, so it never holds a build back for blocks you don't need in creative. An agent's last line no longer shows twice when it said it just before.
+
+### Fixed
+
+- 🗣️ **Better wording sticks.** Since 6.29 a release's new wording of a text you never changed reached your server for one start only, and the next start took the old text in `lang/` for yours. Allay now remembers the old wording of untouched texts, so new ones stay. A copy that already fell back keeps its old texts: delete its lang file to get the new ones.
 
 ## 6.36.0
 

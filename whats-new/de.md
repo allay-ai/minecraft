@@ -1,0 +1,30 @@
+# Was ist neu
+
+Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Das Spiel zeigt sie nach einem Update. Alle Änderungen stehen in CHANGELOG.md.
+
+## 6.38.2
+
+- Die Vorschau eines Baus steht als echte Blöcke, die nur du siehst, und du läufst gegen ihre Wände.
+- Der Kostenvoranschlag öffnet sich als Truhe mit Materialien, was fehlt, zuerst.
+- Der Baumeister hebt Keller aus, baut Erze mit deiner eigenen Spitzhacke ab und hängt beim Warten nicht mehr fest.
+
+## 6.38.1
+
+- Ein stummgeschalteter Spieler kann nicht mehr über Allay schreiben.
+- Paper-Chatkanäle bleiben auch im Chatverlauf privat.
+- Lange Nachrichten gehen in mehreren Zeilen des Spiels raus.
+
+## 6.38.0
+
+- Allay liest den Chat mit dir: Frag, was jemand gerade geschrieben hat, lass es übersetzen oder ein Angebot auf Betrug prüfen.
+- Antworte auf eine Nachricht direkt aus Allays Antwort, in der Sprache des Absenders.
+
+## 6.37.1
+
+- Die Schilder über Truhen, Öfen und Braustände nennen die Dinge in deiner Sprache.
+
+## 6.37.0
+
+- Bauten aus Allays Katalog: Wünsch dir ein Haus, schau dir die Vorschau an, und der Baumeister baut es aus deinen eigenen Blöcken.
+- Wähle deine Zeitzone in /allay.
+- Serverbetreiber: Das Bauen bleibt aus, bis du building.enabled in config.yml einschaltest.

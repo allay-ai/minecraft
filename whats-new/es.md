@@ -1,0 +1,30 @@
+# Novedades
+
+Resúmenes breves de cada versión de Allay para jugadores y dueños de servidores, que el juego muestra tras una actualización. Todos los cambios están en CHANGELOG.md.
+
+## 6.38.2
+
+- La vista previa de una construcción aparece con bloques reales que solo tú ves, y puedes chocar con sus paredes.
+- El presupuesto se abre como un cofre de materiales, primero lo que falta.
+- El constructor excava sótanos, extrae minerales con tu propio pico y ya no se queda esperando.
+
+## 6.38.1
+
+- Un jugador silenciado ya no puede escribir a través de Allay.
+- Los canales de chat de Paper siguen privados en el historial del chat.
+- Los mensajes largos salen en varias líneas del juego.
+
+## 6.38.0
+
+- Allay lee el chat contigo: pregunta qué acaba de escribir alguien, pide traducirlo o comprobar si una oferta es una estafa.
+- Responde a un mensaje desde la respuesta de Allay, en el idioma de quien lo envió.
+
+## 6.37.1
+
+- Las etiquetas sobre cofres, hornos y soportes de pociones nombran las cosas en tu idioma.
+
+## 6.37.0
+
+- Construcciones del catálogo de Allay: pide una casa, mira su vista previa y el constructor la levanta con tus propios bloques.
+- Elige tu zona horaria en /allay.
+- Dueños de servidores: la construcción sigue apagada hasta que actives building.enabled en config.yml.

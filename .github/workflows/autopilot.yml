@@ -43,4 +43,6 @@ jobs:
             2. Run /update-minecraft.
             3. If either pushed a change that reaches what the project ships, release it. The version is the topmost “## X.Y.Z” section of CHANGELOG.md. Run `gh workflow run release.yml -f version=X.Y.Z -f modrinth=true -f hangar=true -f curseforge=true`, watch it with `gh run watch`, and check every place it publishes to, as CLAUDE.md says. Its `deploy` job then ships the release to Moonlands by itself.
 
+            CHANGELOG.md and `whats-new/` follow “Building and releasing” in CLAUDE.md: a dependency update goes under the version's “### Updated”, a move to a new game version under “### New” with a summary in every `whats-new/` file.
+
             If nothing was behind, stop without a commit or a release. Never print a secret. End with the reports the skills describe.

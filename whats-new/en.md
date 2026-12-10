@@ -1,0 +1,30 @@
+# What’s new
+
+Short summaries of each Allay version for players and server owners, shown in the game after an update. CHANGELOG.md has every change.
+
+## 6.38.2
+
+- A build’s preview stands as real blocks only you see, and you can walk into its walls.
+- The estimate opens as a chest of materials, what’s short first.
+- The builder digs out basements, mines ores with your own pickaxe, and no longer gets stuck waiting.
+
+## 6.38.1
+
+- A muted player can no longer write through Allay.
+- Paper’s chat channels stay private in the chat history.
+- Long messages go out in several of the game’s lines.
+
+## 6.38.0
+
+- Allay reads the chat with you: ask what someone just wrote, translate it, or check an offer for a scam.
+- Reply to a message right from Allay’s answer, in the sender’s language.
+
+## 6.37.1
+
+- Labels over chests, furnaces, and brewing stands name things in your language.
+
+## 6.37.0
+
+- Builds from Allay’s catalog: ask for a house, look at its preview, and the builder puts it up from your own blocks.
+- Pick your time zone in /allay.
+- Server owners: building stays off until you set building.enabled in config.yml.
