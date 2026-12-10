@@ -98,8 +98,18 @@ class SingleplayerClientTest : FabricClientGameTest {
     check(may) { "the world's owner doesn't get what's new" }
     check(latest == "6.40.0") { "the newer release isn't found: $latest" }
     context.waitTicks(100)
+    // As it shows after the join, with the chat closed, and open; in the test's small window and near full screen at GUI Scale 4.
+    val scale = context.computeOnClient<Int, RuntimeException> { it.options.guiScale().get() }
+    context.input.resizeWindow(1920, 1080)
+    context.runOnClient<RuntimeException> { it.options.guiScale().set(4); it.resizeGui() }
+    context.waitTicks(2)
+    context.takeScreenshot("allay-whats-new-$language-closed-large")
     context.runOnClient<RuntimeException> { it.gui.openChatScreen(ChatComponent.ChatMethod.MESSAGE) }
     context.waitTicks(5)
+    context.takeScreenshot("allay-whats-new-$language-open-large")
+    context.input.resizeWindow(854, 480)
+    context.runOnClient<RuntimeException> { it.options.guiScale().set(scale); it.resizeGui() }
+    context.waitTicks(2)
     context.takeScreenshot("allay-whats-new-$language")
     context.runOnClient<RuntimeException> { it.gui.setScreen(null) }
   }
