@@ -69,7 +69,7 @@ class Ages(private val sealed: SealedFile, private val log: Logger, private val 
       if (loaded) return
       sealed.read()?.lineSequence()?.forEach { line ->
         val (id, at) = line.split(' ').takeIf { it.size == 2 } ?: return@forEach
-        runCatching { young[UUID.fromString(id)] = at.toLong() }
+        runCatching { UUID.fromString(id) to at.toLong() }.getOrNull()?.let { (uuid, until) -> young[uuid] = until }
       }
       loaded = true
     }

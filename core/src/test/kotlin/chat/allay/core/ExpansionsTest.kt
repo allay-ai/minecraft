@@ -1,3 +1,6 @@
+// API 1 is deprecated for authors and stays as the compatibility layer, which these tests hold to its word.
+@file:Suppress("DEPRECATION")
+
 package chat.allay.core
 
 import chat.allay.expansion.AllayApi

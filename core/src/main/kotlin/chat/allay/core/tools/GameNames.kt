@@ -111,7 +111,7 @@ class GameNames(
   }
 
   private fun save(locale: String, text: String) {
-    parse(text).ifEmpty { throw IOException("an empty language file") }
+    if (parse(text).isEmpty()) throw IOException("an empty language file")
     val target = file(locale)
     target.parentFile.mkdirs()
     val temp = File.createTempFile(locale, ".json.part", target.parentFile)

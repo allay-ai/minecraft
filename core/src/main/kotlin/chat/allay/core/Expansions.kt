@@ -162,7 +162,8 @@ class Expansions(
     if (!allowed(tool, asker, mode, public)) throw ToolError("the asker may not use $name here")
     val player = Player(asker, language(asker))
     if (!offeredTo(tool, player)) throw ToolError("$name isn't for the asker right now")
-    val call = Call(player, Args(plain(args) as Map<String, Any?>), if (mode == Run.Mode.ASKX) ToolCall.Mode.ASKX else ToolCall.Mode.ASK, public, scope)
+    @Suppress("UNCHECKED_CAST") val values = plain(args) as Map<String, Any?>
+    val call = Call(player, Args(values), if (mode == Run.Mode.ASKX) ToolCall.Mode.ASKX else ToolCall.Mode.ASK, public, scope)
     val result: ToolResult = try {
       tool.tool.run(call) ?: throw ToolError("$name returned nothing")
     } catch (error: ToolException) {

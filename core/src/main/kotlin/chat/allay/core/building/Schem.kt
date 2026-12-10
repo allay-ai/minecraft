@@ -45,8 +45,8 @@ object Schem {
     val flags = file[3].toInt()
     var at = 10
     if (flags and 4 != 0) at += 2 + ((file[at].toInt() and 0xFF) or ((file[at + 1].toInt() and 0xFF) shl 8))
-    if (flags and 8 != 0) while (at < file.size && file[at++] != 0.toByte()) Unit
-    if (flags and 16 != 0) while (at < file.size && file[at++] != 0.toByte()) Unit
+    if (flags and 8 != 0) while (at < file.size && file[at++] != 0.toByte()) continue
+    if (flags and 16 != 0) while (at < file.size && file[at++] != 0.toByte()) continue
     if (flags and 2 != 0) at += 2
     val size = ByteBuffer.wrap(file, file.size - 4, 4).order(ByteOrder.LITTLE_ENDIAN).int
     if (size < 0 || size > MAX_INFLATED) throw Malformed("the file inflates past ${MAX_INFLATED / 1024 / 1024} MB")
