@@ -815,7 +815,7 @@ billing:
     quota_100_no_reset: "&cO Allay gastou o limite deste servidor: os jogadores recebem um aviso curto em vez de respostas até você recarregar."
     expiring: "&eA assinatura do Allay termina em {date} e não renova sozinha."
     renew: "&a[Renovar]"
-    renew_hover: "&7Executa /allay link: um link para pagar no Telegram"
+    renew_hover: "&7Um link para pagar o Allay"
   # Under answers, for admins, once in ui.quota_tip_minutes: the limit is 80% used or more.
   tip:
     quota: "&8※ O limite do Allay neste servidor está acabando. Assine o plano completo."
