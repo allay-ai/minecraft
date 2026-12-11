@@ -228,12 +228,14 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     }
     val tools = ToolRegistry(game.tools(), config.tools::enabled)
     val licenses = Billing(client, config, license, game.loader, game.side)
-    val identity = Identity(licenses, config, { platform.motd }, log)
+    val identity = Identity(licenses, config, { platform.motd }, log, maxPlayers = { platform.maxPlayers })
     service = Service(config, client, tools, zones, serverId, host, scope, credentials, game.tasks, identity, { settings.of(it).full_privacy }, expansions)
     quota.report()
     billing = BillingCommands(platform, config, locales, licenses, AdminSetup(client, config), credentials, zones, scope)
     watch?.stop()
     watch = BillingWatch(platform, locales, licenses, credentials, announcements, billing).also { it.start() }
+    // After /allay link a payment usually follows within minutes: the watch looks more often for a while.
+    billing.linked = { watch?.hurry() }
     reportProvider()
     executor = Executor(platform, config, locales, animator)
     consents = Consents(service, ::notice, consented, asksAge = { AgeGate.asks(locales.country(it)) })
@@ -303,9 +305,10 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
       return
     }
     val motd = Billing.motd(platform.motd).ifEmpty { null }
+    val maxPlayers = platform.maxPlayers
     scope.launch {
       try {
-        service.register(motd)
+        service.register(motd, maxPlayers)
         if (name.isNotEmpty()) log.info("This server is “$name” in the backend's admin panel")
       } catch (error: ApiErrorException) {
         when {

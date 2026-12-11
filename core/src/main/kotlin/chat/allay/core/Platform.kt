@@ -203,6 +203,9 @@ interface Platform {
   /** The server's message of the day, with its codes. */
   val motd: String
 
+  /** How many players the server takes, for the backend's trial (6.37); null where the platform can't say. */
+  val maxPlayers: Int? get() = null
+
   /**
    * [who] as the backend sees whoever asked, with [language], the one Allay speaks to them in; read on the server
    * thread, since the request is built off it.

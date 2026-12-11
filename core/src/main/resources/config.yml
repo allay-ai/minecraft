@@ -121,6 +121,10 @@ ui:
   # new once, at their next join: the counts, the main points, and a link to every change.
   # The log gets one line at the first start either way.
   whats_new: true
+  # With Allay's subscription: when this server's limit is 80% used or more, admins (and
+  # the owner of a singleplayer world) see a gray line under an answer with a button to
+  # subscribe, at most once in this many minutes each. 0 never shows it.
+  quota_tip_minutes: 60
   # The author of the books the assistant writes when a player asks for detail.
   book_author: "Allay"
   # Allay sounds like an allay. The game plays these quietly on its own, so a volume

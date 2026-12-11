@@ -20,6 +20,12 @@ class BillingCommands(
   private val zones: TimeZones,
   private val scope: CoroutineScope,
 ) {
+  /** Called after a payment link went out (the watch then looks for the payment more often). */
+  @Volatile var linked: () -> Unit = {}
+
+  /** When each admin last saw the hint under an answer that the limit runs low. */
+  private val tips = Throttle()
+
   /** A line of text with buttons after it; the console reads the text and each button's [console] text, if any. */
   private class Reply(val text: String, val buttons: List<Line.Part> = emptyList(), val console: String? = null)
 
@@ -42,7 +48,7 @@ class BillingCommands(
         add(Reply(lang.text("billing.link.ready")))
         add(Reply("", listOf(open(lang, url), Line.SPACE, copy(lang, url)), console = lang.text("billing.link.url", "url" to url)))
         add(Reply(lang.text("billing.link.once")))
-      }
+      }.also { linked() }
     }
   }
 
@@ -127,7 +133,10 @@ class BillingCommands(
     add(Reply(lang.text(if (status.linked) "billing.status.linked" else "billing.status.not_linked")))
     add(Reply(lang.text(if (status.active) "billing.status.active" else "billing.status.inactive")))
     val until = BillingDates.format(lang, status.paid_until, zone)
-    if (status.plan == null || until == null) {
+    if (status.plan == null && status.trial != null) {
+      // Since backend 6.37: a trial pays until it's spent or over; then only a subscription helps.
+      add(Reply(lang.text(if (status.trial == "active") "billing.status.trial" else "billing.status.trial_over")))
+    } else if (status.plan == null || until == null) {
       add(Reply(lang.text("billing.status.unpaid")))
     } else {
       val plan = "billing.plans.${status.plan}".takeIf(lang::has)?.let(lang::text) ?: status.plan
@@ -167,6 +176,10 @@ class BillingCommands(
       // A byok server needs a license only as its identity, and Allay gets one by itself; this one couldn't.
       ErrorCodes.LICENSE_REQUIRED if provider.byok -> Reply(lang.text("billing.hint.identity"))
       ErrorCodes.LICENSE_INVALID -> Reply(lang.text("billing.hint.LICENSE_INVALID"))
+      // A trial that's over, or one that doesn't fit now: a subscription is the way on.
+      ErrorCodes.TRIAL_BUSY -> Reply(lang.text("billing.hint.trial"), listOf(Line.SPACE, subscribeButton(lang)), console = "/allay link")
+      ErrorCodes.QUOTA_EXCEEDED if (error as ApiErrorException).apiError.trial ->
+        Reply(lang.text("billing.hint.trial"), listOf(Line.SPACE, subscribeButton(lang)), console = "/allay link")
       in ErrorCodes.SUBSCRIPTION -> Reply(lang.text("billing.hint.subscription"), listOf(Line.SPACE, linkButton(lang)), console = "/allay link")
       in ErrorCodes.PROVIDER -> Reply(lang.text(
         "billing.hint.$code",
@@ -183,9 +196,34 @@ class BillingCommands(
   fun zone(sender: Audience): ZoneId =
     sender.uuid?.let { TimeZones.parse(zones.of(it)) } ?: TimeZones.parse(config.time.zone) ?: ZoneId.of("UTC")
 
+  /**
+   * Under an answer, for whoever may run `/allay link` (an admin, a singleplayer world's owner): the limit is 80% used or
+   * more, so a subscription is due. Once per [Config.UI.quotaTipMinutes] a player, like the chat mode tip.
+   */
+  fun quotaTip(player: PlayerAudience, quota: Protocol.QuotaNote?) {
+    if (quota == null || quota.used_percent < TIP_PERCENT || !player.can(Permissions.ADMIN)) return
+    val minutes = config.ui.quotaTipMinutes
+    if (minutes <= 0 || !tips.pass(player.uuid.toString(), minutes * 60_000L)) return
+    val lang = locales.of(player)
+    player.send(Line(
+      Line.Text(Legacy.color(lang.text(if (quota.trial) "billing.tip.trial" else "billing.tip.quota"))),
+      Line.Text("  "),
+      subscribeButton(lang),
+    ))
+  }
+
+  /** `[Subscribe]` in green: runs `/allay link`, which checks the permission again and brings the payment link. */
+  fun subscribeButton(lang: Lang) =
+    button(lang.text("billing.tip.subscribe"), lang.text("billing.notice.renew_hover"), Line.Click.Run("/allay link"))
+
   /** `[Renew]` or `[/allay link]`: runs `/allay link`, which checks the permission again. */
   fun linkButton(lang: Lang, key: String = "billing.hint.link") =
     button(lang.text(key), lang.text("billing.notice.renew_hover"), Line.Click.Run("/allay link"))
+
+  companion object {
+    /** From this share of the limit used, the hint under answers suggests a subscription. */
+    const val TIP_PERCENT = 80.0
+  }
 
   private fun open(lang: Lang, url: String) = button(lang.text("billing.link.pay"), lang.text("billing.link.pay_hover"), Line.Click.Open(url))
 

@@ -132,7 +132,11 @@ object Protocol {
     val cost: Double = 0.0,
   )
 
-  @Serializable data class Done(val answer: String = "", val duration_ms: Long = 0)
+  /** [quota] since backend 6.37: a hosted license's limit once the run's costs landed; none for byok or self-hosted. */
+  @Serializable data class Done(val answer: String = "", val duration_ms: Long = 0, val quota: QuotaNote? = null)
+
+  /** How much of the license's limit is used, and whether that money is a trial's. */
+  @Serializable data class QuotaNote(val used_percent: Double = 0.0, val trial: Boolean = false)
 
   @Serializable data class ErrorEvent(
     val code: String = "PROCESSING_ERROR",
@@ -140,6 +144,9 @@ object Protocol {
     /** Since 5.0: when a spent quota refills, and when a rate limit lets go (seconds). */
     val resets_at: String? = null,
     val retry_after: Long? = null,
+    /** Since backend 6.37: when a trial fits again (`TRIAL_BUSY`), and a spent limit that was a trial's. */
+    val retry_at: String? = null,
+    val trial: Boolean = false,
   )
 
   @Serializable data class ToolResult(val ok: Boolean, val result: JsonElement? = null, val error: String? = null, val timing: Timing? = null)

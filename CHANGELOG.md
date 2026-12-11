@@ -2,6 +2,18 @@
 
 The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field. Since 6.37.0 each version sorts its points under “### New”, “### Improved”, “### Fixed”, and “### Updated” (dependencies), and Allay counts the first three in “What’s new”, the message operators get after an update. Its short summaries for players live in `whats-new/`.
 
+## 6.40.0
+
+### New
+
+- 🎁 **The trial on allay.chat.** Allay Server 6.37 gives a new server a small free trial before it pays. When it’s over, players read that the trial ended instead of a spent limit, and admins get a green **[Subscribe]** under it. When very many servers try Allay at once, players read when to look in again, in hours, and never hear of limits. `/allay status` reads the backend’s `trial`.
+- 💡 **A hint before the limit runs out.** From 80% of the limit used, admins and a singleplayer world’s owner see a gray line under an answer with a green **[Subscribe]** that runs `/allay link`, at most once in `ui.quota_tip_minutes` (60) each. It reads the backend’s `quota` in `done`, so it comes right after an answer instead of with the 5-minute check.
+
+### Improved
+
+- ⚡ **A payment shows up at once.** For 30 minutes after `/allay link` Allay checks the subscription every 20 seconds, then every 5 minutes again, so admins hear of a payment within moments.
+- 🖥️ **The player count goes with the server’s name and MOTD.** `PUT /api/v2/server` and a new license carry `max_players`, which helps allay.chat recognise a server that tried Allay before. The wiki now explains how one `license.key` serves a BungeeCord or Velocity network.
+
 ## 6.39.2
 
 ### Updated

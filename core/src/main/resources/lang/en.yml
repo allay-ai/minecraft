@@ -732,6 +732,7 @@ errors:
     PLAYER_BLOCKED: "&cAllay is switched off for you on this server."
     SOLO_PLAYER_TAKEN: "&cThis Allay belongs to another player: a Solo license answers one. Its owner can hand it on in the Telegram bot."
     PLAYER_LIMIT: "&eAllay already helps as many players here as this server’s license allows. Your admins know what to do."
+    TRIAL_BUSY: "&eSo many servers want to try Allay right now that the trial questions have run out. Look in again in {hours} {hours|hour|hours}, or subscribe."
   http:
     "400": "&cBad request. Try rephrasing."
     "401": "&cAuthorization failed. Tell an admin."
@@ -748,6 +749,8 @@ errors:
   default: "&cSomething unexpected went wrong. Try again later."
   other: "&cSomething went wrong: {message}"
   quota_spent: "&eAllay has used up this server’s limit. It’s back as soon as an admin tops it up."
+  trial_busy: "&eSo many servers want to try Allay right now that the trial questions have run out. Look in again later, or subscribe."
+  trial_ended: "&eAllay’s trial on this server is over. Subscribe to keep asking."
 
 # Paying for the model, for admins: /allay status and /allay link. A server pays with its own key
 # (provider.mode: byok in config.yml) or with Allay's subscription, paid in Telegram Stars (hosted).
@@ -796,6 +799,8 @@ billing:
     inactive: "&7Subscription: &cnot active&7. Pay with &f/allay link"
     plan: "&7Plan: &f{plan}&7, paid until &f{date}"
     unpaid: "&7Nothing paid yet. To pay: &f/allay link&7."
+    trial: "&7Plan: &ftrial&7, free until it's spent or a week is over"
+    trial_over: "&7Trial: &cover&7. Subscribe with &f/allay link&7."
     renews: "&7Renews by itself in Telegram."
     no_renew: "&7Doesn’t renew by itself: pay again before it ends with &f/allay link&7."
     quota: "&7Limit: {bar}"
@@ -814,9 +819,15 @@ billing:
     expiring: "&eAllay’s subscription ends {date} and doesn’t renew by itself."
     renew: "&a[Renew]"
     renew_hover: "&7Runs /allay link: a link to pay in Telegram"
+  # Under answers, for admins, once in ui.quota_tip_minutes: the limit is 80% used or more.
+  tip:
+    quota: "&8※ Allay's limit on this server is running out. Get the full subscription."
+    trial: "&8※ Allay's trial on this server is running out. Subscribe to keep it."
+    subscribe: "&a[Subscribe]"
   # Under an error, for admins only: what fixes it.
   hint:
     subscription: "&8Admins: pay or renew in Telegram."
+    trial: "&8Admins: a subscription keeps Allay answering."
     link: "&a[/allay link]"
     LICENSE_INVALID: "&8Admins: this backend doesn’t know license.key. Check server.url, or delete license.key and run /allay link."
     PROVIDER_AUTH_FAILED: "&8Admins: the provider refused the key in provider.byok.api_key ({key}). Check it in config.yml and run /allay reload."

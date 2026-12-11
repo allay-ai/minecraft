@@ -197,6 +197,7 @@ class Handler(
         player?.let { clicks().show(it, buttons) }
       }
       if (run.tip) player?.let { clicks().tip(it) }
+      player?.let { billing().quotaTip(it, outcome.quota) }
       platform.log.info("✅ Question answered")
       return
     }
@@ -213,6 +214,7 @@ class Handler(
     val sequential = outcome.commands?.is_sequence == true
     run.lang.send(sender, if (sequential) "messages.commands_in_order" else "messages.commands_at_once", "count" to commands.size)
     if (sequential) executor.executeCommandsSequentially(commands, sender) else executor.executeCommandsParallel(commands, sender)
+    player?.let { billing().quotaTip(it, outcome.quota) }
     platform.log.info("✅ Askx command handled")
   }
 

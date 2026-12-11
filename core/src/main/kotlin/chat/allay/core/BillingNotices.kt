@@ -100,6 +100,19 @@ class Announcements(private val folder: File, private val log: Logger) {
   }
 }
 
+/** Lets a thing through once per interval for each key, from any thread. */
+class Throttle(private val now: () -> Long = System::currentTimeMillis) {
+  private val last = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+  /** True when [key] last passed [intervalMs] ago or never; it then counts as passed now. */
+  fun pass(key: String, intervalMs: Long): Boolean {
+    val at = now()
+    var passed = false
+    last.compute(key) { _, before -> if (before == null || at - before >= intervalMs) at.also { passed = true } else before }
+    return passed
+  }
+}
+
 /** A quota as a bar of 20 squares: green, yellow from 80%, red at 100%. */
 object QuotaBar {
   fun render(percent: Double, width: Int = 20): String {

@@ -191,6 +191,55 @@ class BillingTest {
     assertTrue(en.has("billing.hint.identity"))
   }
 
+  @Test fun `a trial's end and its demand read as such, never as a limit`() {
+    val en = texts.lang("en")
+    val ru = texts.lang("ru")
+    assertEquals(en.text("errors.trial_ended"), ErrorHandler.message(en, ApiError("QUOTA_EXCEEDED", "", 402, resetsAt = "2099-01-01T00:00:00Z", trial = true)))
+    val soon = Instant.now().plusSeconds(2 * 3600 + 60).toString()
+    assertEquals(
+      "&eSo many servers want to try Allay right now that the trial questions have run out. Look in again in 3 hours, or subscribe.",
+      ErrorHandler.message(en, ApiError("TRIAL_BUSY", "", 402, retryAt = soon)),
+    )
+    assertTrue(ErrorHandler.message(ru, ApiError("TRIAL_BUSY", "", 402, retryAt = soon)).contains("через 3 часа"))
+    assertEquals(en.text("errors.trial_busy"), ErrorHandler.message(en, ApiError("TRIAL_BUSY", "", 402)))
+    assertEquals(en.text("errors.trial_busy"), ErrorHandler.message(en, ApiError("TRIAL_BUSY", "", 402, retryAt = "2000-01-01T00:00:00Z")))
+    val now = Instant.parse("2026-12-11T10:00:00Z")
+    assertEquals(1L, ErrorHandler.hoursUntil("2026-12-11T10:00:01Z", now))
+    assertEquals(1L, ErrorHandler.hoursUntil("2026-12-11T11:00:00Z", now))
+    assertEquals(2L, ErrorHandler.hoursUntil("2026-12-11T11:00:01Z", now))
+    for (key in listOf("billing.hint.trial", "billing.tip.quota", "billing.tip.trial", "billing.tip.subscribe")) assertTrue(en.has(key), key)
+  }
+
+  @Test fun `the backend's trial fields come through, before the stream and in it`() {
+    val parser = ErrorParser()
+    assertEquals(
+      ApiError("TRIAL_BUSY", "busy", 402, retryAt = "2026-12-11T13:00:00Z"),
+      parser.parse("""{"error":{"code":"TRIAL_BUSY","message":"busy","retry_at":"2026-12-11T13:00:00Z"}}""", 402),
+    )
+    assertTrue(parser.parse("""{"error":{"code":"QUOTA_EXCEEDED","message":"","trial":true}}""", 402)!!.trial)
+    val event = assertIs<Protocol.Event.Failed>(Protocol.decode("error", """{"code":"QUOTA_EXCEEDED","message":"","trial":true}""")).data
+    assertTrue(event.trial)
+    val done = assertIs<Protocol.Event.Finished>(Protocol.decode("done", """{"answer":"ok","duration_ms":5,"quota":{"used_percent":84.5,"trial":true}}""")).data
+    assertEquals(Protocol.QuotaNote(84.5, true), done.quota)
+    assertNull(assertIs<Protocol.Event.Finished>(Protocol.decode("done", """{"answer":"ok"}""")).data.quota)
+    val json = Json { ignoreUnknownKeys = true }
+    assertEquals("ended", json.decodeFromString<LicenseStatus>("""{"billing":true,"trial":"ended"}""").trial)
+  }
+
+  @Test fun `the hint under answers comes once per interval for each player`() {
+    var now = 0L
+    val throttle = Throttle { now }
+    assertTrue(throttle.pass("a", 60_000))
+    assertFalse(throttle.pass("a", 60_000))
+    assertTrue(throttle.pass("b", 60_000))
+    now = 59_999
+    assertFalse(throttle.pass("a", 60_000))
+    now = 60_000
+    assertTrue(throttle.pass("a", 60_000))
+    assertEquals(60, config("server:\n  url: \"https://allay.chat\"").ui.quotaTipMinutes)
+    assertEquals(0, config("ui:\n  quota_tip_minutes: -5").ui.quotaTipMinutes)
+  }
+
   @Test fun `dates read as each language says them`() {
     val now = Instant.parse("2026-10-14T10:00:00Z")
     val utc = ZoneOffset.UTC

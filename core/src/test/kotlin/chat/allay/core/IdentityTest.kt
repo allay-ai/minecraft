@@ -17,14 +17,15 @@ class IdentityTest {
   private val servers = mutableListOf<HttpServer>()
 
   /** What each request to a fake server carried: method, path, and its credential headers. */
-  private data class Seen(val method: String, val path: String, val authorization: String?, val providerKey: String?)
+  private data class Seen(val method: String, val path: String, val authorization: String?, val providerKey: String?, val body: String = "")
 
   private fun serve(headers: Map<String, String> = emptyMap(), answer: (String, String) -> Pair<Int, String>): Pair<String, MutableList<Seen>> {
     val seen = CopyOnWriteArrayList<Seen>()
     val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
     server.createContext("/") { exchange ->
       val path = exchange.requestURI.path
-      seen += Seen(exchange.requestMethod, path, exchange.requestHeaders.getFirst("Authorization"), exchange.requestHeaders.getFirst("X-Provider-Key"))
+      val sent = exchange.requestBody.use { String(it.readBytes()) }
+      seen += Seen(exchange.requestMethod, path, exchange.requestHeaders.getFirst("Authorization"), exchange.requestHeaders.getFirst("X-Provider-Key"), sent)
       val (status, body) = answer(exchange.requestMethod, path)
       headers.forEach { (name, value) -> exchange.responseHeaders.add(name, value) }
       val bytes = body.toByteArray()
@@ -51,11 +52,13 @@ class IdentityTest {
     val config = config(url)
     val credentials = Credentials(config, license)
     val client = HttpClient(log, config, credentials).client
-    val identity = Identity(Billing(client, config, license), config, { "Moonlands" }, log)
+    val identity = Identity(Billing(client, config, license), config, { "Moonlands" }, log, maxPlayers = { 40 })
     identity.ensure()
     identity.ensure()
     assertEquals("lic1.secretsecretsecret", license.read())
     assertEquals(listOf("POST /api/v2/license"), seen.map { "${it.method} ${it.path}" })
+    // Since backend 6.37 the player count helps it recognise a server that tried Allay before.
+    assertTrue(seen[0].body.contains(""""max_players":40"""), seen[0].body)
     // The license creation itself goes without an identity, since there's none yet.
     assertNull(seen[0].authorization)
     assertEquals("Bearer lic1.secretsecretsecret", credentials.headers()["Authorization"])

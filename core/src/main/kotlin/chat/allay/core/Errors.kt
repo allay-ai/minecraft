@@ -2,8 +2,19 @@ package chat.allay.core
 
 import kotlinx.serialization.Serializable
 
-/** [resetsAt] (ISO-8601) comes with `QUOTA_EXCEEDED`, [retryAfter] (seconds) with `RATE_LIMITED`. */
-@Serializable data class ApiError(val code: String, val message: String, val statusCode: Int? = null, val resetsAt: String? = null, val retryAfter: Long? = null)
+/**
+ * [resetsAt] (ISO-8601) comes with `QUOTA_EXCEEDED`, [retryAfter] (seconds) with `RATE_LIMITED`. Since backend 6.37
+ * [retryAt] (ISO-8601) comes with `TRIAL_BUSY`, and [trial] marks a `QUOTA_EXCEEDED` whose money was a trial's.
+ */
+@Serializable data class ApiError(
+  val code: String,
+  val message: String,
+  val statusCode: Int? = null,
+  val resetsAt: String? = null,
+  val retryAfter: Long? = null,
+  val retryAt: String? = null,
+  val trial: Boolean = false,
+)
 @Serializable data class ErrorResponse(val error: String, val code: String, val status: String, val timestamp: String)
 
 object ErrorCodes {
@@ -51,11 +62,14 @@ object ErrorCodes {
   const val PLAYER_LIMIT = "PLAYER_LIMIT"
   const val SERVER_LIMIT = "SERVER_LIMIT"
 
+  // Since backend 6.37: so many servers are trying Allay that a new trial doesn't fit now; retry_at says when one will.
+  const val TRIAL_BUSY = "TRIAL_BUSY"
+
   /** Errors `server.token` fixes: operators learn what to set. */
   val TOKEN = setOf(TOKEN_REQUIRED, TOKEN_INVALID, TOKEN_NOT_SET)
 
   /** Errors a payment fixes: operators get a link to pay. */
-  val SUBSCRIPTION = setOf(LICENSE_REQUIRED, LICENSE_INVALID, SUBSCRIPTION_INACTIVE, QUOTA_EXCEEDED)
+  val SUBSCRIPTION = setOf(LICENSE_REQUIRED, LICENSE_INVALID, SUBSCRIPTION_INACTIVE, QUOTA_EXCEEDED, TRIAL_BUSY)
 
   /** Errors the `provider.byok` settings cause: operators learn what to fix in `config.yml`. */
   val PROVIDER = setOf(PROVIDER_AUTH_FAILED, MODEL_NOT_FOUND, MODEL_NO_TOOLS, PROVIDER_URL_REJECTED)

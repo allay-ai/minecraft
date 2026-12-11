@@ -165,6 +165,8 @@ class Credentials(private val config: Config, val license: License) {
   val renews: Boolean = false,
   val quota: Quota? = null,
   val last_payment_at: String? = null,
+  /** Since backend 6.37: `active` while a trial alone pays, `ended` once it's over with nothing paid, else null. */
+  val trial: String? = null,
 ) {
   /** How much of this period's budget is spent; [resets_at] is when it refills. */
   @Serializable data class Quota(val used_percent: Double = 0.0, val resets_at: String? = null)
@@ -185,7 +187,14 @@ class Credentials(private val config: Config, val license: License) {
  * free. Before a request, a byok server without `server.token` and without a license gets one and keeps it in
  * `license.key`. A self-hosted backend answers `billing: false`, and the server asks no more. Blocking; off the server thread.
  */
-class Identity(private val billing: Billing, private val config: Config, private val serverName: () -> String?, private val log: Logger, private val now: () -> Long = System::currentTimeMillis) {
+class Identity(
+  private val billing: Billing,
+  private val config: Config,
+  private val serverName: () -> String?,
+  private val log: Logger,
+  private val maxPlayers: () -> Int? = { null },
+  private val now: () -> Long = System::currentTimeMillis,
+) {
   @Volatile private var settled = false
   @Volatile private var lastTry: Long? = null
 
@@ -195,7 +204,7 @@ class Identity(private val billing: Billing, private val config: Config, private
       if (settled || billing.license.read() != null || lastTry?.let { now() - it < RETRY_MS } == true) return
       lastTry = now()
       try {
-        val claim = billing.link(serverName())
+        val claim = billing.link(serverName(), maxPlayers())
         settled = true
         if (claim.billing && claim.license != null) log.info("The backend gave this server a license as its identity; it's in ${License.FILE} (it pays for nothing)")
       } catch (error: Exception) {
@@ -221,7 +230,7 @@ class Billing(private val client: OkHttpClient, private val config: Config, val 
   }
   private val errorParser = ErrorParser()
 
-  @Serializable private data class LinkRequest(val name: String? = null, val loader: String? = null, val side: String? = null)
+  @Serializable private data class LinkRequest(val name: String? = null, val loader: String? = null, val side: String? = null, val max_players: Int? = null)
 
   fun status(): LicenseStatus = json.decodeFromString(send(Request.Builder().url(url()).get().build()))
 
@@ -230,11 +239,12 @@ class Billing(private val client: OkHttpClient, private val config: Config, val 
    * so a crash can't lose what someone may pay for. A `license.key` that holds no license is never overwritten.
    * The bot shows the server's name to whoever pays, so they know which server it is: `server.name`, else [serverName] (the MOTD).
    */
-  fun link(serverName: String?): LicenseClaim {
+  fun link(serverName: String?, maxPlayers: Int? = null): LicenseClaim {
     if (license.broken) throw ApiErrorException(ApiError(LICENSE_FILE_BROKEN, "license.key holds no license"))
     val hadLicense = license.read() != null
     val name = config.server.name.ifEmpty { null } ?: serverName?.let { Billing.serverName(it) }?.ifEmpty { null }
-    val body = json.encodeToString(LinkRequest(name, loader, side))
+    // Since backend 6.37 the player count helps it recognise a server that tried Allay before; older ones ignore it.
+    val body = json.encodeToString(LinkRequest(name, loader, side, maxPlayers))
     val claim = json.decodeFromString<LicenseClaim>(send(Request.Builder().url(url()).post(body.toRequestBody(JSON)).build()))
     if (!hadLicense && claim.billing) claim.license?.takeIf(License::valid)?.let(license::write)
     return claim

@@ -15,6 +15,8 @@ class BillingWatch(
   private val commands: BillingCommands,
 ) {
   private var task: AutoCloseable? = null
+  private var fast: AutoCloseable? = null
+  @Volatile private var fastUntil = 0L
 
   /** The subscription as the last poll saw it; null with a key of the server's own or before the first poll. */
   @Volatile var status: LicenseStatus? = null; private set
@@ -27,6 +29,30 @@ class BillingWatch(
   fun stop() {
     task?.close()
     task = null
+    fast?.close()
+    fast = null
+  }
+
+  /**
+   * After `/allay link`: for [HURRY_MINUTES] the watch looks every 20 seconds, so admins hear of a payment at once, then
+   * goes back to every 5 minutes. The backend lets questions through as soon as the payment lands either way.
+   */
+  @Synchronized fun hurry() {
+    if (task == null) return
+    fastUntil = System.currentTimeMillis() + HURRY_MINUTES * 60_000L
+    if (fast != null) return
+    fast = platform.scheduler.every(20L * 20, 20L * 20, async = true) {
+      if (System.currentTimeMillis() >= fastUntil) calm() else poll()
+    }
+  }
+
+  @Synchronized private fun calm() {
+    fast?.close()
+    fast = null
+  }
+
+  companion object {
+    const val HURRY_MINUTES = 30L
   }
 
   private fun poll() {
@@ -37,6 +63,8 @@ class BillingWatch(
     this.status = status
     val notices = announcements.check(status)
     if (notices.isNotEmpty()) platform.scheduler.main { notices.forEach(::announce) }
+    // The payment came: nothing more to hurry for.
+    if (notices.any { it is Notice.Paid }) calm()
   }
 
   private fun announce(notice: Notice) {

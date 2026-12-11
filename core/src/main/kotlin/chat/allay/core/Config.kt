@@ -91,6 +91,8 @@ class Config(private val config: YamlConfig, private val pluginVersion: String) 
     val bookAuthor = config.string("ui.book_author", "Allay")
     /** “What's new” after an update for players with `allay.notify.updates`; the log's line stays. */
     val whatsNew = config.boolean("ui.whats_new", true)
+    /** How often an admin may see the hint under answers that the limit is 80% used or more; 0 never shows it. */
+    val quotaTipMinutes = config.int("ui.quota_tip_minutes", 60).coerceAtLeast(0)
 
     val soundsEnabled = config.boolean("ui.sounds.enabled", true)
     val successSound = sound("success", 1.0, 1.0)

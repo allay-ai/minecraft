@@ -140,6 +140,7 @@ class BukkitPlatform(private val plugin: JavaPlugin) : Platform {
   override fun vanished(player: PlayerAudience) = Vanish.vanished(player.player)
   override fun placeholders(about: Audience?) = Placeholders.about((about as? BukkitSender)?.sender)
   @Suppress("DEPRECATION") override val motd: String get() = server.motd
+  override val maxPlayers: Int get() = server.maxPlayers
   override fun asker(who: Audience, language: String?): Asker = SenderAsker(who.sender, language)
 }
 

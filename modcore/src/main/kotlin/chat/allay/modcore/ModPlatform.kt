@@ -230,6 +230,7 @@ class ModPlatform(val server: MinecraftServer) : Platform {
   override fun vanished(player: PlayerAudience) = Vanish.vanished(player.player)
   override fun placeholders(about: Audience?) = Placeholders.about(this, (about as? ModPlayer)?.player)
   override val motd: String get() = server.motd.orEmpty()
+  override val maxPlayers: Int get() = server.playerList.maxPlayers
   override fun asker(who: Audience, language: String?): Asker = SourceAsker(who, language)
 
   /** A java.util.logging logger, as the core logs, that writes to the game's log. */

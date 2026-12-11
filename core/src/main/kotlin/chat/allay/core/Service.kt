@@ -89,7 +89,8 @@ class Service<C>(
   @Serializable data class AskXResponse(val isSequence: Boolean, val commands: List<String>, val status: String? = null, val timestamp: String? = null, val error: String? = null)
 
   /** How a run ended. */
-  data class Outcome(val answer: String, val commands: Protocol.Commands?)
+  /** [quota]: the license's limit after the run (backend 6.37), for the hint under the answer. */
+  data class Outcome(val answer: String, val commands: Protocol.Commands?, val quota: Protocol.QuotaNote? = null)
 
   /** What the display needs to hear about while the stream runs. Called off the server thread. */
   interface Listener {
@@ -213,7 +214,7 @@ class Service<C>(
             run.usage(event.data.input_tokens, event.data.output_tokens + event.data.reasoning_tokens)
             run.cost = maxOf(run.cost, event.data.cost)
           }
-          is Event.Finished -> outcome = Outcome(event.data.answer.ifBlank { run.answer() }, run.commands)
+          is Event.Finished -> outcome = Outcome(event.data.answer.ifBlank { run.answer() }, run.commands, event.data.quota)
           is Event.Failed -> failed = event.data
           null -> {}
         }
@@ -232,7 +233,7 @@ class Service<C>(
         }
       }
       parser.end()
-      failed?.let { throw Ended(failure(ApiError(it.code, it.message, resetsAt = it.resets_at, retryAfter = it.retry_after))) }
+      failed?.let { throw Ended(failure(ApiError(it.code, it.message, resetsAt = it.resets_at, retryAfter = it.retry_after, retryAt = it.retry_at, trial = it.trial))) }
       outcome?.let { return it }
       // A stream with ids that ends before done was cut off: the next connection reads on.
       if (run.resumable && !run.cancelled) throw EOFException("the stream ended before the answer")
@@ -545,14 +546,16 @@ class Service<C>(
     val port: Int? = null,
     val loader: String? = null,
     val side: String? = null,
+    /** Since backend 6.37: how many players the server takes, which helps it recognise a server that tried Allay before. */
+    val max_players: Int? = null,
   )
 
   /**
    * At start and on reload: the server's name, MOTD, and address for the backend's admin panel (since backend 6.7).
    * A name another server on the backend holds fails with `NAME_TAKEN`.
    */
-  suspend fun register(motd: String?) = withContext(IO) {
-    val body = Register(serverId, config.server.name.ifEmpty { null }, motd, host.software, host.gameVersion, host.pluginVersion, config.server.address.ifEmpty { host.address }, host.port, host.loader, host.side)
+  suspend fun register(motd: String?, maxPlayers: Int? = null) = withContext(IO) {
+    val body = Register(serverId, config.server.name.ifEmpty { null }, motd, host.software, host.gameVersion, host.pluginVersion, config.server.address.ifEmpty { host.address }, host.port, host.loader, host.side, maxPlayers)
     send("/api/v2/server", "PUT", json.encodeToString(Register.serializer(), body))
     Unit
   }

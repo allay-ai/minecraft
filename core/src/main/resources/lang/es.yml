@@ -730,6 +730,7 @@ errors:
     PLAYER_BLOCKED: "&cAllay está desactivado para ti en este servidor."
     SOLO_PLAYER_TAKEN: "&cEste Allay es de otro jugador: una licencia Solo responde a uno solo. Su dueño puede pasarla en el bot de Telegram."
     PLAYER_LIMIT: "&eAllay ya ayuda aquí a tantos jugadores como permite la licencia de este servidor. Tus admins saben qué hacer."
+    TRIAL_BUSY: "&eAhora mismo muchísimos servidores quieren probar Allay y las preguntas de prueba se han agotado. Vuelve en {hours} {hours|hora|horas} o suscríbete."
   http:
     "400": "&cPetición incorrecta. Prueba a decirlo de otra forma."
     "401": "&cFalló la autorización. Avisa a un administrador."
@@ -746,6 +747,8 @@ errors:
   default: "&cAlgo inesperado salió mal. Inténtalo más tarde."
   other: "&cAlgo salió mal: {message}"
   quota_spent: "&eAllay ha gastado el límite de este servidor. Vuelve en cuanto un admin lo recargue."
+  trial_busy: "&eAhora mismo muchísimos servidores quieren probar Allay y las preguntas de prueba se han agotado. Vuelve más tarde o suscríbete."
+  trial_ended: "&eLa prueba de Allay en este servidor ha terminado. Suscríbete para seguir preguntando."
 
 # Pagar el modelo, para admins: /allay status y /allay link. Un servidor paga con su propia clave
 # (provider.mode: byok en config.yml) o con la suscripción de Allay, pagada con Telegram Stars (hosted).
@@ -794,6 +797,8 @@ billing:
     inactive: "&7Suscripción: &cinactiva&7. Paga con &f/allay link"
     plan: "&7Plan: &f{plan}&7, pagado hasta el &f{date}"
     unpaid: "&7Aún no hay nada pagado. Para pagar: &f/allay link&7."
+    trial: "&7Plan: &fprueba&7, gratis hasta que se gaste o pase una semana"
+    trial_over: "&7Prueba: &cterminada&7. Suscríbete con &f/allay link&7."
     renews: "&7Se renueva sola en Telegram."
     no_renew: "&7No se renueva sola: vuelve a pagar antes de que termine con &f/allay link&7."
     quota: "&7Límite: {bar}"
@@ -812,9 +817,15 @@ billing:
     expiring: "&eLa suscripción de Allay termina el {date} y no se renueva sola."
     renew: "&a[Renovar]"
     renew_hover: "&7Ejecuta /allay link: un enlace para pagar en Telegram"
+  # Under answers, for admins, once in ui.quota_tip_minutes: the limit is 80% used or more.
+  tip:
+    quota: "&8※ El límite de Allay en este servidor se está acabando. Hazte con la suscripción completa."
+    trial: "&8※ La prueba de Allay en este servidor se está acabando. Suscríbete para conservarlo."
+    subscribe: "&a[Suscribirse]"
   # Debajo de un error, solo para admins: qué lo arregla.
   hint:
     subscription: "&8Para admins: paga o renueva en Telegram."
+    trial: "&8Admins: con una suscripción, Allay sigue respondiendo."
     link: "&a[/allay link]"
     LICENSE_INVALID: "&8Para admins: este backend no conoce license.key. Revisa server.url, o borra license.key y usa /allay link."
     PROVIDER_AUTH_FAILED: "&8Para admins: el proveedor rechazó la clave de provider.byok.api_key ({key}). Revísala en config.yml y usa /allay reload."

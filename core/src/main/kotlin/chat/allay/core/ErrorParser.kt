@@ -29,6 +29,8 @@ class ErrorParser {
         statusCode = statusCode,
         resetsAt = error.text("resets_at"),
         retryAfter = (error["retry_after"] as? JsonPrimitive)?.let { it.longOrNull ?: it.contentOrNull?.toDoubleOrNull()?.toLong() },
+        retryAt = error.text("retry_at"),
+        trial = error.text("trial") == "true",
       )
       is JsonPrimitive -> ApiError(code = root.text("code") ?: return null, message = error.content, statusCode = statusCode)
       else -> null

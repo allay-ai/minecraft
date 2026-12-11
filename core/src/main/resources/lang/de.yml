@@ -730,6 +730,7 @@ errors:
     PLAYER_BLOCKED: "&cAllay ist auf diesem Server für dich abgeschaltet."
     SOLO_PLAYER_TAKEN: "&cDieses Allay gehört einem anderen Spieler: Eine Solo-Lizenz antwortet nur einem. Ihr Besitzer kann sie im Telegram-Bot weitergeben."
     PLAYER_LIMIT: "&eAllay hilft hier schon so vielen Spielern, wie die Lizenz dieses Servers erlaubt. Deine Admins wissen, was zu tun ist."
+    TRIAL_BUSY: "&eGerade wollen sehr viele Allay ausprobieren, die Testfragen sind aufgebraucht. Schau in {hours} {hours|Stunde|Stunden} wieder vorbei oder schließ ein Abo ab."
   http:
     "400": "&cUngültige Anfrage. Formulier es anders."
     "401": "&cAnmeldung fehlgeschlagen. Sag einem Admin Bescheid."
@@ -746,6 +747,8 @@ errors:
   default: "&cEtwas Unerwartetes ist schiefgelaufen. Versuch es später noch mal."
   other: "&cEtwas ist schiefgelaufen: {message}"
   quota_spent: "&eAllay hat das Limit dieses Servers aufgebraucht. Es geht weiter, sobald ein Admin nachlegt."
+  trial_busy: "&eGerade wollen sehr viele Allay ausprobieren, die Testfragen sind aufgebraucht. Schau später wieder vorbei oder schließ ein Abo ab."
+  trial_ended: "&eDer Test von Allay auf diesem Server ist vorbei. Schließ ein Abo ab, um weiter zu fragen."
 
 # Das Modell bezahlen, für Admins: /allay status und /allay link. Ein Server zahlt mit seinem eigenen
 # Schlüssel (provider.mode: byok in config.yml) oder mit Allays Abo, bezahlt mit Telegram Stars (hosted).
@@ -794,6 +797,8 @@ billing:
     inactive: "&7Abo: &cnicht aktiv&7. Bezahl mit &f/allay link"
     plan: "&7Tarif: &f{plan}&7, bezahlt bis &f{date}"
     unpaid: "&7Noch nichts bezahlt. Bezahlen: &f/allay link&7."
+    trial: "&7Plan: &fTest&7, kostenlos, bis er aufgebraucht oder eine Woche um ist"
+    trial_over: "&7Test: &cvorbei&7. Abo mit &f/allay link&7."
     renews: "&7Verlängert sich in Telegram von selbst."
     no_renew: "&7Verlängert sich nicht von selbst: Bezahl vor dem Ende erneut mit &f/allay link&7."
     quota: "&7Limit: {bar}"
@@ -812,9 +817,15 @@ billing:
     expiring: "&eAllays Abo endet am {date} und verlängert sich nicht von selbst."
     renew: "&a[Verlängern]"
     renew_hover: "&7Führt /allay link aus: ein Link zum Bezahlen in Telegram"
+  # Under answers, for admins, once in ui.quota_tip_minutes: the limit is 80% used or more.
+  tip:
+    quota: "&8※ Das Limit von Allay auf diesem Server geht zur Neige. Schließ das volle Abo ab."
+    trial: "&8※ Der Test von Allay auf diesem Server geht zu Ende. Schließ ein Abo ab, damit Allay bleibt."
+    subscribe: "&a[Abo abschließen]"
   # Unter einem Fehler, nur für Admins: was ihn behebt.
   hint:
     subscription: "&8Für Admins: Bezahlen oder verlängern geht in Telegram."
+    trial: "&8Admins: Mit einem Abo antwortet Allay weiter."
     link: "&a[/allay link]"
     LICENSE_INVALID: "&8Für Admins: Dieses Backend kennt license.key nicht. Prüf server.url, oder lösch license.key und führ /allay link aus."
     PROVIDER_AUTH_FAILED: "&8Für Admins: Der Anbieter hat den Schlüssel aus provider.byok.api_key ({key}) abgelehnt. Prüf ihn in config.yml und führ /allay reload aus."

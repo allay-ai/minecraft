@@ -2,6 +2,12 @@
 
 Resumos curtos de cada versão do Allay para jogadores e donos de servidores, mostrados no jogo depois de uma atualização. Todas as mudanças estão no CHANGELOG.md.
 
+## 6.40.0
+
+- No allay.chat, um servidor novo experimenta o Allay de graça primeiro. Quando o teste acaba, os jogadores leem isso com clareza, e os admins recebem um botão para assinar.
+- Quando o limite está acabando, os admins veem uma dica curta sob uma resposta, com um botão para assinar.
+- Um pagamento aparece no jogo em instantes.
+
 ## 6.39.1
 
 - Quando a licença do servidor no allay.chat não tem lugar para mais um jogador, o Allay diz isso com clareza em vez de “Acesso negado”.
