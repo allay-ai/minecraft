@@ -2,6 +2,10 @@
 
 Resúmenes breves de cada versión de Allay para jugadores y dueños de servidores, que el juego muestra tras una actualización. Todos los cambios están en CHANGELOG.md.
 
+## 6.39.1
+
+- Cuando la licencia del servidor en allay.chat no tiene sitio para otro jugador, Allay lo dice con claridad en vez de «Acceso denegado».
+
 ## 6.39.0
 
 - Tras una actualización, Allay cuenta una vez a los operadores qué hay de nuevo, con un enlace a todos los cambios.

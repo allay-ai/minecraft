@@ -311,6 +311,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
         when {
           error.apiError.code == "NAME_TAKEN" ->
             log.severe("server.name “$name” is taken: another server on this Allay backend has it. Pick another name in config.yml and run /allay reload; until then the admin panel shows this server by its id")
+          error.apiError.code == ErrorCodes.SERVER_LIMIT ->
+            log.severe("This license already has as many servers as allay.chat allows a license (seen in the last 30 days), so the admin panel doesn't list this one. Questions still work. Use a license of its own for this server: delete license.key and run /allay link")
           // No license yet, or a backend before 6.7: the panel learns about the server from its questions.
           error.apiError.statusCode in setOf(401, 402, 403, 404, 405) -> Unit
           else -> log.warning("Couldn't register this server with the backend: ${error.apiError.code}")

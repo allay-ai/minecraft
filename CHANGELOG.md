@@ -2,6 +2,12 @@
 
 The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field. Since 6.37.0 each version sorts its points under “### New”, “### Improved”, “### Fixed”, and “### Updated” (dependencies), and Allay counts the first three in “What’s new”, the message operators get after an update. Its short summaries for players live in `whats-new/`.
 
+## 6.39.1
+
+### Improved
+
+- 👥 **Allay.chat's per-license limits read plainly.** Allay Server 6.36 keeps a license to so many players in agreement and so many servers in 30 days. A player who agrees past the first now reads that the server's license is full instead of “Access denied”, and the log tells operators why. A server past the second gets a log line that says the admin panel won't list it, that questions still work, and that a license of its own fixes it.
+
 ## 6.39.0
 
 ### New

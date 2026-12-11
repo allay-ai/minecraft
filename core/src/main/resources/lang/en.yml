@@ -731,6 +731,7 @@ errors:
     TOKEN_NOT_SET: "&eAllay can't sign in on this server right now. Your admins know what to do."
     PLAYER_BLOCKED: "&cAllay is switched off for you on this server."
     SOLO_PLAYER_TAKEN: "&cThis Allay belongs to another player: a Solo license answers one. Its owner can hand it on in the Telegram bot."
+    PLAYER_LIMIT: "&eAllay already helps as many players here as this server's license allows. Your admins know what to do."
   http:
     "400": "&cBad request. Try rephrasing."
     "401": "&cAuthorization failed. Tell an admin."

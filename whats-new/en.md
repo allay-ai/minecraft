@@ -2,6 +2,10 @@
 
 Short summaries of each Allay version for players and server owners, shown in the game after an update. CHANGELOG.md has every change.
 
+## 6.39.1
+
+- When this server’s license on allay.chat has no room for another player, Allay says so plainly instead of “Access denied”.
+
 ## 6.39.0
 
 - After an update, Allay tells operators once what’s new, with a link to every change.

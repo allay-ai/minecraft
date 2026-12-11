@@ -406,6 +406,8 @@ class PrivacyCommands(
       val line = try {
         block(lang)
       } catch (error: ApiErrorException) {
+        // The player sees that the license is full; operators read why in the log.
+        if (error.apiError.code == ErrorCodes.PLAYER_LIMIT) platform.log.warning("A player couldn't agree to Allay's notice: this license already has as many players as allay.chat allows a license. Players who withdraw free a place")
         // A backend before 6.0 has no such route.
         if (error.apiError.statusCode in setOf(404, 405)) lang.text("privacy.unsupported") else ErrorHandler.message(lang, error.apiError)
       } catch (error: Exception) {

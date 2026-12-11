@@ -729,6 +729,7 @@ errors:
     TOKEN_NOT_SET: "&eAllay no puede iniciar sesión en este servidor ahora. Tus admins saben qué hacer."
     PLAYER_BLOCKED: "&cAllay está desactivado para ti en este servidor."
     SOLO_PLAYER_TAKEN: "&cEste Allay es de otro jugador: una licencia Solo responde a uno solo. Su dueño puede pasarla en el bot de Telegram."
+    PLAYER_LIMIT: "&eAllay ya ayuda aquí a tantos jugadores como permite la licencia de este servidor. Tus admins saben qué hacer."
   http:
     "400": "&cPetición incorrecta. Prueba a decirlo de otra forma."
     "401": "&cFalló la autorización. Avisa a un administrador."

@@ -729,6 +729,7 @@ errors:
     TOKEN_NOT_SET: "&eAllay kann sich auf diesem Server gerade nicht anmelden. Deine Admins wissen, was zu tun ist."
     PLAYER_BLOCKED: "&cAllay ist auf diesem Server für dich abgeschaltet."
     SOLO_PLAYER_TAKEN: "&cDieses Allay gehört einem anderen Spieler: Eine Solo-Lizenz antwortet nur einem. Ihr Besitzer kann sie im Telegram-Bot weitergeben."
+    PLAYER_LIMIT: "&eAllay hilft hier schon so vielen Spielern, wie die Lizenz dieses Servers erlaubt. Deine Admins wissen, was zu tun ist."
   http:
     "400": "&cUngültige Anfrage. Formulier es anders."
     "401": "&cAnmeldung fehlgeschlagen. Sag einem Admin Bescheid."

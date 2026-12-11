@@ -2,6 +2,10 @@
 
 Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Das Spiel zeigt sie nach einem Update. Alle Änderungen stehen in CHANGELOG.md.
 
+## 6.39.1
+
+- Wenn die Lizenz des Servers auf allay.chat keinen Platz für einen weiteren Spieler hat, sagt Allay das jetzt klar statt „Zugriff verweigert“.
+
 ## 6.39.0
 
 - Nach einem Update erzählt Allay Operatoren einmal, was neu ist, mit einem Link zu allen Änderungen.

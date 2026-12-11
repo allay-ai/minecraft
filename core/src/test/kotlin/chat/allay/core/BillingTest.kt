@@ -183,6 +183,8 @@ class BillingTest {
     assertEquals(en.text("errors.quota_spent"), ErrorHandler.message(en, ApiError("QUOTA_EXCEEDED", "", 402), utc))
     assertEquals("&eAllay is swamped with questions from this server. Try again in 1 second.", ErrorHandler.message(en, ApiError("RATE_LIMITED", "", 429, retryAfter = 1)))
     assertEquals(en.text("errors.http.429"), ErrorHandler.message(en, ApiError("RATE_LIMITED", "", 429)))
+    // Backend 6.36: a license full of players gets its own words, not the bare 403.
+    assertEquals(en.text("errors.api.PLAYER_LIMIT"), ErrorHandler.message(en, ApiError("PLAYER_LIMIT", "", 403)))
     for (code in ErrorCodes.SUBSCRIPTION + ErrorCodes.PROVIDER) assertTrue(en.has("errors.api.$code"), code)
     for (code in ErrorCodes.PROVIDER + ErrorCodes.LICENSE_INVALID + ErrorCodes.TOKEN) assertTrue(en.has("billing.hint.$code"), code)
     for (code in ErrorCodes.TOKEN) assertTrue(en.has("errors.api.$code"), code)

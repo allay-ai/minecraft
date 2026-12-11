@@ -47,6 +47,10 @@ object ErrorCodes {
   // Since 6.22: an automation agent of a kind this backend doesn't know; older ones answer BAD_REQUEST on task.kind.
   const val TASK_KIND_UNKNOWN = "TASK_KIND_UNKNOWN"
 
+  // Since backend 6.36: a hosted license keeps at most so many players in agreement, and so many servers in 30 days.
+  const val PLAYER_LIMIT = "PLAYER_LIMIT"
+  const val SERVER_LIMIT = "SERVER_LIMIT"
+
   /** Errors `server.token` fixes: operators learn what to set. */
   val TOKEN = setOf(TOKEN_REQUIRED, TOKEN_INVALID, TOKEN_NOT_SET)
 
