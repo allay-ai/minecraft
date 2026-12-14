@@ -2,6 +2,12 @@
 
 The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field. Since 6.37.0 each version sorts its points under “### New”, “### Improved”, “### Fixed”, and “### Updated” (dependencies), and Allay counts the first three in “What’s new”, the message operators get after an update. Its short summaries for players live in `whats-new/`.
 
+## 6.39.2
+
+### Updated
+
+- ⬆️ Updated Gradle to 9.9.4, Fabric Loom to 1.20.2, ModDevGradle to 2.0.150, Fabric API to 0.169.4, and paper-api to build 277.
+
 ## 6.39.1
 
 ### Improved
