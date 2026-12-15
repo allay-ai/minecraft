@@ -16,7 +16,8 @@
 
 ## В игре
 
-### Короткие ролики
+<details>
+<summary><h3>Короткие ролики</h3></summary>
 
 <p align="center"><img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/screenshots/ru/status.gif" width="760" alt="Allay отвечает: статус над хотбаром, его инструменты и ответ с кнопками"></p>
 
@@ -36,6 +37,8 @@
   <br><sub>Спросите, где что лежит, и сундуки подсветятся даже сквозь землю</sub></p>
 
 <p align="center"><a href="https://allay.chat/ru/gallery/"><img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/buttons/gallery-ru.png" height="40" alt="Все видео на allay.chat"></a></p>
+
+</details>
 
 <details>
 <summary><h3>Скриншоты</h3></summary>

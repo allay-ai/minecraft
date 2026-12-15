@@ -16,7 +16,8 @@
 
 ## In the game
 
-### Short clips
+<details>
+<summary><h3>Short clips</h3></summary>
 
 <p align="center"><img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/screenshots/en/status.gif" width="760" alt="Allay answering: the status above the hotbar, the tools it uses, then the answer with buttons"></p>
 
@@ -36,6 +37,8 @@
   <br><sub>Ask where something lies, and its chests glow, even through the ground</sub></p>
 
 <p align="center"><a href="https://allay.chat/gallery/"><img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/buttons/gallery-en.png" height="40" alt="All videos on allay.chat"></a></p>
+
+</details>
 
 <details>
 <summary><h3>Screenshots</h3></summary>
