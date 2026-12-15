@@ -37,7 +37,8 @@
 
 <p align="center"><a href="https://allay.chat/ru/gallery/"><img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/buttons/gallery-ru.png" height="40" alt="Все видео на allay.chat"></a></p>
 
-### Скриншоты
+<details>
+<summary><h3>Скриншоты</h3></summary>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/screenshots/ru/answer.webp" width="49%" alt="Ответ Allay с кнопками «Рецепт», «Путь», «Копировать», «Запомнить» и «Да» в тексте">
@@ -62,6 +63,8 @@
   <img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/screenshots/ru/consent.webp" width="49%" alt="Окно с уведомлением о данных">
   <br><sub>Окно рецепта · Перед первым вопросом каждый игрок читает, что Allay отправляет и хранит</sub>
 </p>
+
+</details>
 
 ## Что вы получаете
 

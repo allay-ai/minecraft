@@ -37,7 +37,8 @@
 
 <p align="center"><a href="https://allay.chat/gallery/"><img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/buttons/gallery-en.png" height="40" alt="All videos on allay.chat"></a></p>
 
-### Screenshots
+<details>
+<summary><h3>Screenshots</h3></summary>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/screenshots/en/answer.webp" width="49%" alt="Allay’s answer with Recipe, Way, Copy, Remember, and Yes buttons in the text">
@@ -62,6 +63,8 @@
   <img src="https://raw.githubusercontent.com/allay-ai/minecraft/master/media/screenshots/en/consent.webp" width="49%" alt="The data notice window">
   <br><sub>The recipe window · Every player reads what Allay sends and keeps before the first question</sub>
 </p>
+
+</details>
 
 ## What you get
 
