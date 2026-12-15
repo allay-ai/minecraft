@@ -799,7 +799,7 @@ billing:
     inactive: "&7Subscription: &cnot active&7. Pay with &f/allay link"
     plan: "&7Plan: &f{plan}&7, paid until &f{date}"
     unpaid: "&7Nothing paid yet. To pay: &f/allay link&7."
-    trial: "&7Plan: &ftrial&7, free until it's spent or a week is over"
+    trial: "&7Plan: &ftrial&7, free until it’s spent or a week is over"
     trial_over: "&7Trial: &cover&7. Subscribe with &f/allay link&7."
     renews: "&7Renews by itself in Telegram."
     no_renew: "&7Doesn’t renew by itself: pay again before it ends with &f/allay link&7."
@@ -821,8 +821,8 @@ billing:
     renew_hover: "&7A link to pay for Allay"
   # Under answers, for admins, once in ui.quota_tip_minutes: the limit is 80% used or more.
   tip:
-    quota: "&8※ Allay's limit on this server is running out. Get the full subscription."
-    trial: "&8※ Allay's trial on this server is running out. Subscribe to keep it."
+    quota: "&8※ Allay’s limit on this server is running out. Get the full subscription."
+    trial: "&8※ Allay’s trial on this server is running out. Subscribe to keep it."
     subscribe: "&a[Subscribe]"
   # Under an error, for admins only: what fixes it.
   hint:
