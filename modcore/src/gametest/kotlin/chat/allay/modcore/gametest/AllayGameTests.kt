@@ -126,7 +126,7 @@ class AllayGameTests {
       val titles = operator.chat.filter { "Allay updated" in it }
       equal(helper, titles, listOf("※ Allay updated from 6.37.0 to 6.39.0: 3 new features, 1 improvement, 1 fix"), "the operator's title")
       helper.assertTrue(" • Newest point" in operator.chat && " • Older point" in operator.chat, "the points, newest first: ${operator.chat}")
-      helper.assertTrue(operator.chat.any { "[Full list]" in it && "[Don't show again]" in it }, "the buttons: ${operator.chat}")
+      helper.assertTrue(operator.chat.any { "[Full list]" in it && "[Don’t show again]" in it }, "the buttons: ${operator.chat}")
       equal(helper, operator.chat.filter { "is out" in it }, listOf("※ Allay 6.40.0 is out, this server runs 6.39.0: 1 new feature"), "the newer release, once")
       helper.assertTrue(" • Out point" in operator.chat && operator.chat.any { "[Download]" in it }, "its point and the download: ${operator.chat}")
       helper.assertTrue(player.chat.none { "Allay updated" in it || "is out" in it }, "a player without allay.notify.updates sees nothing")

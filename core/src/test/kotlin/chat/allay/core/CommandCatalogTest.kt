@@ -118,11 +118,11 @@ class CommandCatalogTest {
     assertTrue(checks[4]["error"]!!.jsonPrimitive.content.startsWith("no command /ac"), "a hidden plugin's command is as unknown as the plugin: ${checks[4]}")
     assertFalse("SecretAntiCheat" in checks[4].toString())
     assertTrue(checks[5]["error"]!!.jsonPrimitive.content.contains("Expected integer"), "${checks[5]}")
-    assertEquals("5 won't run", output.summary)
+    assertEquals("5 won’t run", output.summary)
   }
 
   @Test fun `the chat line names what a call looks for`() {
-    assertEquals("Looking through the server's commands", ToolLabels.label(lang, "search_commands", null))
+    assertEquals("Looking through the server’s commands", ToolLabels.label(lang, "search_commands", null))
     assertEquals("Looking up commands: home, warp", ToolLabels.label(lang, "search_commands", buildJsonObject { put("queries", JsonArray(listOf(JsonPrimitive("home"), JsonPrimitive("warp")))) }))
     assertEquals("Looking up Plan's commands", ToolLabels.label(lang, "search_commands", buildJsonObject { put("plugin", "Plan") }))
     assertEquals("Checking the commands", ToolLabels.label(lang, "search_commands", buildJsonObject { put("check", JsonArray(listOf(JsonPrimitive("home")))) }))

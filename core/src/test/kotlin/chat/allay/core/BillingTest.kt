@@ -177,7 +177,7 @@ class BillingTest {
     val en = texts.lang("en")
     val utc = ZoneOffset.UTC
     assertEquals(
-      "&eAllay has used up this server's limit for now. It refills on 14 November, or sooner if an admin tops it up.",
+      "&eAllay has used up this server’s limit for now. It refills on 14 November, or sooner if an admin tops it up.",
       ErrorHandler.message(en, ApiError("QUOTA_EXCEEDED", "", 402, resetsAt = "${Year.now(utc)}-11-14T10:00:00Z"), utc),
     )
     assertEquals(en.text("errors.quota_spent"), ErrorHandler.message(en, ApiError("QUOTA_EXCEEDED", "", 402), utc))
