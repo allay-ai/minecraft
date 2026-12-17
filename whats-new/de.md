@@ -2,7 +2,7 @@
 
 Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Das Spiel zeigt sie nach einem Update. Alle Änderungen stehen in CHANGELOG.md.
 
-## 6.40.0
+## 7.0.0
 
 - Auf allay.chat probiert ein neuer Server Allay erst kostenlos aus. Wenn der Test endet, lesen Spieler das klar, und Admins bekommen einen Knopf zum Abo.
 - Wenn das Limit zur Neige geht, sehen Admins unter einer Antwort einen kurzen Hinweis mit einem Knopf zum Abo.

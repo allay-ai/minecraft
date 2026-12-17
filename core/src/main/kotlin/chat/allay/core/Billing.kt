@@ -165,7 +165,7 @@ class Credentials(private val config: Config, val license: License) {
   val renews: Boolean = false,
   val quota: Quota? = null,
   val last_payment_at: String? = null,
-  /** Since backend 6.37: `active` while a trial alone pays, `ended` once it's over with nothing paid, else null. */
+  /** Since backend 7.0: `active` while a trial alone pays, `ended` once it's over with nothing paid, else null. */
   val trial: String? = null,
 ) {
   /** How much of this period's budget is spent; [resets_at] is when it refills. */
@@ -243,7 +243,7 @@ class Billing(private val client: OkHttpClient, private val config: Config, val 
     if (license.broken) throw ApiErrorException(ApiError(LICENSE_FILE_BROKEN, "license.key holds no license"))
     val hadLicense = license.read() != null
     val name = config.server.name.ifEmpty { null } ?: serverName?.let { Billing.serverName(it) }?.ifEmpty { null }
-    // Since backend 6.37 the player count helps it recognise a server that tried Allay before; older ones ignore it.
+    // Since backend 7.0 the player count helps it recognise a server that tried Allay before; older ones ignore it.
     val body = json.encodeToString(LinkRequest(name, loader, side, maxPlayers))
     val claim = json.decodeFromString<LicenseClaim>(send(Request.Builder().url(url()).post(body.toRequestBody(JSON)).build()))
     if (!hadLicense && claim.billing) claim.license?.takeIf(License::valid)?.let(license::write)

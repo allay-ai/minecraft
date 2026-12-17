@@ -89,7 +89,7 @@ class Service<C>(
   @Serializable data class AskXResponse(val isSequence: Boolean, val commands: List<String>, val status: String? = null, val timestamp: String? = null, val error: String? = null)
 
   /** How a run ended. */
-  /** [quota]: the license's limit after the run (backend 6.37), for the hint under the answer. */
+  /** [quota]: the license's limit after the run (backend 7.0), for the hint under the answer. */
   data class Outcome(val answer: String, val commands: Protocol.Commands?, val quota: Protocol.QuotaNote? = null)
 
   /** What the display needs to hear about while the stream runs. Called off the server thread. */
@@ -546,7 +546,7 @@ class Service<C>(
     val port: Int? = null,
     val loader: String? = null,
     val side: String? = null,
-    /** Since backend 6.37: how many players the server takes, which helps it recognise a server that tried Allay before. */
+    /** Since backend 7.0: how many players the server takes, which helps it recognise a server that tried Allay before. */
     val max_players: Int? = null,
   )
 

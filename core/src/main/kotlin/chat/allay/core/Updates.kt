@@ -218,7 +218,7 @@ class Updates(
       response.body().takeIf { response.statusCode() == 200 && it.size <= 1_000_000 }?.decodeToString()
     }.getOrNull()
 
-    /** The log's line about a newer release: “Allay 6.40.0 is out, this server runs 6.39.0: 2 new features – <link>”. */
+    /** The log's line about a newer release: “Allay 7.0.0 is out, this server runs 6.39.0: 2 new features – <link>”. */
     fun out(summary: WhatsNew.Summary, current: String): String =
       "Allay ${summary.to} is out, this server runs $current: ${english(summary)} – ${release(summary.to)}"
 

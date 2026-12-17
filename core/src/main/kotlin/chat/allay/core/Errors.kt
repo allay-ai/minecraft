@@ -3,7 +3,7 @@ package chat.allay.core
 import kotlinx.serialization.Serializable
 
 /**
- * [resetsAt] (ISO-8601) comes with `QUOTA_EXCEEDED`, [retryAfter] (seconds) with `RATE_LIMITED`. Since backend 6.37
+ * [resetsAt] (ISO-8601) comes with `QUOTA_EXCEEDED`, [retryAfter] (seconds) with `RATE_LIMITED`. Since backend 7.0
  * [retryAt] (ISO-8601) comes with `TRIAL_BUSY`, and [trial] marks a `QUOTA_EXCEEDED` whose money was a trial's.
  */
 @Serializable data class ApiError(
@@ -62,7 +62,7 @@ object ErrorCodes {
   const val PLAYER_LIMIT = "PLAYER_LIMIT"
   const val SERVER_LIMIT = "SERVER_LIMIT"
 
-  // Since backend 6.37: so many servers are trying Allay that a new trial doesn't fit now; retry_at says when one will.
+  // Since backend 7.0: so many servers are trying Allay that a new trial doesn't fit now; retry_at says when one will.
   const val TRIAL_BUSY = "TRIAL_BUSY"
 
   /** Errors `server.token` fixes: operators learn what to set. */

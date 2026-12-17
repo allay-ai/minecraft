@@ -2,7 +2,7 @@
 
 Short summaries of each Allay version for players and server owners, shown in the game after an update. CHANGELOG.md has every change.
 
-## 6.40.0
+## 7.0.0
 
 - On allay.chat a new server tries Allay for free first. When the trial ends, players read so plainly, and admins get a button to subscribe.
 - When the limit is running out, admins see a short hint under an answer with a button to subscribe.

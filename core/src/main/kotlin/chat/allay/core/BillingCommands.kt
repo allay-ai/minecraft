@@ -134,7 +134,7 @@ class BillingCommands(
     add(Reply(lang.text(if (status.active) "billing.status.active" else "billing.status.inactive")))
     val until = BillingDates.format(lang, status.paid_until, zone)
     if (status.plan == null && status.trial != null) {
-      // Since backend 6.37: a trial pays until it's spent or over; then only a subscription helps.
+      // Since backend 7.0: a trial pays until it's spent or over; then only a subscription helps.
       add(Reply(lang.text(if (status.trial == "active") "billing.status.trial" else "billing.status.trial_over")))
     } else if (status.plan == null || until == null) {
       add(Reply(lang.text("billing.status.unpaid")))
