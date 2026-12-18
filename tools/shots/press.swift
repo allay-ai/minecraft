@@ -12,7 +12,7 @@ import ApplicationServices
 
 let args = CommandLine.arguments
 let windows = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as! [[String: Any]]
-guard let game = windows.first(where: { (($0[kCGWindowName as String] as? String) ?? "").hasPrefix("Minecraft ") }),
+guard let game = windows.first(where: { (($0[kCGWindowName as String] as? String) ?? "").hasPrefix("Minecraft ") && ($0[kCGWindowIsOnscreen as String] as? Bool ?? false) }),
       let pid = game[kCGWindowOwnerPID as String] as? pid_t,
       let app = NSRunningApplication(processIdentifier: pid),
       let bounds = game[kCGWindowBounds as String] as? [String: CGFloat] else {
