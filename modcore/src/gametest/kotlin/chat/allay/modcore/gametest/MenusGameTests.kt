@@ -1,6 +1,8 @@
 package chat.allay.modcore.gametest
 
 import chat.allay.core.Lang
+import chat.allay.core.LicenseStatus
+import chat.allay.core.PanelLayout
 import chat.allay.core.Legacy
 import chat.allay.core.Run
 import chat.allay.core.tools.Button
@@ -18,6 +20,7 @@ import chat.allay.modcore.menus.EnchantMenu
 import chat.allay.modcore.menus.LanguageMenu
 import chat.allay.modcore.menus.Menu
 import chat.allay.modcore.menus.Menus
+import chat.allay.modcore.menus.PanelMenu
 import chat.allay.modcore.menus.RecipeMenu
 import chat.allay.modcore.menus.SettingsMenu
 import chat.allay.modcore.menus.VillagerMenu
@@ -253,6 +256,62 @@ class MenusGameTests {
     click(player, 10, 0, ContainerInput.QUICK_MOVE)
     equal(helper, settings.of(player.uuid).chat_mode, chat, "chat mode back")
     // The clock opens the zones: theZoneWindowPicksACountrysZoneAndGoesBackToAutomatic.
+    done(helper, player)
+  }
+
+  @GameTest
+  fun thePanelChestShowsThePlanAndHandsClicksToCore(helper: GameTestHelper) {
+    val player = survivor(helper)
+    give(player)
+    val audience = ModPlayer(player)
+    player.packets()
+    val status = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<LicenseStatus>(
+      """{"billing":true,"license_id":"k","active":true,"plan":"month","paid_until":"2099-01-14T10:00:00Z","quota":{"used_percent":40},"tier":"basic",
+         "plans":[{"id":"month","tier":"basic","days":30,"stars":500,"eur":7},{"id":"advanced_month","tier":"advanced","days":30,"stars":1200,"eur":null}],
+         "topups":{"available":true,"tier":"basic","presets":[{"method":"stars","stars":250,"percent":94}]},"methods":["card","stars"]}""",
+    )
+    val clicks = mutableListOf<String>()
+    val actions = object : PanelLayout.Actions {
+      override fun main() { clicks += "main" }
+      override fun close() { clicks += "close"; game.chest(audience, null) }
+      override fun plans() { clicks += "plans" }
+      override fun topups() { clicks += "topups" }
+      override fun restore() { clicks += "restore" }
+      override fun panel() { clicks += "panel" }
+      override fun methods(plan: LicenseStatus.Plan) { clicks += "methods ${plan.id}" }
+      override fun pay(plan: LicenseStatus.Plan, method: String) { clicks += "pay ${plan.id} $method" }
+      override fun topup(preset: LicenseStatus.Preset) { clicks += "topup ${preset.stars}" }
+      override fun reload() { clicks += "reload" }
+      override fun recover() { clicks += "recover" }
+      override fun legacyPay() { clicks += "legacy" }
+    }
+    val layout = PanelLayout(lang(player), java.time.ZoneOffset.UTC, buyer = true)
+    game.chest(audience, layout.hosted(status, "k", actions))
+    helper.assertTrue(view(player)?.menu is PanelMenu, "the panel's chest opens")
+    equal(helper, title(player), text(player, "panel.title"), "the title")
+    val view = view(player)!!
+    equal(helper, view.getSlot(PanelLayout.HEADER).item.item, Items.ALLAY_SPAWN_EGG, "the header")
+    equal(helper, view.getSlot(PanelLayout.LIMIT).item.item, Items.EXPERIENCE_BOTTLE, "the limit")
+    equal(helper, view.getSlot(PanelLayout.PLANS).item.item, Items.EMERALD, "the plans")
+    equal(helper, view.getSlot(PanelLayout.TOPUP).item.item, Items.GOLD_INGOT, "top-ups")
+    equal(helper, view.getSlot(PanelLayout.OPEN).item.item, Items.COMPASS, "the server control panel")
+    equal(helper, view.getSlot(0).item.item, Items.STAINED_GLASS_PANE.gray(), "the frame")
+    takesNothing(helper, player, PanelLayout.HEADER, "the header")
+    click(player, PanelLayout.PLANS, 0, ContainerInput.PICKUP)
+    click(player, PanelLayout.TOPUP, 0, ContainerInput.QUICK_MOVE)
+    click(player, PanelLayout.HEADER, 0, ContainerInput.PICKUP)
+    equal(helper, clicks, listOf("plans", "topups"), "tiles hand their clicks over, the header does nothing")
+    // The plans: the one that runs shines, one sold two ways asks how, one sold in Stars alone pays at once.
+    game.chest(audience, layout.plans(status, actions))
+    val plans = view(player)!!
+    helper.assertTrue(plans.getSlot(10).item.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) == true, "the running plan shines")
+    equal(helper, plans.getSlot(11).item.item, Items.DIAMOND, "Advanced")
+    click(player, 10, 0, ContainerInput.PICKUP)
+    click(player, 11, 0, ContainerInput.PICKUP)
+    equal(helper, clicks.drop(2), listOf("methods month", "pay advanced_month stars"), "the ways to pay")
+    game.chest(audience, layout.hosted(status, "k", actions))
+    click(player, PanelLayout.CLOSE, 0, ContainerInput.PICKUP)
+    helper.assertTrue(view(player) == null, "Close closes it")
     done(helper, player)
   }
 
