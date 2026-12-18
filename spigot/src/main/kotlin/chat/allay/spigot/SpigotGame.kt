@@ -6,6 +6,7 @@ import chat.allay.spigot.automation.Building
 import chat.allay.spigot.automation.Jobs
 import chat.allay.spigot.menus.LanguageMenu
 import chat.allay.spigot.menus.MenuListener
+import chat.allay.spigot.menus.PanelMenu
 import chat.allay.spigot.menus.SettingsMenu
 import chat.allay.spigot.menus.ZoneMenu
 import chat.allay.spigot.paper.PaperCatalog
@@ -117,11 +118,20 @@ class SpigotGame(private val plugin: JavaPlugin, private val allay: Allay<ToolCo
     val bukkit = player.player
     SettingsMenu(bukkit, locales.of(bukkit), features, allay.memory, allay.privacy, allay.platform.version, allay.languages, SettingsMenu.Admin(
       reload = { allay.reload(player) },
-      status = { allay.billing.status(player) },
+      status = { allay.panel.open(player) },
       // Nothing to pay with a key of your own, a backend without billing, or a subscription that runs.
       pay = { !allay.config.provider.byok && allay.watch?.status?.let { it.billing && it.active } != true },
-      link = { allay.billing.link(player) },
+      link = { allay.panel.open(player) },
     ), { languages(player) }, { zones(player) }).open()
+  }
+
+  override fun chest(player: PlayerAudience, chest: Chest?) {
+    val bukkit = player.player
+    if (chest == null) {
+      if (bukkit.openInventory.topInventory.holder is PanelMenu) bukkit.closeInventory()
+    } else {
+      PanelMenu(bukkit, chest).open()
+    }
   }
 
   /** The time zones to pick from, back to the settings after. */

@@ -86,6 +86,8 @@ class Commands(private val allay: Allay<*>) {
         }
         else -> lang.send(sender, "chat_history.usage")
       }
+      // Since 7.0: the operator's one place; allay.panel.view may look, PanelCommands checks.
+      word == "panel" && args.size == 1 -> allay.panel.open(sender)
       word == "link" || word == "status" || word == "locale" || word == "init" -> when {
         !sender.can(Permissions.ADMIN) -> lang.send(sender, "messages.no_permission")
         word == "link" && args.size == 1 -> billing.link(sender)
@@ -148,6 +150,7 @@ class Commands(private val allay: Allay<*>) {
         if (sender.can(Permissions.CHAT)) addAll(listOf("chat", "hints"))
         if (sender.can(Permissions.ASK)) addAll(listOf("cancel", "new", "memory", "privacy"))
         if (sender.can(Permissions.RELOAD)) add("reload")
+        if (sender.can(Permissions.ADMIN) || sender.can(Permissions.PANEL_VIEW)) add("panel")
         if (sender.can(Permissions.ADMIN)) addAll(listOf("status", "link", "locale", "init", "chathistory"))
       }
       args.size == 2 && args[0].equals("locale", ignoreCase = true) && sender.can(Permissions.ADMIN) ->

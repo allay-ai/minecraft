@@ -16,10 +16,10 @@ data class Window(
   val links: Boolean = false,
 ) {
   /**
-   * A button that runs [command] as the player (with its `/`) or opens [url]; [width] in pixels. A command may name
-   * the window's fields as `$(key)`, and the game puts what the player typed there.
+   * A button that runs [command] as the player (with its `/`), opens [url], or puts [copy] on the clipboard; [width] in
+   * pixels. A command may name the window's fields as `$(key)`, and the game puts what the player typed there.
    */
-  data class Button(val label: String, val tooltip: String, val width: Int, val command: String? = null, val url: String? = null) {
+  data class Button(val label: String, val tooltip: String, val width: Int, val command: String? = null, val url: String? = null, val copy: String? = null) {
     val template get() = command?.contains("$(") == true
   }
 

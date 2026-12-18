@@ -4,9 +4,9 @@ Short summaries of each Allay version for players and server owners, shown in th
 
 ## 7.0.0
 
+- Admins see the plan, the limit, and the trial in one chest, change the plan, top up the limit, and pay by card or with Telegram Stars.
 - On allay.chat a new server tries Allay for free first. When the trial ends, players read so plainly, and admins get a button to subscribe.
-- When the limit is running out, admins see a short hint under an answer with a button to subscribe.
-- A payment shows up in the game within moments.
+- When the limit is running out, admins see a short hint under an answer with a button to subscribe, and a payment shows up in the game within moments.
 
 ## 6.39.1
 

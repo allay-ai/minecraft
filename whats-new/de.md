@@ -4,9 +4,9 @@ Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Da
 
 ## 7.0.0
 
+- Admins sehen Tarif, Limit und Testphase in einer Truhe, wechseln den Tarif, laden das Limit auf und zahlen per Karte oder mit Telegram Stars.
 - Auf allay.chat probiert ein neuer Server Allay erst kostenlos aus. Wenn der Test endet, lesen Spieler das klar, und Admins bekommen einen Knopf zum Abo.
-- Wenn das Limit zur Neige geht, sehen Admins unter einer Antwort einen kurzen Hinweis mit einem Knopf zum Abo.
-- Eine Zahlung zeigt sich im Spiel nach wenigen Augenblicken.
+- Wenn das Limit zur Neige geht, sehen Admins unter einer Antwort einen kurzen Hinweis mit einem Knopf zum Abo, und eine Zahlung zeigt sich im Spiel nach wenigen Augenblicken.
 
 ## 6.39.1
 

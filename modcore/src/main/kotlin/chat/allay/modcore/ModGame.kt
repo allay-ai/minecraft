@@ -5,6 +5,7 @@ import chat.allay.core.building.Blueprints
 import chat.allay.modcore.automation.Automation
 import chat.allay.modcore.menus.Menu
 import chat.allay.modcore.menus.Menus
+import chat.allay.modcore.menus.PanelMenu
 import chat.allay.modcore.tools.BrewingRecipes
 import chat.allay.modcore.tools.Catalogs
 import chat.allay.modcore.tools.Deaths
@@ -100,6 +101,15 @@ class ModGame(val platform: ModPlatform, val allay: Allay<ToolContext>) : Allay.
   }
 
   override fun stopAgents(player: PlayerAudience) = automation.cancel(player.player)
+
+  override fun chest(player: PlayerAudience, chest: Chest?) {
+    val game = player.player
+    if (chest == null) {
+      if ((game.containerMenu as? Menu.View)?.menu is PanelMenu) game.closeContainer()
+    } else {
+      PanelMenu(game, chest).open()
+    }
+  }
 
   override fun settings(player: PlayerAudience): Unit =
     Menus.settings(player, allay, features, { languages(player) }) { Menus.zones(player, allay, features) { settings(player) } }

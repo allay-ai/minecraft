@@ -45,6 +45,7 @@ object Windows {
   private fun button(button: Window.Button): ActionButton {
     val action = when {
       button.url != null -> StaticAction(ClickEvent.OpenUrl(URI(button.url)))
+      button.copy != null -> StaticAction(ClickEvent.CopyToClipboard(button.copy!!))
       button.template -> CommandTemplate(ParsedTemplate.CODEC.parse(JavaOps.INSTANCE, button.command!!).getOrThrow())
       else -> StaticAction(ClickEvent.RunCommand(button.command!!))
     }

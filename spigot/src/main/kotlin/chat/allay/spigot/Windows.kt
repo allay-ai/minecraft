@@ -42,6 +42,7 @@ object Windows {
   private fun button(button: Window.Button): ActionButton {
     val action = when {
       button.url != null -> StaticAction(ClickEvent(ClickEvent.Action.OPEN_URL, button.url))
+      button.copy != null -> StaticAction(ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, button.copy))
       button.template -> RunCommandAction(button.command!!)
       else -> StaticAction(ClickEvent(ClickEvent.Action.RUN_COMMAND, button.command!!))
     }

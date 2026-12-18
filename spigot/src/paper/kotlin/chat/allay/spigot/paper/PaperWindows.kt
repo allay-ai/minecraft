@@ -42,6 +42,7 @@ object PaperWindows {
   private fun button(button: Window.Button): ActionButton {
     val action = when {
       button.url != null -> DialogAction.staticAction(ClickEvent.openUrl(button.url!!))
+      button.copy != null -> DialogAction.staticAction(ClickEvent.copyToClipboard(button.copy!!))
       button.template -> DialogAction.commandTemplate(button.command!!)
       else -> DialogAction.staticAction(ClickEvent.runCommand(button.command!!))
     }

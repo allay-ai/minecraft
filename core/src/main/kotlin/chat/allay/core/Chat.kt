@@ -11,8 +11,10 @@ object Permissions {
   const val ASKALL_NO_COOLDOWN = "allay.askall.nocooldown"
   const val CHAT = "allay.chat"
   const val RELOAD = "allay.reload"
-  /** Paying for Allay and seeing why a player got their language: `/allay link`, `/allay status`, `/allay locale`. */
+  /** Everything an operator does: `/allay panel` with its purchases, and why a player got their language (`/allay locale`). */
   const val ADMIN = "allay.admin"
+  /** `/allay panel` without purchases: the chest and a read-only link into the server control panel (since 7.0, decision-11). */
+  const val PANEL_VIEW = "allay.panel.view"
   /** “What's new” after an update, at the next join (since 6.39). */
   const val NOTIFY_UPDATES = "allay.notify.updates"
   /** Automation agents at all; each kind also needs its own, `allay.automation.chests` and so on. */
@@ -39,7 +41,7 @@ object Permissions {
     else -> permission.startsWith("allay.")
   }
 
-  private val OPERATORS = setOf(ASKALL_NO_COOLDOWN, ASKX, RELOAD, ADMIN, NOTIFY_UPDATES)
+  private val OPERATORS = setOf(ASKALL_NO_COOLDOWN, ASKX, RELOAD, ADMIN, PANEL_VIEW, NOTIFY_UPDATES)
 
   /**
    * Every permission Allay may ask about, for a permissions API that wants each named up front (NeoForge's): the fixed
@@ -50,7 +52,7 @@ object Permissions {
       QuotaSettings.parse(it).tiers.keys.map(::quota) + ModelTiers.parse(it).models.keys.map(::model) +
         BuildTiers.parse(it).tiers.keys.filter { tier -> tier != BuildTiers.DEFAULT }.map(::build)
     }.orEmpty()
-    return (listOf(ASK, ASKX, ASKALL, ASKALL_NO_COOLDOWN, CHAT, RELOAD, ADMIN, NOTIFY_UPDATES, AUTOMATION, BUILD, build(BuildTiers.UNLIMITED)) +
+    return (listOf(ASK, ASKX, ASKALL, ASKALL_NO_COOLDOWN, CHAT, RELOAD, ADMIN, PANEL_VIEW, NOTIFY_UPDATES, AUTOMATION, BUILD, build(BuildTiers.UNLIMITED)) +
       Kind.entries.filterNot { it.solo }.map(::automation) + tiers).distinct()
   }
 }

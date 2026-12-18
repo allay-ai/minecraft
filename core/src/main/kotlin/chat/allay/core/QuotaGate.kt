@@ -36,10 +36,16 @@ class QuotaGate(private val platform: Platform, private val locales: Locales, pr
   /** The model [sender]'s tier picks, or null for the default. */
   fun model(sender: Audience): String? = config().models.of(sender.operator) { sender.can(Permissions.model(it)) }
 
-  /** Counts what a run cost; nothing when quotas are off. */
+  /**
+   * Counts what a run cost, quotas on or off: `/allay panel` shows this month's spending for a key of the server's own
+   * and for its own backend (since 7.0).
+   */
   fun spent(player: UUID?, usd: Double) {
-    if (config().quota.enabled && usd > 0) book.add(player, usd)
+    if (usd > 0) book.add(player, usd)
   }
+
+  /** What the server spent this month, in US dollars. */
+  fun month(): Double = book.server()
 
   /** One line in the log at start and reload when the quota config is wrong. */
   fun report() {

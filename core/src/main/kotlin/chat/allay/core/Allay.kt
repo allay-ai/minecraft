@@ -84,6 +84,9 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
 
     /** `/allay` with no arguments and `/allay language`: the settings and the languages to pick from. */
     fun settings(player: PlayerAudience)
+
+    /** Draws [chest] for [player] with the platform's chest menu (`/allay panel`), or closes it when null. Server thread. */
+    fun chest(player: PlayerAudience, chest: Chest?) {}
     fun languages(player: PlayerAudience)
 
     /** After the shared pieces and before the first load; [stop] at shutdown. */
@@ -145,6 +148,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
   lateinit var memory: MemoryCommands; private set
   lateinit var privacy: PrivacyCommands; private set
   lateinit var billing: BillingCommands; private set
+  /** `/allay panel`: the operator's chest and links (since 7.0). */
+  lateinit var panel: PanelCommands; private set
   val commands = Commands(this)
   var watch: BillingWatch? = null; private set
 
@@ -236,6 +241,14 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     watch = BillingWatch(platform, locales, licenses, credentials, announcements, billing).also { it.start() }
     // After /allay link a payment usually follows within minutes: the watch looks more often for a while.
     billing.linked = { watch?.hurry() }
+    panel = PanelCommands(platform, config, locales, licenses, AdminSetup(client, config), credentials, billing,
+      spent = { usage.book.total().let { PanelLayout.Spent(quota.month(), it.cost, it.asked) } },
+      chest = { player, chest -> game.chest(player, chest) },
+      // Reload makes a new panel, so the chest opens again from the one of the moment.
+      reload = { player -> reload(player); panel.open(player) },
+      scope = scope,
+    )
+    panel.linked = { watch?.hurry() }
     reportProvider()
     executor = Executor(platform, config, locales, animator)
     consents = Consents(service, ::notice, consented, asksAge = { AgeGate.asks(locales.country(it)) })
@@ -315,7 +328,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
           error.apiError.code == "NAME_TAKEN" ->
             log.severe("server.name “$name” is taken: another server on this Allay backend has it. Pick another name in config.yml and run /allay reload; until then the admin panel shows this server by its id")
           error.apiError.code == ErrorCodes.SERVER_LIMIT ->
-            log.severe("This license already has as many servers as allay.chat allows a license (seen in the last 30 days), so the admin panel doesn't list this one. Questions still work. Use a license of its own for this server: delete license.key and run /allay link")
+            log.severe("This license already has as many servers as allay.chat allows a license (seen in the last 30 days), so the admin panel doesn't list this one. Questions still work. Use a license of its own for this server: delete license.key and run /allay panel")
           // No license yet, or a backend before 6.7: the panel learns about the server from its questions.
           error.apiError.statusCode in setOf(401, 402, 403, 404, 405) -> Unit
           else -> log.warning("Couldn't register this server with the backend: ${error.apiError.code}")
@@ -349,10 +362,10 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
         log.warning("provider.mode is byok, but provider.byok.api_key is empty: questions fail until you put your key there and run /allay reload")
       provider.byok -> log.info("Paying for the model with this server's key ${Secrets.mask(provider.apiKey)} at ${provider.baseUrl}")
       license.unreadable -> log.warning("Can't read ${License.FILE}: make the user the server runs as its owner; Allay reads it again on the next question")
-      license.broken -> log.warning("${License.FILE} holds no license: fix it, or delete it and run /allay link")
+      license.broken -> log.warning("${License.FILE} holds no license: fix it, or delete it and run /allay panel")
       license.read() != null -> log.info("Paying for the model with Allay's subscription, license ${license.id}; /allay status shows how it stands")
       provider.legacyKey != null -> log.info("Paying for the model with the X-OpenRouter-Token key in http.custom_headers (${Secrets.mask(provider.legacyKey)})")
-      else -> log.info("No ${License.FILE} yet: if the backend asks for a subscription, run /allay link")
+      else -> log.info("No ${License.FILE} yet: if the backend asks for a subscription, run /allay panel")
     }
   }
 

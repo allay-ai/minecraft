@@ -13,10 +13,10 @@ object Menus {
     val game = player.player
     SettingsMenu(game, allay.locales.of(game), features, allay.memory, allay.privacy, allay.platform.version, allay.languages, SettingsMenu.Admin(
       reload = { allay.reload(player) },
-      status = { allay.billing.status(player) },
+      status = { allay.panel.open(player) },
       // Nothing to pay with a key of your own, a backend without billing, or a subscription that runs.
       pay = { !allay.config.provider.byok && allay.watch?.status?.let { it.billing && it.active } != true },
-      link = { allay.billing.link(player) },
+      link = { allay.panel.open(player) },
     ), languages, zones).open()
   }
 

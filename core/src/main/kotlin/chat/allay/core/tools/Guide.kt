@@ -20,6 +20,7 @@ object Guide {
     Triple("/allay privacy full on|off", Permissions.ASK, "full privacy: the backend's admin panel knows the player by a pseudonym instead of their name, UUID, and skin; memories and the conversation work as before. Also a switch in the /allay window"),
     Triple("/allay privacy agree|withdraw", Permissions.ASK, "agrees to Allay's data notice, which it shows before the first question, or takes the agreement back; without it Allay doesn't answer the player"),
     Triple("/allay reload", Permissions.RELOAD, "reloads Allay's settings and languages; also a button in the /allay window"),
+    Triple("/allay panel", Permissions.ADMIN, "the operator's chest: on allay.chat the plan, the limit in percent, the trial, changing the plan, top-ups, restoring a purchase, and the server control panel; with the server's own key the key, the model, and what it spent; on a self-hosted backend whether it answers, the plugin's limits, Reload, and the Allay panel"),
     Triple("/allay status", Permissions.ADMIN, "who pays for the model on this server: the own key, or the subscription with its plan, paid-until date, and how much of the limit is used"),
     Triple("/allay link", Permissions.ADMIN, "a one-time link to pay for Allay's subscription in Telegram Stars (week, month, or year)"),
     Triple("/allay init", Permissions.ADMIN, "on a self-hosted backend, a one-time link that sets up the backend's web admin panel; once it has an account, a one-time link that sets a new password for a forgotten one"),

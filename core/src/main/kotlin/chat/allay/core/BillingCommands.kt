@@ -177,10 +177,10 @@ class BillingCommands(
       ErrorCodes.LICENSE_REQUIRED if provider.byok -> Reply(lang.text("billing.hint.identity"))
       ErrorCodes.LICENSE_INVALID -> Reply(lang.text("billing.hint.LICENSE_INVALID"))
       // A trial that's over, or one that doesn't fit now: a subscription is the way on.
-      ErrorCodes.TRIAL_BUSY -> Reply(lang.text("billing.hint.trial"), listOf(Line.SPACE, subscribeButton(lang)), console = "/allay link")
+      ErrorCodes.TRIAL_BUSY -> Reply(lang.text("billing.hint.trial"), listOf(Line.SPACE, subscribeButton(lang)), console = "/allay panel")
       ErrorCodes.QUOTA_EXCEEDED if (error as ApiErrorException).apiError.trial ->
-        Reply(lang.text("billing.hint.trial"), listOf(Line.SPACE, subscribeButton(lang)), console = "/allay link")
-      in ErrorCodes.SUBSCRIPTION -> Reply(lang.text("billing.hint.subscription"), listOf(Line.SPACE, linkButton(lang)), console = "/allay link")
+        Reply(lang.text("billing.hint.trial"), listOf(Line.SPACE, subscribeButton(lang)), console = "/allay panel")
+      in ErrorCodes.SUBSCRIPTION -> Reply(lang.text("billing.hint.subscription"), listOf(Line.SPACE, linkButton(lang)), console = "/allay panel")
       in ErrorCodes.PROVIDER -> Reply(lang.text(
         "billing.hint.$code",
         "key" to Secrets.mask(provider.apiKey.ifEmpty { provider.legacyKey.orEmpty() }),
@@ -212,17 +212,20 @@ class BillingCommands(
     ))
   }
 
-  /** `[Subscribe]` in green: runs `/allay link`, which checks the permission again and brings the payment link. */
+  /** `[Subscribe]` in green: opens `/allay panel`'s chest (since 7.0), which checks the permission again. */
   fun subscribeButton(lang: Lang) =
-    button(lang.text("billing.tip.subscribe"), lang.text("billing.notice.renew_hover"), Line.Click.Run("/allay link"))
+    button(lang.text("billing.tip.subscribe"), lang.text("billing.notice.renew_hover"), Line.Click.Run(PANEL))
 
-  /** `[Renew]` or `[/allay link]`: runs `/allay link`, which checks the permission again. */
+  /** `[Renew]` or `[/allay panel]`: opens the chest, which checks the permission again. */
   fun linkButton(lang: Lang, key: String = "billing.hint.link") =
-    button(lang.text(key), lang.text("billing.notice.renew_hover"), Line.Click.Run("/allay link"))
+    button(lang.text(key), lang.text("billing.notice.renew_hover"), Line.Click.Run(PANEL))
 
   companion object {
     /** From this share of the limit used, the hint under answers suggests a subscription. */
     const val TIP_PERCENT = 80.0
+
+    /** Where every button to pay leads since 7.0: the chest with the plan, the limit, and the ways to pay. */
+    const val PANEL = "/allay panel"
   }
 
   private fun open(lang: Lang, url: String) = button(lang.text("billing.link.pay"), lang.text("billing.link.pay_hover"), Line.Click.Open(url))
@@ -254,7 +257,7 @@ class BillingCommands(
     val pay = replies.any { it.buttons.isNotEmpty() }
     player.show(Window(
       replies.first().text, replies.drop(1).map { it.text }.filter { it.isNotEmpty() },
-      if (pay) listOf(Window.button(lang, "billing.status.pay", "billing.notice.renew_hover", "/allay link")) else emptyList(),
+      if (pay) listOf(Window.button(lang, "billing.status.pay", "billing.notice.renew_hover", PANEL)) else emptyList(),
       1, Window.BODY, exit = Window.button(lang, "windows.back", "windows.back_hover", "/allay"),
     ))
   }

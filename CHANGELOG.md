@@ -6,12 +6,13 @@ The “Release” workflow takes the notes for a version from its section here, 
 
 ### New
 
+- 🧰 **`/allay panel`: your server in a chest.** Operators manage Allay in one chest. On allay.chat it shows the plan or the trial, the limit in percent with “+N %” for a switch’s bonus and for top-ups, and **Change the plan** (with what the switch gives), **Top up the limit**, **Restore a purchase**, and **Open the server control panel**. The chest sells nothing itself: a card goes through the server control panel with the pick in its address, Stars through an invoice link that opens Telegram’s payment form at once, each in a window with **Open** and **Copy** that only the operator sees and the log never gets. An operator in Russia or Belarus by GeoIP sees Stars alone, and only the country code reaches the backend. With your own key the chest shows the key, the model, and what it spent in dollars; on your own backend whether it answers and its version, the plugin’s limits by tier, this month’s spending, **Reload**, and **Open the Allay panel** with a way back in for a forgotten password. The console gets the same lines and the link. `allay.panel.view` looks without buying. **[Subscribe]**, **[Renew]**, and the settings window’s subscription tiles open it.
 - 🎁 **The trial on allay.chat.** Allay Server 7.0 gives a new server a small free trial before it pays. When it’s over, players read that the trial ended instead of a spent limit, and admins get a green **[Subscribe]** under it. When very many servers try Allay at once, players read when to look in again, in hours, and never hear of limits. `/allay status` reads the backend’s `trial`.
-- 💡 **A hint before the limit runs out.** From 80% of the limit used, admins and a singleplayer world’s owner see a gray line under an answer with a green **[Subscribe]** that runs `/allay link`, at most once in `ui.quota_tip_minutes` (60) each. It reads the backend’s `quota` in `done`, so it comes right after an answer instead of with the 5-minute check.
+- 💡 **A hint before the limit runs out.** From 80% of the limit used, admins and a singleplayer world’s owner see a gray line under an answer with a green **[Subscribe]** that opens `/allay panel`, at most once in `ui.quota_tip_minutes` (60) each. It reads the backend’s `quota` in `done`, so it comes right after an answer instead of with the 5-minute check.
 
 ### Improved
 
-- ⚡ **A payment shows up at once.** For 30 minutes after `/allay link` Allay checks the subscription every 20 seconds, then every 5 minutes again, so admins hear of a payment within moments.
+- ⚡ **A payment shows up at once.** For 30 minutes after a payment link Allay checks the subscription every 20 seconds, then every 5 minutes again, so admins hear of a payment within moments.
 - 🖥️ **The player count goes with the server’s name and MOTD.** `PUT /api/v2/server` and a new license carry `max_players`, which helps allay.chat recognise a server that tried Allay before. The wiki now explains how one `license.key` serves a BungeeCord or Velocity network.
 
 ## 6.39.2

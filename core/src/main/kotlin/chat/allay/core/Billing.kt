@@ -167,10 +167,65 @@ class Credentials(private val config: Config, val license: License) {
   val last_payment_at: String? = null,
   /** Since backend 7.0: `active` while a trial alone pays, `ended` once it's over with nothing paid, else null. */
   val trial: String? = null,
+  // Since backend 7.0, what the server may buy (TASK-10.4): the panel's chest reads them, older plugins ignore them.
+  /** `server`, or `solo` for one player. */
+  val kind: String? = null,
+  /** The tier questions run on now, like `basic` or `advanced`; null while nothing is active. */
+  val tier: String? = null,
+  val trial_ends_at: String? = null,
+  /** How the renewing subscription is paid: `stars`, `card`, or null. */
+  val method: String? = null,
+  /** A switch's bonus open now, and the top-ups' money left, each against the current plan's limit. */
+  val bonus_percent: Double? = null,
+  val topup_percent: Double? = null,
+  val plans: List<Plan> = emptyList(),
+  val topups: Topups? = null,
+  /** The ways to pay now, the default first: only `stars` for Russia and Belarus. */
+  val methods: List<String> = emptyList(),
 ) {
   /** How much of this period's budget is spent; [resets_at] is when it refills. */
   @Serializable data class Quota(val used_percent: Double = 0.0, val resets_at: String? = null)
+
+  /**
+   * A plan on sale: [stars] and [eur] where that way sells it now, else null. [name] by language for a plan of the
+   * backend's own; [switch] while a paid plan runs, with the bonus and the new limit against today's.
+   */
+  @Serializable data class Plan(
+    val id: String,
+    val tier: String = "basic",
+    val days: Int = 0,
+    val stars: Int? = null,
+    val eur: Double? = null,
+    val stars_renews: Boolean = false,
+    val card_renews: Boolean = false,
+    val name: Map<String, String>? = null,
+    val switch: Switch? = null,
+  )
+
+  @Serializable data class Switch(val bonus_percent: Double = 0.0, val limit_percent: Double? = null)
+
+  /** One-off top-ups for the running plan's tier, each as “+N % to the limit”. */
+  @Serializable data class Topups(val available: Boolean = false, val tier: String? = null, val presets: List<Preset> = emptyList())
+
+  @Serializable data class Preset(val method: String, val eur: Double? = null, val stars: Int? = null, val percent: Double = 0.0)
 }
+
+/** `POST /api/v2/panel/link` (backend 7.0): a one-time link into the server control panel, or the Allay panel's. */
+@Serializable data class PanelLink(
+  /** `server` on allay.chat, `allay` on a self-hosted backend. */
+  val panel: String = "server",
+  val url: String,
+  val expires_at: String? = null,
+  val role: String? = null,
+  /** The Allay panel's: `signin`, `setup`, or `recover`. */
+  val mode: String? = null,
+)
+
+/** `POST /api/v2/license/stars` (backend 7.0): a Telegram invoice link that opens the payment form at once. */
+@Serializable data class StarsInvoice(val url: String, val stars: Int = 0, val renews: Boolean = false)
+
+/** `GET /api/health`: the backend's version and whether it bills. */
+@Serializable data class BackendHealth(val version: String? = null, val billing: Boolean? = null)
 
 /** `POST /api/v2/license`: a claim code to pay with, and [license] when the backend just made one. */
 @Serializable data class LicenseClaim(
@@ -231,8 +286,36 @@ class Billing(private val client: OkHttpClient, private val config: Config, val 
   private val errorParser = ErrorParser()
 
   @Serializable private data class LinkRequest(val name: String? = null, val loader: String? = null, val side: String? = null, val max_players: Int? = null)
+  @Serializable private data class PanelRequest(val user_id: String? = null, val role: String, val recover: Boolean? = null)
+  @Serializable private data class StarsRequest(val plan: String? = null, val topup: Int? = null, val locale: String? = null)
 
-  fun status(): LicenseStatus = json.decodeFromString(send(Request.Builder().url(url()).get().build()))
+  /**
+   * The license's state. [country] is the asking operator's, from GeoIP: since backend 7.0 it picks the ways to pay, and
+   * only the two letters ever leave the server.
+   */
+  fun status(country: String? = null): LicenseStatus {
+    val code = country?.trim()?.uppercase()?.takeIf { COUNTRY.matches(it) }
+    return json.decodeFromString(send(Request.Builder().url(url() + (code?.let { "?country=$it" } ?: "")).get().build()))
+  }
+
+  /**
+   * A one-time link for `/allay panel` (backend 7.0): [full] for whoever may buy, else read-only. [userId] is the asking
+   * player's UUID, null from the console. On a self-hosted backend it opens the Allay panel; [recover] asks for its
+   * recovery link instead of the sign-in.
+   */
+  fun panelLink(userId: String?, full: Boolean, recover: Boolean = false): PanelLink {
+    val body = json.encodeToString(PanelRequest(userId, if (full) "full" else "view", recover.takeIf { it }))
+    return json.decodeFromString(send(Request.Builder().url("${config.server.url}/api/v2/panel/link").post(body.toRequestBody(JSON)).build()))
+  }
+
+  /** A Stars invoice link (backend 7.0) for [plan] or a top-up of [topup] Stars, in [locale]'s language. */
+  fun stars(plan: String? = null, topup: Int? = null, locale: String? = null): StarsInvoice {
+    val body = json.encodeToString(StarsRequest(plan, topup, locale))
+    return json.decodeFromString(send(Request.Builder().url("${url()}/stars").post(body.toRequestBody(JSON)).build()))
+  }
+
+  /** The backend's version and whether it bills; open to anyone, so it says whether the backend answers at all. */
+  fun health(): BackendHealth = json.decodeFromString(send(Request.Builder().url("${config.server.url}/api/health").get().build()))
 
   /**
    * A payment link. With a license, a fresh claim code for it; without one, a new license, saved before this returns
@@ -262,6 +345,7 @@ class Billing(private val client: OkHttpClient, private val config: Config, val 
     const val LICENSE_FILE_BROKEN = "LICENSE_FILE_BROKEN"
 
     private val JSON = "application/json".toMediaType()
+    private val COUNTRY = Regex("[A-Z]{2}")
     private val FORMAT = Regex("[§&][0-9a-fk-orx]", RegexOption.IGNORE_CASE)
 
     /** A MOTD as plain text for the bot: no color or format codes, one line, at most 64 characters. */
