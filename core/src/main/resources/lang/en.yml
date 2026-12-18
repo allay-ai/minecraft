@@ -289,7 +289,7 @@ messages:
   language_set: "&7I speak &f{language}&7 to you now."
   language_auto: "&7I pick your language by myself again: &f{language}&7."
   language_unknown: "&cThere’s no language {code}. Choose one of: {codes}"
-  allay_admin_usage: "&6For admins\n&f/allay panel &7– the plan, the limit, and paying, or your own backend\n&f/allay status &7– who pays for the model\n&f/allay link &7– pay for the subscription in Telegram\n&f/allay locale &7[player] – which language a player gets, and why\n&f/allay init &7– set up the backend’s admin panel\n&f/allay reload &7– reload settings and languages\n&f/allay privacy export|erase &7<player> – a player’s data, on their request\n&f/allay chathistory reset &7– erase what Allay keeps of the chat"
+  allay_admin_usage: "&6For admins\n&f/allay panel &7– the plan, the limit, and paying, or your own backend\n&f/allay locale &7[player] – which language a player gets, and why\n&f/allay reload &7– reload settings and languages\n&f/allay privacy export|erase &7<player> – a player’s data, on their request\n&f/allay chathistory reset &7– erase what Allay keeps of the chat"
   no_permission: "&cYou don’t have permission for that."
   players_only: "&cThat’s for players only."
   thinking: "&eAsking the AI assistant, one moment…"
@@ -752,7 +752,7 @@ errors:
   trial_busy: "&eSo many servers want to try Allay right now that the trial questions have run out. Look in again later, or subscribe."
   trial_ended: "&eAllay’s trial on this server is over. Subscribe to keep asking."
 
-# Paying for the model, for admins: /allay status and /allay link. A server pays with its own key
+# Paying for the model, for admins: /allay panel and its notes. A server pays with its own key
 # (provider.mode: byok in config.yml) or with Allay's subscription, paid in Telegram Stars (hosted).
 billing:
   # Java date patterns: how “14 November” reads, and with the year when it isn't this one.
@@ -780,8 +780,6 @@ billing:
     url: "&7Link: &f{url}"
     once: "&8The link works once and for 24 hours. Whoever opens it first ties the subscription to their Telegram, so don’t share it."
   status:
-    header: "&6Allay · who pays for the model"
-    byok: "&7Mode: &fyour own key &8(provider.mode: byok)"
     base_url: "&7API: &f{url}"
     model: "&7Model: &f{model}"
     search_model: "&7Search model: &f{model}"
@@ -789,26 +787,7 @@ billing:
     no_search: "none, so no web search"
     key: "&7Key: &f{key}"
     no_key: "&cKey: empty. Put yours in provider.byok.api_key in config.yml and run /allay reload."
-    hosted: "&7Mode: &fsubscription &8(provider.mode: hosted)"
-    legacy_key: "&7The key in http.custom_headers (X-OpenRouter-Token, &f{key}&7) pays for the model, with the backend’s default models."
-    no_license: "&7No license yet. Get one and pay with &f/allay panel&7."
-    license: "&7License: &f{id}"
-    linked: "&7Telegram: &flinked"
-    not_linked: "&7Telegram: &enot linked yet&7. Open the link from &f/allay link"
-    active: "&7Subscription: &aactive"
-    inactive: "&7Subscription: &cnot active&7. Pay with &f/allay panel"
-    plan: "&7Plan: &f{plan}&7, paid until &f{date}"
-    unpaid: "&7Nothing paid yet. To pay: &f/allay panel&7."
-    trial: "&7Plan: &ftrial&7, free until it’s spent or a week is over"
-    trial_over: "&7Trial: &cover&7. Subscribe with &f/allay panel&7."
-    renews: "&7Renews by itself in Telegram."
-    no_renew: "&7Doesn’t renew by itself: pay again before it ends with &f/allay panel&7."
-    quota: "&7Limit: {bar}"
-    quota_used: "&7{percent}% of this period’s limit used, refills {date}."
-    quota_used_no_reset: "&7{percent}% of this period’s limit used."
     token: "&7Signs in with: &fserver.token &8({token})"
-    identity: "&7Identity on the backend: &flicense {id} &8(free. Your key pays)"
-    pay: "Pay for Allay"
   # What admins online hear when the subscription changes. Allay checks every 5 minutes.
   notice:
     paid: "&a✔ Allay is active until {date}."
@@ -858,20 +837,9 @@ dimensions:
   the_nether: "Nether"
   the_end: "End"
 
-# /allay init: the admin panel's first account, on a self-hosted backend.
+# /allay panel on a self-hosted backend too old for an admin panel.
 admin:
   init:
-    ready: "&6Open the admin panel and create your account. You become its owner."
-    open: "&a[Open the panel]"
-    open_hover: "&7Opens the backend’s admin panel in your browser"
-    copy: "&7[Copy link]"
-    copy_hover: "&7Copies the link, to open it on another device"
-    url: "&7Link: &f{url}"
-    once: "&8The link works once and for 30 minutes. Whoever opens it first owns the panel, so don’t share it."
-    recover: "&6A link to set a new password for a panel account, good for 30 minutes."
-    recover_once: "&8It works once. Whoever opens it can change the password of any panel account, so don’t share it."
-    exists: "&7The panel has an admin already. Sign in there:"
-    hosted: "&7This backend sets up its panel from its own log, not from the game. Ask whoever runs it."
     unsupported: "&7This Allay backend has no admin panel: it’s older than 5.7."
 
 privacy:

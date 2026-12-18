@@ -236,10 +236,10 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     val identity = Identity(licenses, config, { platform.motd }, log, maxPlayers = { platform.maxPlayers })
     service = Service(config, client, tools, zones, serverId, host, scope, credentials, game.tasks, identity, { settings.of(it).full_privacy }, expansions)
     quota.report()
-    billing = BillingCommands(platform, config, locales, licenses, AdminSetup(client, config), credentials, zones, scope)
+    billing = BillingCommands(platform, config, locales, licenses, credentials, zones, scope)
     watch?.stop()
     watch = BillingWatch(platform, locales, licenses, credentials, announcements, billing).also { it.start() }
-    // After /allay link a payment usually follows within minutes: the watch looks more often for a while.
+    // After a payment link a payment usually follows within minutes: the watch looks more often for a while.
     billing.linked = { watch?.hurry() }
     panel = PanelCommands(platform, config, locales, licenses, AdminSetup(client, config), credentials, billing,
       spent = { usage.book.total().let { PanelLayout.Spent(quota.month(), it.cost, it.asked) } },
@@ -363,7 +363,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
       provider.byok -> log.info("Paying for the model with this server's key ${Secrets.mask(provider.apiKey)} at ${provider.baseUrl}")
       license.unreadable -> log.warning("Can't read ${License.FILE}: make the user the server runs as its owner; Allay reads it again on the next question")
       license.broken -> log.warning("${License.FILE} holds no license: fix it, or delete it and run /allay panel")
-      license.read() != null -> log.info("Paying for the model with Allay's subscription, license ${license.id}; /allay status shows how it stands")
+      license.read() != null -> log.info("Paying for the model with Allay's subscription, license ${license.id}; /allay panel shows how it stands")
       provider.legacyKey != null -> log.info("Paying for the model with the X-OpenRouter-Token key in http.custom_headers (${Secrets.mask(provider.legacyKey)})")
       else -> log.info("No ${License.FILE} yet: if the backend asks for a subscription, run /allay panel")
     }

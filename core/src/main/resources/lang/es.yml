@@ -287,7 +287,7 @@ messages:
   language_set: "&7Ahora te hablo en &f{language}&7."
   language_auto: "&7Vuelvo a elegir tu idioma yo mismo: &f{language}&7."
   language_unknown: "&cNo hay idioma {code}. Elige uno de: {codes}"
-  allay_admin_usage: "&6Para admins\n&f/allay panel &7— el plan, el límite y los pagos, o tu propio backend\n&f/allay status &7— quién paga el modelo\n&f/allay link &7— pagar la suscripción en Telegram\n&f/allay locale &7[jugador] — qué idioma recibe un jugador y por qué\n&f/allay init &7— configurar el panel de administración del backend\n&f/allay reload &7— recargar ajustes e idiomas\n&f/allay privacy export|erase &7<jugador> — los datos de un jugador, si los pide\n&f/allay chathistory reset &7– borra lo que Allay guarda del chat"
+  allay_admin_usage: "&6Para admins\n&f/allay panel &7— el plan, el límite y los pagos, o tu propio backend\n&f/allay locale &7[jugador] — qué idioma recibe un jugador y por qué\n&f/allay reload &7— recargar ajustes e idiomas\n&f/allay privacy export|erase &7<jugador> — los datos de un jugador, si los pide\n&f/allay chathistory reset &7– borra lo que Allay guarda del chat"
   no_permission: "&cNo tienes permiso para eso."
   players_only: "&cEsto es solo para jugadores."
   thinking: "&ePreguntando al asistente de IA, un momento…"
@@ -750,7 +750,7 @@ errors:
   trial_busy: "&eAhora mismo muchísimos servidores quieren probar Allay y las preguntas de prueba se han agotado. Vuelve más tarde o suscríbete."
   trial_ended: "&eLa prueba de Allay en este servidor ha terminado. Suscríbete para seguir preguntando."
 
-# Pagar el modelo, para admins: /allay status y /allay link. Un servidor paga con su propia clave
+# Pagar el modelo, para admins: /allay panel y sus avisos. Un servidor paga con su propia clave
 # (provider.mode: byok en config.yml) o con la suscripción de Allay, pagada con Telegram Stars (hosted).
 billing:
   # Patrones de fecha de Java: cómo se lee “14 de noviembre”, y con el año si no es el actual.
@@ -778,8 +778,6 @@ billing:
     url: "&7Enlace: &f{url}"
     once: "&8El enlace funciona una vez y durante 24 horas. Quien lo abra primero vincula la suscripción a su Telegram, así que no lo compartas."
   status:
-    header: "&6Allay · quién paga el modelo"
-    byok: "&7Modo: &ftu propia clave &8(provider.mode: byok)"
     base_url: "&7API: &f{url}"
     model: "&7Modelo: &f{model}"
     search_model: "&7Modelo de búsqueda: &f{model}"
@@ -787,26 +785,7 @@ billing:
     no_search: "ninguno, así que sin búsqueda web"
     key: "&7Clave: &f{key}"
     no_key: "&cClave: vacía. Pon la tuya en provider.byok.api_key en config.yml y usa /allay reload."
-    hosted: "&7Modo: &fsuscripción &8(provider.mode: hosted)"
-    legacy_key: "&7Paga el modelo la clave de http.custom_headers (X-OpenRouter-Token, &f{key}&7), con los modelos predeterminados del backend."
-    no_license: "&7Todavía no hay licencia. Consíguela y paga con &f/allay panel&7."
-    license: "&7Licencia: &f{id}"
-    linked: "&7Telegram: &fvinculado"
-    not_linked: "&7Telegram: &eaún sin vincular&7. Abre el enlace de &f/allay link"
-    active: "&7Suscripción: &aactiva"
-    inactive: "&7Suscripción: &cinactiva&7. Paga con &f/allay panel"
-    plan: "&7Plan: &f{plan}&7, pagado hasta el &f{date}"
-    unpaid: "&7Aún no hay nada pagado. Para pagar: &f/allay panel&7."
-    trial: "&7Plan: &fprueba&7, gratis hasta que se gaste o pase una semana"
-    trial_over: "&7Prueba: &cterminada&7. Suscríbete con &f/allay panel&7."
-    renews: "&7Se renueva sola en Telegram."
-    no_renew: "&7No se renueva sola: vuelve a pagar antes de que termine con &f/allay panel&7."
-    quota: "&7Límite: {bar}"
-    quota_used: "&7Usado el {percent} % del límite de este periodo. Se renueva el {date}."
-    quota_used_no_reset: "&7Usado el {percent} % del límite de este periodo."
     token: "&7Inicia sesión con: &fserver.token &8({token})"
-    identity: "&7Identidad en el backend: &flicencia {id} &8(gratis. Paga tu clave)"
-    pay: "Pagar Allay"
   # Lo que oyen los admins en línea cuando cambia la suscripción. Allay la revisa cada 5 minutos.
   notice:
     paid: "&a✔ Allay está activo hasta el {date}."
@@ -856,20 +835,9 @@ dimensions:
   the_nether: "Nether"
   the_end: "End"
 
-# /allay init: la primera cuenta del panel de administración en un backend propio.
+# /allay panel en un backend propio demasiado antiguo para el panel de administración.
 admin:
   init:
-    ready: "&6Abre el panel de administración y crea tu cuenta. Serás su propietario."
-    open: "&a[Abrir el panel]"
-    open_hover: "&7Abre el panel de administración del backend en el navegador"
-    copy: "&7[Copiar enlace]"
-    copy_hover: "&7Copia el enlace para abrirlo en otro dispositivo"
-    url: "&7Enlace: &f{url}"
-    once: "&8El enlace funciona una vez y durante 30 minutos. Quien lo abra primero será el propietario del panel, así que no lo compartas."
-    recover: "&6Un enlace para poner una contraseña nueva a una cuenta del panel, válido durante 30 minutos."
-    recover_once: "&8Funciona una vez. Quien lo abra puede cambiar la contraseña de cualquier cuenta del panel, así que no lo compartas."
-    exists: "&7El panel ya tiene un admin. Inicia sesión aquí:"
-    hosted: "&7Este backend configura su panel con un código de su propio registro, no desde el juego. Pregunta a quien lo administra."
     unsupported: "&7Este backend de Allay no tiene panel de administración: es anterior a la 5.7."
 
 privacy:

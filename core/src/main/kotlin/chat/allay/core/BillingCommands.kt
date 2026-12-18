@@ -7,15 +7,15 @@ import kotlinx.coroutines.launch
 import java.time.ZoneId
 
 /**
- * `/allay link`, `/allay status`, `/allay locale`, and `/allay init` for operators, and the hint under an error a payment or the
- * config fixes. The payment link goes only to the chat of whoever asked; the key and the license never reach the log.
+ * `/allay locale` for operators, the pay page by code that a backend before 7.0 still needs, and the hint under an error a
+ * payment or the config fixes. The payment link goes only to the chat of whoever asked; the key and the license never
+ * reach the log.
  */
 class BillingCommands(
   private val platform: Platform,
   private val config: Config,
   private val locales: Locales,
   private val billing: Billing,
-  private val setup: AdminSetup,
   private val credentials: Credentials,
   private val zones: TimeZones,
   private val scope: CoroutineScope,
@@ -29,7 +29,7 @@ class BillingCommands(
   /** A line of text with buttons after it; the console reads the text and each button's [console] text, if any. */
   private class Reply(val text: String, val buttons: List<Line.Part> = emptyList(), val console: String? = null)
 
-  /** `/allay link`: a claim code to pay with in Telegram, for a new license or the one in `license.key`. */
+  /** The pay page by a claim code, for a new license or the one in `license.key`: `/allay panel` on a backend before 7.0. */
   fun link(sender: Audience) {
     val lang = locales.of(sender)
     if (credentials.byok) return lang.send(sender, "billing.link.byok")
@@ -49,105 +49,6 @@ class BillingCommands(
         add(Reply("", listOf(open(lang, url), Line.SPACE, copy(lang, url)), console = lang.text("billing.link.url", "url" to url)))
         add(Reply(lang.text("billing.link.once")))
       }.also { linked() }
-    }
-  }
-
-  /**
-   * `/allay init`: the admin panel's one-time setup link on a self-hosted backend, a recovery link for a
-   * forgotten password once an account exists, or where to sign in. A link goes only to whoever asked, never
-   * to the log: whoever opens it first owns the panel, or may change any account's password.
-   */
-  fun init(sender: Audience) {
-    val lang = locales.of(sender)
-    platform.log.info("${sender.name} asked for an admin panel link")
-    request(sender) {
-      when (val answer = setup.init()) {
-        is AdminInit.Link -> listOf(
-          Reply(lang.text("admin.init.ready")),
-          Reply("", listOf(panel(lang, answer.url), Line.SPACE, copyLink(lang, answer.url)), console = lang.text("admin.init.url", "url" to answer.url)),
-          Reply(lang.text("admin.init.once")),
-        )
-        is AdminInit.Recovery -> listOf(
-          Reply(lang.text("admin.init.recover")),
-          Reply("", listOf(panel(lang, answer.url), Line.SPACE, copyLink(lang, answer.url)), console = lang.text("admin.init.url", "url" to answer.url)),
-          Reply(lang.text("admin.init.recover_once")),
-        )
-        is AdminInit.Exists -> listOfNotNull(
-          Reply(lang.text("admin.init.exists")),
-          answer.url?.let { Reply("", listOf(panel(lang, it)), console = lang.text("admin.init.url", "url" to it)) },
-        )
-        AdminInit.NotSelfHosted -> listOf(Reply(lang.text("admin.init.hosted")))
-        AdminInit.Unsupported -> listOf(Reply(lang.text("admin.init.unsupported")))
-      }
-    }
-  }
-
-  /**
-   * `/allay status`: who pays for the model and, for the subscription, how it stands. A player reads it in a window,
-   * with a button to pay when there's nothing paid; the console in lines.
-   */
-  fun status(sender: Audience) {
-    val lang = locales.of(sender)
-    val provider = config.provider
-    if (provider.byok) return request(sender, window = true) {
-      listOfNotNull(
-        Reply(lang.text("billing.status.header")),
-        Reply(lang.text("billing.status.byok")),
-        Reply(lang.text("billing.status.base_url", "url" to provider.baseUrl)),
-        Reply(lang.text("billing.status.model", "model" to provider.model.ifEmpty { lang.text("billing.status.default_model") })),
-        Reply(lang.text("billing.status.search_model", "model" to provider.searchModel.ifEmpty { lang.text("billing.status.no_search") })),
-        Reply(if (provider.apiKey.isEmpty()) lang.text("billing.status.no_key") else lang.text("billing.status.key", "key" to Secrets.mask(provider.apiKey))),
-        credentials.token?.let { Reply(lang.text("billing.status.token", "token" to Secrets.mask(it))) }
-          ?: billing.license.id?.let { Reply(lang.text("billing.status.identity", "id" to it)) },
-      )
-    }
-    val zone = zone(sender)
-    val license = billing.license
-    request(sender, window = true) {
-      // A self-hosted backend knows the server by its token, and needs no license at all.
-      val header = listOfNotNull(
-        Reply(lang.text("billing.status.header")),
-        credentials.token?.let { Reply(lang.text("billing.status.token", "token" to Secrets.mask(it))) },
-        Reply(lang.text("billing.status.hosted")),
-      )
-      if (license.broken) throw ApiErrorException(ApiError(Billing.LICENSE_FILE_BROKEN, "license.key holds no license"))
-      val status = if (license.read() == null) {
-        // Without a license only a backend with billing off answers 200; anything else means there's none yet.
-        runCatching { billing.status() }.getOrNull()?.takeIf { !it.billing }
-      } else {
-        billing.status()
-      }
-      header + when {
-        status?.billing == false -> listOf(Reply(lang.text("billing.no_billing")))
-        status == null -> listOfNotNull(
-          provider.legacyKey?.let { Reply(lang.text("billing.status.legacy_key", "key" to Secrets.mask(it))) },
-          Reply(lang.text("billing.status.no_license"), listOf(Line.SPACE, linkButton(lang))),
-        )
-        else -> subscription(lang, status, license, zone)
-      }
-    }
-  }
-
-  private fun subscription(lang: Lang, status: LicenseStatus, license: License, zone: ZoneId): List<Reply> = buildList {
-    add(Reply(lang.text("billing.status.license", "id" to (status.license_id ?: license.id ?: "?"))))
-    add(Reply(lang.text(if (status.linked) "billing.status.linked" else "billing.status.not_linked")))
-    add(Reply(lang.text(if (status.active) "billing.status.active" else "billing.status.inactive")))
-    val until = BillingDates.format(lang, status.paid_until, zone)
-    if (status.plan == null && status.trial != null) {
-      // Since backend 7.0: a trial pays until it's spent or over; then only a subscription helps.
-      add(Reply(lang.text(if (status.trial == "active") "billing.status.trial" else "billing.status.trial_over")))
-    } else if (status.plan == null || until == null) {
-      add(Reply(lang.text("billing.status.unpaid")))
-    } else {
-      val plan = "billing.plans.${status.plan}".takeIf(lang::has)?.let(lang::text) ?: status.plan
-      add(Reply(lang.text("billing.status.plan", "plan" to plan, "date" to until)))
-      add(Reply(lang.text(if (status.renews) "billing.status.renews" else "billing.status.no_renew")))
-    }
-    status.quota?.takeIf { status.active }?.let { quota ->
-      add(Reply(lang.text("billing.status.quota", "bar" to QuotaBar.render(quota.used_percent))))
-      val percent = QuotaBar.percent(quota.used_percent)
-      val refills = BillingDates.format(lang, quota.resets_at, zone)
-      add(Reply(if (refills == null) lang.text("billing.status.quota_used_no_reset", "percent" to percent) else lang.text("billing.status.quota_used", "percent" to percent, "date" to refills)))
     }
   }
 
@@ -230,10 +131,6 @@ class BillingCommands(
 
   private fun open(lang: Lang, url: String) = button(lang.text("billing.link.pay"), lang.text("billing.link.pay_hover"), Line.Click.Open(url))
 
-  private fun panel(lang: Lang, url: String) = button(lang.text("admin.init.open"), lang.text("admin.init.open_hover"), Line.Click.Open(url))
-
-  private fun copyLink(lang: Lang, url: String) = button(lang.text("admin.init.copy"), lang.text("admin.init.copy_hover"), Line.Click.Copy(url))
-
   private fun copy(lang: Lang, url: String) = button(lang.text("billing.link.copy"), lang.text("billing.link.copy_hover"), Line.Click.Copy(url))
 
   private fun button(text: String, hover: String, click: Line.Click) = Line.Button(Legacy.color(text), Legacy.color(hover), click)
@@ -248,22 +145,8 @@ class BillingCommands(
     }
   }
 
-  /**
-   * Lines as a window: the first is its title, and a line with a button to pay gives the window that button. The
-   * payment link itself still comes to chat, where it can be copied.
-   */
-  private fun window(player: PlayerAudience, replies: List<Reply>) {
-    val lang = locales.of(player)
-    val pay = replies.any { it.buttons.isNotEmpty() }
-    player.show(Window(
-      replies.first().text, replies.drop(1).map { it.text }.filter { it.isNotEmpty() },
-      if (pay) listOf(Window.button(lang, "billing.status.pay", "billing.notice.renew_hover", PANEL)) else emptyList(),
-      1, Window.BODY, exit = Window.button(lang, "windows.back", "windows.back_hover", "/allay"),
-    ))
-  }
-
   /** Runs [block] off the server thread and shows its lines on it; errors become the reader's error text. */
-  private fun request(sender: Audience, window: Boolean = false, block: suspend () -> List<Reply>) {
+  private fun request(sender: Audience, block: suspend () -> List<Reply>) {
     val lang = locales.of(sender)
     scope.launch(Dispatchers.IO) {
       val replies = try {
@@ -280,7 +163,7 @@ class BillingCommands(
         listOf(Reply(ErrorHandler.message(lang, error)))
       }
       platform.scheduler.main {
-        if (window && sender is PlayerAudience && replies.size > 1) window(sender, replies) else replies.forEach { show(sender, it) }
+        replies.forEach { show(sender, it) }
       }
     }
   }

@@ -54,7 +54,7 @@ object ClientCheck {
     private fun tick() {
       val game = Minecraft.getInstance()
       if (done) {
-        // A second for `/allay status` to answer in the log, then the game closes.
+        // A second for `/allay locale` to answer in the log, then the game closes.
         if (closeIn > 0 && --closeIn == 0) game.stop()
         return
       }
@@ -100,7 +100,7 @@ object ClientCheck {
           "the mod didn't read the server's command tree, which has /allay".takeIf { Elsewhere.mine(singleplayer = false) },
         )
       }.getOrElse { listOf("the check failed: $it") }
-      game.player?.connection?.sendCommand("allay status")
+      game.player?.connection?.sendCommand("allay locale")
       finish(game, early + problems)
     }
 

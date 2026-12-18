@@ -54,7 +54,7 @@ class SingleplayerClientTest : FabricClientGameTest {
       }
       check(admin) { "the world's owner can't link a license" }
       check(context.computeOnClient<Boolean, RuntimeException> { !AllayClient.mine() }) { "the mod in the game answers instead of the game's own server" }
-      world.server.runCommand("allay status")
+      world.server.runCommand("allay locale")
       context.waitTicks(20)
       whatsNew(context, world, "en")
       context.runOnClient<RuntimeException> { it.player!!.connection.sendCommand("allay language ru") }

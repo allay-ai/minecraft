@@ -86,14 +86,12 @@ class Commands(private val allay: Allay<*>) {
         }
         else -> lang.send(sender, "chat_history.usage")
       }
-      // Since 7.0: the operator's one place; allay.panel.view may look, PanelCommands checks.
-      word == "panel" && args.size == 1 -> allay.panel.open(sender)
-      word == "link" || word == "status" || word == "locale" || word == "init" -> when {
+      // Since 7.0: the operator's one place; allay.panel.view may look, PanelCommands checks. link, init, and status
+      // were its parts before and open it now, hidden from completion, help, and the guide (decision-11).
+      word in PANEL_WORDS && args.size == 1 -> allay.panel.open(sender)
+      word == "locale" -> when {
         !sender.can(Permissions.ADMIN) -> lang.send(sender, "messages.no_permission")
-        word == "link" && args.size == 1 -> billing.link(sender)
-        word == "init" && args.size == 1 -> billing.init(sender)
-        word == "status" && args.size == 1 -> billing.status(sender)
-        word == "locale" && args.size <= 2 -> billing.locale(sender, args.getOrNull(1))
+        args.size <= 2 -> billing.locale(sender, args.getOrNull(1))
         else -> usage(sender, lang)
       }
       !asker -> lang.send(sender, "messages.no_permission")
@@ -151,7 +149,7 @@ class Commands(private val allay: Allay<*>) {
         if (sender.can(Permissions.ASK)) addAll(listOf("cancel", "new", "memory", "privacy"))
         if (sender.can(Permissions.RELOAD)) add("reload")
         if (sender.can(Permissions.ADMIN) || sender.can(Permissions.PANEL_VIEW)) add("panel")
-        if (sender.can(Permissions.ADMIN)) addAll(listOf("status", "link", "locale", "init", "chathistory"))
+        if (sender.can(Permissions.ADMIN)) addAll(listOf("locale", "chathistory"))
       }
       args.size == 2 && args[0].equals("locale", ignoreCase = true) && sender.can(Permissions.ADMIN) ->
         platform.players.filter { platform.visible(sender, it) }.map { it.name }
@@ -166,5 +164,10 @@ class Commands(private val allay: Allay<*>) {
       else -> return emptyList()
     }
     return options.filter { it.startsWith(args.last(), ignoreCase = true) }
+  }
+
+  private companion object {
+    /** `/allay panel` and its hidden synonyms, the commands it replaced in 7.0. */
+    val PANEL_WORDS = setOf("panel", "link", "init", "status")
   }
 }

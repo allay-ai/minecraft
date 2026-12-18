@@ -95,6 +95,29 @@ class AllayGameTests {
     helper.succeed()
   }
 
+  @GameTest
+  fun completionOffersPanelButNotTheWordsItReplaced(helper: GameTestHelper) {
+    val allay = Mod.allay!!
+    val operator = survivor(helper)
+    val player = survivor(helper, Vec3(2.5, 2.0, 1.5))
+    val players = helper.level.server.playerList
+    players.op(NameAndId(operator.gameProfile), Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty())
+    try {
+      val offered = allay.commands.complete(ModPlayer(operator), "allay", listOf(""))
+      helper.assertTrue("panel" in offered && "locale" in offered && "chathistory" in offered, "an operator gets panel, locale, and chathistory: $offered")
+      // Since 7.0 link, init, and status open the panel and stay hidden (decision-11).
+      helper.assertTrue(offered.none { it in setOf("link", "init", "status") }, "no hidden synonym: $offered")
+      equal(helper, allay.commands.complete(ModPlayer(operator), "allay", listOf("st")), emptyList<String>(), "status isn't completed")
+      val theirs = allay.commands.complete(ModPlayer(player), "allay", listOf(""))
+      helper.assertTrue(theirs.none { it in setOf("panel", "link", "init", "status", "locale") }, "a player gets no admin's word: $theirs")
+    } finally {
+      players.deop(NameAndId(operator.gameProfile))
+      operator.discard()
+      player.discard()
+    }
+    helper.succeed()
+  }
+
   @GameTest(maxTicks = 120)
   fun whatsNewReachesOperatorsOnceAVersion(helper: GameTestHelper) {
     val allay = Mod.allay!!

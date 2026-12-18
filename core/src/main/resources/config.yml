@@ -33,9 +33,9 @@ server:
   #   two at most. The map: https://example.com/map/
 
 # Who pays for the AI model. Two ways:
-#   hosted: the backend's key and models, paid with a subscription in Telegram Stars.
-#     /allay link gives you the payment link and keeps the license in
-#     license.key next to this file; /allay status shows how it stands.
+#   hosted: the backend's key and models, paid with a subscription by card or in
+#     Telegram Stars. /allay panel pays for it, shows how it stands, and keeps the
+#     license in license.key next to this file.
 #   byok: your own key for any OpenAI-compatible API (OpenRouter by default).
 #     allay.chat still wants a license as your server's identity; Allay gets one
 #     by itself, free, and keeps it in license.key. It pays for nothing.
