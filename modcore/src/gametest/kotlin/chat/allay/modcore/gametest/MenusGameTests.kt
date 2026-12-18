@@ -301,13 +301,15 @@ class MenusGameTests {
     click(player, PanelLayout.TOPUP, 0, ContainerInput.QUICK_MOVE)
     click(player, PanelLayout.HEADER, 0, ContainerInput.PICKUP)
     equal(helper, clicks, listOf("plans", "topups"), "tiles hand their clicks over, the header does nothing")
-    // The plans: the one that runs shines, one sold two ways asks how, one sold in Stars alone pays at once.
+    // The plans sit in the middle of their row, a month doesn't shine (only a year does), one sold two ways asks how,
+    // one sold in Stars alone pays at once.
     game.chest(audience, layout.plans(status, actions))
     val plans = view(player)!!
-    helper.assertTrue(plans.getSlot(10).item.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) == true, "the running plan shines")
-    equal(helper, plans.getSlot(11).item.item, Items.DIAMOND, "Advanced")
-    click(player, 10, 0, ContainerInput.PICKUP)
-    click(player, 11, 0, ContainerInput.PICKUP)
+    equal(helper, plans.getSlot(12).item.item, Items.EMERALD, "Basic, left of the middle")
+    helper.assertTrue(plans.getSlot(12).item.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) != true, "a month doesn't shine")
+    equal(helper, plans.getSlot(14).item.item, Items.DIAMOND, "Advanced, right of the middle")
+    click(player, 12, 0, ContainerInput.PICKUP)
+    click(player, 14, 0, ContainerInput.PICKUP)
     equal(helper, clicks.drop(2), listOf("methods month", "pay advanced_month stars"), "the ways to pay")
     game.chest(audience, layout.hosted(status, "k", actions))
     click(player, PanelLayout.CLOSE, 0, ContainerInput.PICKUP)

@@ -98,7 +98,8 @@ class PanelLayout(private val lang: Lang, private val zone: ZoneId, private val 
 
   /** The plans on sale, each with its prices and, while a plan runs, what switching to it gives. */
   fun plans(status: LicenseStatus, actions: Actions): Chest {
-    val plans = status.plans.take(PLAN_SLOTS.size)
+    val plans = status.plans.take(PLAN_ROW * 2)
+    val slots = plans.chunked(PLAN_ROW).flatMapIndexed { row, chunk -> centered(chunk.size).map { 9 * (row + 1) + it } }
     val tiles = plans.mapIndexed { index, plan ->
       val ways = ways(status, plan)
       val current = status.active && plan.id == status.plan
@@ -118,9 +119,10 @@ class PanelLayout(private val lang: Lang, private val zone: ZoneId, private val 
         1 -> { { actions.pay(plan, ways.single()) } }
         else -> { { actions.methods(plan) } }
       }
-      Chest.Tile(PLAN_SLOTS[index], if (plan.tier == "advanced") "diamond" else "emerald", "&a" + planName(plan), lore, glint = current, click = click)
+      val year = (plan.days ?: if (plan.id.endsWith("year")) 365 else 0) >= 365
+      Chest.Tile(slots[index], if (plan.tier == "advanced") "diamond" else "emerald", (if (current) "&6" else "&a") + planName(plan), lore, glint = year, click = click)
     }
-    val rows = if (plans.size > 7) 4 else 3
+    val rows = if (plans.size > PLAN_ROW) 4 else 3
     return Chest(text("plans_title"), rows, tiles + back(rows, actions))
   }
 
@@ -257,7 +259,17 @@ class PanelLayout(private val lang: Lang, private val zone: ZoneId, private val 
     const val CLOSE = 40
     const val OPEN = 42
 
-    private val PLAN_SLOTS = (10..16) + (19..25)
+    /** Plans in a row, at most; each row sits in the middle of the chest. */
+    private const val PLAN_ROW = 7
+
+    /**
+     * The columns of [count] tiles in the middle of a row of nine: an odd count around the middle column, an even
+     * one with the middle column left empty, so both halves mirror each other.
+     */
+    fun centered(count: Int): List<Int> {
+      val half = (1..count / 2).toList()
+      return half.reversed().map { 4 - it } + listOfNotNull(4.takeIf { count % 2 == 1 }) + half.map { 4 + it }
+    }
     private val TOPUP_ITEMS = listOf("gold_nugget", "gold_ingot", "raw_gold", "gold_block", "gold_block", "gold_block", "gold_block")
 
     /** Whole percents, as people read “+14 %”. */
