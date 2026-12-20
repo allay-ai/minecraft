@@ -16,6 +16,7 @@ import java.nio.file.Path
 object OnFabric : Loader {
   override val id = "fabric"
   override val software = "Fabric"
+  override val placeholderApi = "placeholder-api"
   override val version: String get() = FabricLoader.getInstance().getModContainer("allay").map { it.metadata.version.friendlyString }.orElse("dev")
   override val config: Path get() = FabricLoader.getInstance().configDir
   override fun loaded(mod: String) = FabricLoader.getInstance().isModLoaded(mod)

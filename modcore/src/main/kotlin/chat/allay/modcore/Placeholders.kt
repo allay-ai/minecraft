@@ -19,8 +19,8 @@ import java.util.UUID
  * (TAB, scoreboards, Styled Chat) about Allay.
  */
 object Placeholders {
-  /** Patbox's on Fabric, its port on NeoForge (`placeholder_api_neoforge`); both keep the API's classes. */
-  val available: Boolean by lazy { Mod.loader.loaded("placeholder-api") || Mod.loader.loaded("placeholder_api_neoforge") }
+  /** Text Placeholder API, or its port on NeoForge: the loader names the mod ([Loader.placeholderApi]). */
+  val available: Boolean by lazy { Mod.loader.loaded(Mod.loader.placeholderApi) }
 
   /** Where `%allay:…%` reads from; null while Allay is off, since Text Placeholder API keeps its placeholders until the game quits. */
   class Sources(val settings: PlayerSettings, val goals: Goals, val locales: Locales, val handler: () -> Handler)

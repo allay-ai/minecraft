@@ -29,6 +29,9 @@ interface Loader {
   /** Whether the mod with this id is loaded. */
   fun loaded(mod: String): Boolean
 
+  /** Text Placeholder API's mod id here: Patbox's on Fabric, its port on NeoForge; both keep the API's classes. */
+  val placeholderApi: String
+
   /** The mods a player installed: not the game, Java, the loader, or the libraries mods carry inside them. */
   fun mods(): List<ModInfo>
 

@@ -24,6 +24,7 @@ import net.minecraft.server.permissions.Permissions as Game
 object OnNeoForge : Loader {
   override val id = "neoforge"
   override val software = "NeoForge"
+  override val placeholderApi = "placeholder_api_neoforge"
 
   // FML wants a number, so a dev build carries 0.0.0-dev; Allay calls it dev on every platform.
   override val version: String
