@@ -60,7 +60,9 @@ object Outputs {
 
   /** One chest of an encoded output, `world:x,y,z`, or null when it doesn't read. */
   fun spot(text: String): Spot? {
-    val (world, place) = text.split(':', limit = 2).takeIf { it.size == 2 } ?: return null
+    // A modded dimension's name holds a colon itself (`mymod:mining`): the block's place follows the last one.
+    val world = text.substringBeforeLast(':', "").ifEmpty { return null }
+    val place = text.substringAfterLast(':')
     val (x, y, z) = place.split(',').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 3 } ?: return null
     return Spot(world, x, y, z)
   }

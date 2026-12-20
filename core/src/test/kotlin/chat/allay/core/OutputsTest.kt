@@ -52,5 +52,6 @@ class OutputsTest {
     assertEquals(Outputs.Spot("world", 1, -2, 3), Outputs.spot("world:1,-2,3"))
     assertNull(Outputs.spot("world:1,2"))
     assertNull(Outputs.spot("1,2,3"))
+    assertEquals(Outputs.Spot("mymod:mining", 1, 2, 3), Outputs.spot("mymod:mining:1,2,3"))
   }
 }

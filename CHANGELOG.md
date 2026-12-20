@@ -16,6 +16,10 @@ The “Release” workflow takes the notes for a version from its section here, 
 - ⚡ **A payment shows up at once.** For 30 minutes after a payment link Allay checks the subscription every 20 seconds, then every 5 minutes again, so admins hear of a payment within moments.
 - 🖥️ **The player count goes with the server’s name and MOTD.** `PUT /api/v2/server` and a new license carry `max_players`, which helps allay.chat recognise a server that tried Allay before. The wiki now explains how one `license.key` serves a BungeeCord or Velocity network.
 
+### Fixed
+
+- 🧭 **Output chests in a mod's own dimension.** On Fabric and NeoForge an agent forgot the chests a player chose for its output when they stood in a dimension a mod adds, like `mymod:mining`, and put everything into the inventory. It keeps them now.
+
 ## 6.39.2
 
 ### Updated
