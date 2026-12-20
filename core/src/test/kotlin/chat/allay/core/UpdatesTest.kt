@@ -1,8 +1,6 @@
 package chat.allay.core
 
-import chat.allay.core.tools.CommandCatalog
 import java.io.File
-import java.io.InputStream
 import java.nio.file.Files
 import java.util.UUID
 import java.util.logging.Handler
@@ -253,24 +251,8 @@ class UpdatesTest {
         override fun close() {}
       })
     }
-    val platform = Bare(folder, log, version, scheduler)
+    val platform = BarePlatform(folder, log, version, scheduler)
     val sealed = SealedFile(File(folder, Updates.SEALED), { "secret" }, "test", log)
     return Updates(platform, Locales(platform), config, chat.allay.core.tools.ButtonStore(), sealed, releases, version, folder, fetch) to lines
-  }
-
-  /** A platform with a folder and a log, and nobody on it. */
-  private class Bare(override val folder: File, override val log: Logger, override val version: String, private val clock: Scheduler?) : Platform {
-    override fun resource(path: String): InputStream? = null
-    override val scheduler get() = clock ?: error("no scheduler")
-    override val enabled = true
-    override val players = emptyList<PlayerAudience>()
-    override val console get() = error("no console")
-    override fun player(id: UUID): PlayerAudience? = null
-    override fun player(name: String): PlayerAudience? = null
-    override fun known(who: String): Pair<UUID, String?>? = null
-    override fun dispatch(who: Audience, command: String) = false
-    override fun check(who: Audience, command: String): CommandCatalog.Check? = null
-    override val motd = ""
-    override fun asker(who: Audience, language: String?): Asker = FakeAsker
   }
 }

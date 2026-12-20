@@ -1,5 +1,6 @@
 package chat.allay.fabric
 
+import chat.allay.core.PlanExtension
 import chat.allay.modcore.Loader
 import chat.allay.modcore.ModGame
 
@@ -59,7 +60,7 @@ object OnFabric : Loader {
     val allay = game.allay
     // Plan starts with the server too; by the first tick it's on.
     val later = game.platform.scheduler.later(1) {
-      plan = Plan.register(Plan.Sources(allay.settings, game.goals, allay.reminders, allay.locales, allay.license, { allay.config }) { allay.watch?.status })
+      plan = Plan.register(PlanExtension.Sources(allay.settings, game.goals::snapshot, allay.reminders, allay.locales, allay.license, { allay.config }, { allay.watch?.status }, allay.usage.book))
     }
     return listOf(AutoCloseable {
       later.close()

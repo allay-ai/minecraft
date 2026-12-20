@@ -12,6 +12,12 @@ dependencies {
   api("com.squareup.okhttp3:okhttp:5.5.1")
   implementation("com.maxmind.db:maxmind-db:4.2.0")
   implementation("org.yaml:snakeyaml:2.7")
+  // Plan, optional on Bukkit and Fabric: only PlanExtension names it, and only once Plan is loaded.
+  compileOnly("com.djrapitops:plan-api:5.9-R1.5")
+
+  testImplementation("com.djrapitops:plan-api:5.9-R1.5")
+  // Plan brings it at run time; its tables need it.
+  testRuntimeOnly("org.apache.commons:commons-lang3:3.20.0")
 
   testImplementation(kotlin("test"))
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
