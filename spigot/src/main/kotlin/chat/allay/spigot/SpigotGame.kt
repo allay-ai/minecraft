@@ -135,7 +135,7 @@ class SpigotGame(private val plugin: JavaPlugin, private val allay: Allay<ToolCo
   }
 
   /** The time zones to pick from, back to the settings after. */
-  private fun zones(player: PlayerAudience): Unit = ZoneMenu(player.player, locales, features.zones) { settings(player) }.open()
+  private fun zones(player: PlayerAudience): Unit = ZoneMenu(player.player, ZoneLayout.of(player, locales, features.zones) { settings(player) }).open()
 
   override fun languages(player: PlayerAudience): Unit = LanguageMenu(player.player, LanguageLayout.of(player, locales, allay.languages) { settings(player) }).open()
 
