@@ -9,6 +9,7 @@ import chat.allay.core.building.BuildSave
 import chat.allay.core.building.Construction
 import chat.allay.core.building.Families
 import chat.allay.core.building.Materials
+import chat.allay.core.building.Pace
 import chat.allay.core.building.Placement
 import chat.allay.core.building.Shapes
 import chat.allay.core.building.Shell
@@ -267,8 +268,7 @@ object Building {
       bar(player, far)
       if (!started || paused || far) return
       if (starved != null) return starve(player)
-      val perTick = if (blocksPerSecond == 0) FAST else blocksPerSecond / 20.0
-      budget = minOf(budget + perTick, maxOf(1.0, perTick, blocksPerSecond.toDouble()))
+      budget = Pace.refill(budget, blocksPerSecond)
       val creative = player.isCreative
       if (!creative && (sources == null || ++sourcesAge >= SOURCES_TICKS)) {
         sources = Sources.around(player, automation.settings().radius, task.scope)
@@ -806,9 +806,6 @@ object Building {
         (if (skips.isEmpty()) "" else "; skipping ${skips.joinToString()}") + (if (blocked.isEmpty()) "" else "; ${blocked.size + blockedMore} spots in the way")
     }
   }
-
-  /** Blocks a tick at speed 0, as fast as the server takes them without a stutter. */
-  private const val FAST = 50.0
 
   private fun distance(player: ServerPlayer, low: Triple<Int, Int, Int>, high: Triple<Int, Int, Int>): Double {
     val at = player.position()
