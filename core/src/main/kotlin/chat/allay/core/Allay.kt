@@ -149,6 +149,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
   lateinit var clicks: Clicks; private set
   lateinit var memory: MemoryCommands; private set
   lateinit var privacy: PrivacyCommands; private set
+  /** The notice and the age question before a player's first question. */
+  lateinit var consentPrompt: ConsentPrompt; private set
   lateinit var billing: BillingCommands; private set
   /** `/allay panel`: the operator's chest and links (since 7.0). */
   lateinit var panel: PanelCommands; private set
@@ -255,7 +257,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     reportProvider()
     executor = Executor(platform, config, locales, animator)
     consents = Consents(userApi, ::notice, consented, asksAge = { AgeGate.asks(locales.country(it)) })
-    handler = Handler(platform, config, locales, service, animator, executor, scope, { billing }, { clicks }, quota, consents, { privacy }, game.shown, expansions, usage)
+    handler = Handler(platform, config, locales, service, animator, executor, scope, { billing }, { clicks }, quota, consents, { consentPrompt }, game.shown, expansions, usage)
     if (::names.isInitialized) {
       names.forget()
       expansions.reload()
@@ -265,7 +267,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     clicks = Clicks(platform, config, locales, books, chat, buttons, game.buttons, { player, question, public -> handler.ask(player, question, Run.Mode.ASK, public) }, { memory },
       { player, request -> handler.stop(player, request) }, { game.agents }, { updates })
     memory = MemoryCommands(platform, locales, userApi, scope, buttons)
-    privacy = PrivacyCommands(platform, config, locales, userApi, consents, settings, data, { game.forget(it); usage.forget(it) }, ages, scope) { game.stopAgents(it) }
+    consentPrompt = ConsentPrompt(platform, config, locales, consents, data, ages, scope)
+    privacy = PrivacyCommands(platform, locales, userApi, consents, consentPrompt, settings, data, { game.forget(it); usage.forget(it) }, scope) { game.stopAgents(it) }
     registerServer()
   }
 

@@ -26,6 +26,7 @@ class Commands(private val allay: Allay<*>) {
     val player = sender as? PlayerAudience
     val asker = sender.can(Permissions.ASK)
     val privacy = allay.privacy
+    val consent = allay.consentPrompt
     val billing = allay.billing
     when {
       word == null && player != null -> allay.game.settings(player)
@@ -55,10 +56,10 @@ class Commands(private val allay: Allay<*>) {
       }
       word == "privacy" -> when {
         args.size == 1 -> privacy.info(sender)
-        args.size == 2 && args[1].equals("agree", ignoreCase = true) -> privacy.agree(sender)
-        args.size == 2 && args[1].equals("decline", ignoreCase = true) -> privacy.decline(sender)
-        args.size == 2 && args[1].equals("review", ignoreCase = true) -> privacy.review(sender)
-        args.size == 3 && args[1].equals("age", ignoreCase = true) -> privacy.age(sender, args[2])
+        args.size == 2 && args[1].equals("agree", ignoreCase = true) -> consent.agree(sender)
+        args.size == 2 && args[1].equals("decline", ignoreCase = true) -> consent.decline(sender)
+        args.size == 2 && args[1].equals("review", ignoreCase = true) -> consent.review(sender)
+        args.size == 3 && args[1].equals("age", ignoreCase = true) -> consent.age(sender, args[2])
         args.size == 2 && args[1].equals("withdraw", ignoreCase = true) -> privacy.confirmWithdraw(sender)
         args.size == 3 && args[1].equals("withdraw", ignoreCase = true) && args[2] == PrivacyCommands.CONFIRM -> privacy.withdraw(sender)
         // The window's switch: the window again instead of a line in chat.

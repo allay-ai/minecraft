@@ -28,7 +28,7 @@ class Handler(
   private val quota: QuotaGate,
   private val consents: Consents,
   /** Asks a player to agree before their first question. */
-  private val privacy: () -> PrivacyCommands,
+  private val consentPrompt: () -> ConsentPrompt,
   /** What `/allay cancel` takes away when no question runs: the game's ways, marks, drafts, and agents. */
   private val shown: Shown,
   /** Other plugins' and mods' expansions, whose tools a run may offer. */
@@ -106,7 +106,7 @@ class Handler(
     }
     // Nothing about a player reaches the backend before they agree; the question goes on once they do.
     if (player != null && configuration.privacy.asks && !consents.known(player.uuid)) {
-      privacy().ask(player) { ask(sender, message, mode, public, tip) }
+      consentPrompt().ask(player) { ask(sender, message, mode, public, tip) }
       return true
     }
     if (public && !sender.can(Permissions.ASKALL_NO_COOLDOWN)) {
