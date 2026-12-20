@@ -225,7 +225,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
 
   /** Reads `config.yml` and the languages, and builds everything that depends on them; `/allay reload` runs it again. */
   fun load() {
-    config = Config(settingsFile(), platform.version)
+    config = Config(settingsFile(), platform.version, game.loader)
     locales.load(config)
     val credentials = Credentials(config, license)
     client = HttpClient(log, config, credentials).client

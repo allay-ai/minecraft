@@ -16,7 +16,7 @@ import java.time.ZoneId
  * Settings from `config.yml`. Every key has a default; texts live in `lang/`, so the message keys of 2.3 configs are ignored.
  * Sounds and particles stay names here: what a name means is up to the platform.
  */
-class Config(private val config: YamlConfig, private val pluginVersion: String) {
+class Config(private val config: YamlConfig, private val pluginVersion: String, private val loader: String = "spigot") {
   val server = Server() ; inner class Server {
     val url = config.string("server.url", "https://allay.chat")
     /** A self-hosted backend's `PLUGIN_TOKEN` (since 6.0); empty for a hosted one, which knows the server by its license. */
@@ -56,7 +56,7 @@ class Config(private val config: YamlConfig, private val pluginVersion: String) 
     val compressionEnabled = config.boolean("http.compression_enabled", true)
     val logging = config.boolean("http.logging", false)
     // Configs before 2.4 pinned an old version here; the plugin's own version wins now.
-    val userAgent = "Allay-Spigot/$pluginVersion (Minecraft Plugin)"
+    val userAgent = userAgent(loader, pluginVersion)
     val toolTimeout = config.int("http.tool_timeout", 10).toLong()
     /** How long a question waits for a backend it lost before the player hears it's unreachable. */
     val reconnectSeconds = config.int("http.reconnect_seconds", 240).coerceIn(30, 600).toLong()
@@ -279,6 +279,13 @@ class Config(private val config: YamlConfig, private val pluginVersion: String) 
   )
 
   companion object {
+    /** The User-Agent of backend calls: the loader by name, the plugin on Bukkit and a mod on Fabric and NeoForge. */
+    fun userAgent(loader: String, version: String): String = when (loader) {
+      "fabric" -> "Allay-Fabric/$version (Minecraft Mod)"
+      "neoforge" -> "Allay-NeoForge/$version (Minecraft Mod)"
+      else -> "Allay-Spigot/$version (Minecraft Plugin)"
+    }
+
     const val HOSTED = "hosted"
     const val BYOK = "byok"
     const val POLICY_URL = "https://allay.chat/privacy/"

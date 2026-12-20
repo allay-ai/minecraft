@@ -31,6 +31,14 @@ class ProtocolTest {
     )
   }
 
+  @Test fun `backend calls name the loader in their User-Agent`() {
+    fun agent(loader: String) = Config(YamlConfig(YamlConfig.parse("server:\n  url: x\n")), "7.0.0", loader).http.userAgent
+    assertEquals("Allay-Spigot/7.0.0 (Minecraft Plugin)", agent("spigot"))
+    assertEquals("Allay-Fabric/7.0.0 (Minecraft Mod)", agent("fabric"))
+    assertEquals("Allay-NeoForge/7.0.0 (Minecraft Mod)", agent("neoforge"))
+    assertEquals("Allay-Spigot/test (Minecraft Plugin)", Config(YamlConfig(YamlConfig.parse("server:\n  url: x\n")), "test").http.userAgent)
+  }
+
   @Test fun `what the operator wrote about the server goes as server about, block text and all`() {
     val config = Config(YamlConfig(YamlConfig.parse("server:\n  about: |\n    Moonlands: hard survival.\n    Claims with a golden shovel.\n")), "test")
     assertEquals("Moonlands: hard survival.\nClaims with a golden shovel.", config.server.about)
