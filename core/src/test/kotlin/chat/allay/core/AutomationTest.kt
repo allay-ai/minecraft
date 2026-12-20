@@ -22,6 +22,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import chat.allay.core.tasks.Unfit
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiError
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.Protocol
+import chat.allay.core.backend.Retry
+import chat.allay.core.billing.ModelTiers
+import chat.allay.core.billing.QuotaBook
+import chat.allay.core.billing.QuotaSettings
+import chat.allay.core.billing.Quotas
 
 class AutomationTest {
   private val player = UUID.randomUUID()

@@ -1,6 +1,7 @@
 package chat.allay.core
 
 import java.util.UUID
+import chat.allay.core.backend.Protocol
 
 /**
  * Who asked: a player or the console. Each platform wraps its own sender in one. Tools and the backend learn about

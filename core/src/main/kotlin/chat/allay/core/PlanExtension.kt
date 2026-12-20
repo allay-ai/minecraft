@@ -26,6 +26,8 @@ import java.util.UUID
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import chat.allay.core.billing.License
+import chat.allay.core.billing.LicenseStatus
 
 /**
  * Allay in Plan, when Plan is there: a block on each player's page (chat mode, goals, reminders, language, questions,

@@ -11,6 +11,9 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.Protocol
+import chat.allay.core.backend.UserApi
 
 /**
  * `/allay new` and `/allay memory`: what the backend remembers about the asker, under their control. Memory is a window:

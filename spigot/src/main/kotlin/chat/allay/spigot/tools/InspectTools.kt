@@ -25,6 +25,7 @@ import org.bukkit.loot.Lootable
 import chat.allay.core.tools.Facts.place
 import chat.allay.spigot.automation.Blocks
 import chat.allay.spigot.Claims
+import chat.allay.core.backend.Reach
 
 /** Tools that search and inspect what is around the player: containers, items, brewing. */
 object InspectTools {

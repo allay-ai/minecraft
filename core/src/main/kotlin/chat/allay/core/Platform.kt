@@ -7,6 +7,7 @@ import java.io.InputStream
 import java.net.InetAddress
 import java.util.UUID
 import java.util.logging.Logger
+import chat.allay.core.backend.Protocol
 
 /**
  * A chat line as Allay builds it: `§`-colored text and buttons. Each platform turns it into its own components, so the

@@ -20,6 +20,8 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.java.JavaPlugin
+import chat.allay.core.backend.Service
+import chat.allay.core.billing.QuotaGate
 
 /**
  * Automation agents on Bukkit: the core's [Agents] run their wakes, and this adds what they do in the world. [picking]

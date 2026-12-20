@@ -2,7 +2,7 @@ package chat.allay.modcore.automation
 
 import chat.allay.core.Legacy
 import chat.allay.core.Permissions
-import chat.allay.core.Protocol
+import chat.allay.core.backend.Protocol
 import chat.allay.core.building.Blueprint
 import chat.allay.core.building.Blueprints
 import chat.allay.core.building.BuildProgress

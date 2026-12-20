@@ -15,6 +15,23 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiError
+import chat.allay.core.backend.ErrorCodes
+import chat.allay.core.backend.ErrorParser
+import chat.allay.core.backend.HttpClient
+import chat.allay.core.backend.Protocol
+import chat.allay.core.billing.Announced
+import chat.allay.core.billing.Announcements
+import chat.allay.core.billing.Billing
+import chat.allay.core.billing.BillingDates
+import chat.allay.core.billing.Credentials
+import chat.allay.core.billing.License
+import chat.allay.core.billing.LicenseClaim
+import chat.allay.core.billing.LicenseStatus
+import chat.allay.core.billing.Notice
+import chat.allay.core.billing.QuotaBar
+import chat.allay.core.billing.Secrets
+import chat.allay.core.billing.Throttle
 
 class BillingTest {
   private val key = "sk-or-v1-0123456789abcdef0123456789a1b2"

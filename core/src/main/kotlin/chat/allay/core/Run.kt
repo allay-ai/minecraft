@@ -8,6 +8,7 @@ import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import chat.allay.core.backend.Protocol
 
 /**
  * One question in flight, or one wake of an automation agent ([task]): what the display shows and what cancelling

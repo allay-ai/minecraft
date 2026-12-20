@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.menus.Chest
 
 class StorageTest {
   data class Item(val id: String, val amount: Int, val meta: String = "", val max: Int = 64)

@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.menus.ZoneLayout
 
 class ZoneLayoutTest {
   private val calls = mutableListOf<String>()

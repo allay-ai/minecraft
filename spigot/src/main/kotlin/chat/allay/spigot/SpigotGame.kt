@@ -28,6 +28,10 @@ import chat.allay.spigot.tools.WorldTools
 
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.UUID
+import chat.allay.core.menus.Chest
+import chat.allay.core.menus.LanguageLayout
+import chat.allay.core.menus.SettingsLayout
+import chat.allay.core.menus.ZoneLayout
 
 /** Allay's game side on Bukkit: the tools, goals, reminders, deaths, automation, marks, drafts, and the chest windows. */
 class SpigotGame(private val plugin: JavaPlugin, private val allay: Allay<ToolContext>) : Allay.Game<ToolContext> {

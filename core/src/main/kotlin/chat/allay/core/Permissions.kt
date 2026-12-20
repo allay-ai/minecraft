@@ -2,6 +2,8 @@ package chat.allay.core
 
 import chat.allay.core.building.BuildTiers
 import chat.allay.core.tasks.Kind
+import chat.allay.core.billing.ModelTiers
+import chat.allay.core.billing.QuotaSettings
 
 /** Permissions as the plugin names them; each platform checks them its own way. */
 object Permissions {

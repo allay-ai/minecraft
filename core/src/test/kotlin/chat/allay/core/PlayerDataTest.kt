@@ -15,6 +15,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiError
+import chat.allay.core.backend.ApiErrorException
 
 class PlayerDataTest {
   private val log = Logger.getAnonymousLogger()

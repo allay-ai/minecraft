@@ -1,6 +1,6 @@
 package chat.allay.spigot
 
-import chat.allay.core.Backends
+import chat.allay.core.backend.Backends
 import chat.allay.core.Config
 import chat.allay.core.Tally
 import org.bstats.bukkit.Metrics

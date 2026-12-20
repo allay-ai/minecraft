@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import chat.allay.core.menus.LanguageLayout
 
 class LanguageLayoutTest {
   private val calls = mutableListOf<String>()

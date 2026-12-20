@@ -16,6 +16,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.logging.Logger
+import chat.allay.core.backend.ApiErrorException
 
 /** What the backend keeps for the plugin about one player (server 6.9): the time zone they named, their settings, and their goals. */
 @Serializable data class PlayerState(

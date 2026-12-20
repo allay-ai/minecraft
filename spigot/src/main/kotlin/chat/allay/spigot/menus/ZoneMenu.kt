@@ -1,6 +1,6 @@
 package chat.allay.spigot.menus
 
-import chat.allay.core.ZoneLayout
+import chat.allay.core.menus.ZoneLayout
 import org.bukkit.entity.Player
 
 /** The time zones to pick from, as core lays them out ([ZoneLayout]). */

@@ -8,6 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import chat.allay.core.menus.Chest
 
 class PoolTest {
   private data class Stack(val id: String, val count: Int)

@@ -8,6 +8,11 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import chat.allay.core.backend.Service
+import chat.allay.core.billing.BillingCommands
+import chat.allay.core.billing.QuotaGate
+import chat.allay.core.privacy.ConsentPrompt
+import chat.allay.core.privacy.Consents
 
 /**
  * Runs `/ask`, `/askall`, `/askx`, and chat mode's questions: one stream per sender, a live display while it runs,

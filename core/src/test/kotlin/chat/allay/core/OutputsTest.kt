@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import chat.allay.core.menus.Chest
 
 /** [Outputs]: where a job's output goes, as the model writes it and as settings and snapshots keep it. */
 class OutputsTest {

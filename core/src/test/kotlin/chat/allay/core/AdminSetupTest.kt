@@ -3,6 +3,9 @@ package chat.allay.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.billing.AdminInit
+import chat.allay.core.billing.AdminSetup
 
 class AdminSetupTest {
   @Test fun `a setup link, a recovery link, an existing admin, a hosted backend, and an old one read apart`() {

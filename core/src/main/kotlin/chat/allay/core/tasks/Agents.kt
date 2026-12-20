@@ -12,6 +12,13 @@ import kotlinx.serialization.json.jsonObject
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.sqrt
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.ErrorCodes
+import chat.allay.core.backend.Protocol
+import chat.allay.core.backend.Retry
+import chat.allay.core.backend.Service
+import chat.allay.core.billing.QuotaGate
+import chat.allay.core.privacy.Consents
 
 /**
  * Automation agents on any platform. Each one runs in wakes: [post] puts what woke it into its inbox, and when no wake

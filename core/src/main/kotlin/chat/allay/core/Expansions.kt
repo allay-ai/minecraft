@@ -36,6 +36,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.logging.Logger
+import chat.allay.core.backend.Host
+import chat.allay.core.backend.Protocol
 
 /**
  * Other plugins' and mods' expansions (API 2 in `chat.allay.expansion.v2`, which reaches Allay as API 1's interfaces,

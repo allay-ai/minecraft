@@ -1,8 +1,8 @@
 package chat.allay.modcore.gametest
 
 import chat.allay.core.Lang
-import chat.allay.core.LicenseStatus
-import chat.allay.core.PanelLayout
+import chat.allay.core.billing.LicenseStatus
+import chat.allay.core.billing.PanelLayout
 import chat.allay.core.Legacy
 import chat.allay.core.Run
 import chat.allay.core.tools.Button

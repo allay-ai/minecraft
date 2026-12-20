@@ -10,6 +10,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.HttpClient
+import chat.allay.core.billing.Billing
+import chat.allay.core.billing.Credentials
+import chat.allay.core.billing.Identity
+import chat.allay.core.billing.License
 
 /** A byok server's identity, and credentials that go to the backend and nowhere else, against a real local HTTP server. */
 class IdentityTest {

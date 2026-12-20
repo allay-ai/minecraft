@@ -12,6 +12,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.privacy.Ages
+import chat.allay.core.privacy.ConsentPrompt
+import chat.allay.core.privacy.Consents
 
 /** The notice and the age question before a first question, with the backend's store in memory and the bundled texts. */
 class ConsentPromptTest {

@@ -17,6 +17,13 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.billing.BackendHealth
+import chat.allay.core.billing.Billing
+import chat.allay.core.billing.License
+import chat.allay.core.billing.LicenseStatus
+import chat.allay.core.billing.PanelCommands
+import chat.allay.core.billing.PanelLayout
 
 class PanelTest {
   private val texts by lazy {

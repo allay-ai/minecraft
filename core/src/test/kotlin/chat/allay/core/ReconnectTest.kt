@@ -28,6 +28,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiError
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.Host
+import chat.allay.core.backend.HttpClient
+import chat.allay.core.backend.Reach
+import chat.allay.core.backend.Retry
+import chat.allay.core.backend.Service
+import chat.allay.core.billing.Credentials
+import chat.allay.core.billing.License
 
 /** A question through a backend that drops, restarts, and comes back, against a real local HTTP server. */
 class ReconnectTest {

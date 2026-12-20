@@ -9,6 +9,7 @@ import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import chat.allay.core.billing.ownerOnly
 
 /**
  * A file in the plugin folder that holds something about players: AES-256-GCM under a key derived with HMAC-SHA256

@@ -13,6 +13,7 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import chat.allay.core.billing.License
 
 /** What Plan shows of Allay on Bukkit and Fabric alike. */
 class PlanExtensionTest {

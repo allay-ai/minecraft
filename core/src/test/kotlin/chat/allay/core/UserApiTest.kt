@@ -15,6 +15,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.Host
+import chat.allay.core.backend.HttpClient
+import chat.allay.core.backend.UserApi
+import chat.allay.core.billing.Credentials
+import chat.allay.core.billing.License
+import chat.allay.core.privacy.Consents
 
 /** The backend's REST API for players and the server, against a real local HTTP server. */
 class UserApiTest {

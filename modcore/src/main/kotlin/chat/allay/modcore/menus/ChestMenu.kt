@@ -1,6 +1,6 @@
 package chat.allay.modcore.menus
 
-import chat.allay.core.Chest
+import chat.allay.core.menus.Chest
 
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries

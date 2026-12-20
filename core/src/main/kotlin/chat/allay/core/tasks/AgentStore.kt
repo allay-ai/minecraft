@@ -1,7 +1,7 @@
 package chat.allay.core.tasks
 
-import chat.allay.core.ApiErrorException
-import chat.allay.core.Protocol
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.Protocol
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

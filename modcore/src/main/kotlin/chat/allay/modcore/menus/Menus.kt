@@ -1,10 +1,10 @@
 package chat.allay.modcore.menus
 
 import chat.allay.core.Allay
-import chat.allay.core.LanguageLayout
+import chat.allay.core.menus.LanguageLayout
 import chat.allay.core.PlayerAudience
-import chat.allay.core.SettingsLayout
-import chat.allay.core.ZoneLayout
+import chat.allay.core.menus.SettingsLayout
+import chat.allay.core.menus.ZoneLayout
 import chat.allay.modcore.Perms
 import chat.allay.modcore.player
 import chat.allay.modcore.tools.Features

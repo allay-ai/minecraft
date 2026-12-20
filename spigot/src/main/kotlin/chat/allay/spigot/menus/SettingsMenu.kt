@@ -1,6 +1,6 @@
 package chat.allay.spigot.menus
 
-import chat.allay.core.SettingsLayout
+import chat.allay.core.menus.SettingsLayout
 import org.bukkit.entity.Player
 
 /** `/allay`'s settings, as core lays them out ([SettingsLayout]). */

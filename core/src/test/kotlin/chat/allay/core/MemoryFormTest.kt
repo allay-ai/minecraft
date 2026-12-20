@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import chat.allay.core.backend.UserApi
 
 class MemoryFormTest {
   @Test fun `the window's form reads tags, a title, and the text, which may hold bars itself`() {

@@ -17,6 +17,8 @@ import chat.allay.modcore.tools.Recipes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.JsonObject
 import net.minecraft.server.level.ServerPlayer
+import chat.allay.core.backend.Service
+import chat.allay.core.billing.QuotaGate
 
 /**
  * Automation agents in the mods: the core's [Agents] run their wakes, and this adds what they do in the world. [picking]

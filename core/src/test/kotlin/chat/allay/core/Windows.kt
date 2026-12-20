@@ -1,6 +1,7 @@
 package chat.allay.core
 
 import java.io.InputStreamReader
+import chat.allay.core.menus.Chest
 
 /** The bundled texts, for tests of the windows core lays out. */
 val bundledTexts: Texts by lazy {

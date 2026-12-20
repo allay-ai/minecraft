@@ -7,6 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import chat.allay.core.privacy.AgeGate
+import chat.allay.core.privacy.Ages
 
 class AgesTest {
   private val player = UUID.fromString("00000000-0000-0000-0000-000000000001")

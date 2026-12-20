@@ -20,6 +20,7 @@ import chat.allay.modcore.tools.Trails
 
 import net.minecraft.SharedConstants
 import java.util.UUID
+import chat.allay.core.menus.Chest
 
 /** Allay's game side in the mods, on any loader: the tools, goals, reminders, deaths, automation, marks, and the windows. */
 class ModGame(val platform: ModPlatform, val allay: Allay<ToolContext>) : Allay.Game<ToolContext> {

@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.menus.Chest
 
 class LayoutTest {
   private val stacks = object : Storage.Stacks<ItemData> {

@@ -3,12 +3,13 @@ package chat.allay.core
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import chat.allay.core.Protocol.Event
+import chat.allay.core.backend.Protocol.Event
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.Protocol
 
 class ProtocolTest {
   @Test fun `requests leave out what is unknown`() {

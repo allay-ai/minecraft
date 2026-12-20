@@ -2,6 +2,7 @@ package chat.allay.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import chat.allay.core.backend.SseParser
 
 class SseParserTest {
   private fun parse(vararg lines: String): List<Pair<String, String>> {

@@ -2,7 +2,7 @@ package chat.allay.modcore
 
 import chat.allay.core.Asker
 import chat.allay.core.Audience
-import chat.allay.core.Protocol
+import chat.allay.core.backend.Protocol
 import chat.allay.core.Run
 import chat.allay.core.tools.Dimensions
 import chat.allay.modcore.tools.WorldTools

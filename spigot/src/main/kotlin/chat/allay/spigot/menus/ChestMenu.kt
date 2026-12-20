@@ -1,6 +1,6 @@
 package chat.allay.spigot.menus
 
-import chat.allay.core.Chest
+import chat.allay.core.menus.Chest
 import org.bukkit.Material
 import org.bukkit.entity.Player
 

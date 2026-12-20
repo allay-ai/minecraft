@@ -10,6 +10,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiError
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.privacy.Consented
+import chat.allay.core.privacy.Consents
 
 class ConsentsTest {
   private val player = UUID.fromString("00000000-0000-0000-0000-000000000001")

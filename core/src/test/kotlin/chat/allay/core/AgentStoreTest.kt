@@ -31,6 +31,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.ApiError
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.backend.Protocol
 
 /** Agents that outlive their player's leaving and the server's restart: their slots, their snapshots, and the store. */
 class AgentStoreTest {

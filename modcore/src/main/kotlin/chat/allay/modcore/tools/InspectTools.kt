@@ -23,6 +23,7 @@ import net.minecraft.world.RandomizableContainer
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity
+import chat.allay.core.backend.Reach
 
 /** Tools that search and inspect what is around the player: containers, items, brewing. */
 object InspectTools {

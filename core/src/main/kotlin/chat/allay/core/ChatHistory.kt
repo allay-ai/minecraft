@@ -13,6 +13,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedDeque
 import java.util.logging.Logger
+import chat.allay.core.backend.ApiErrorException
 
 /**
  * The server's chat for `chat_history` (since 6.38): what everyone read, what a local chat showed to the players near,

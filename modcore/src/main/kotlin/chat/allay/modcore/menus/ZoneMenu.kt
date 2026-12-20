@@ -1,6 +1,6 @@
 package chat.allay.modcore.menus
 
-import chat.allay.core.ZoneLayout
+import chat.allay.core.menus.ZoneLayout
 
 import net.minecraft.server.level.ServerPlayer
 

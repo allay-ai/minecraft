@@ -29,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import chat.allay.core.backend.Protocol
 
 class ExpansionsTest {
   private val lines = mutableListOf<String>()

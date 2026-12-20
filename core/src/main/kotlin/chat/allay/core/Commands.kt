@@ -1,5 +1,8 @@
 package chat.allay.core
 
+import chat.allay.core.backend.ApiErrorException
+import chat.allay.core.privacy.PrivacyCommands
+
 /**
  * `/ask`, `/askall`, `/askx`, and `/allay` with its subcommands and completions, the same on every platform. The
  * platform registers the four commands and hands each call here with its arguments split on spaces.

@@ -11,6 +11,8 @@ import chat.allay.core.tools.TrailBar
 import chat.allay.core.tools.TrailClock
 
 import java.time.ZoneId
+import chat.allay.core.billing.ModelTiers
+import chat.allay.core.billing.QuotaSettings
 
 /**
  * Settings from `config.yml`. Every key has a default; texts live in `lang/`, so the message keys of 2.3 configs are ignored.

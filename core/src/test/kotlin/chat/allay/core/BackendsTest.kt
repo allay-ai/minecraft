@@ -2,6 +2,7 @@ package chat.allay.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import chat.allay.core.backend.Backends
 
 class BackendsTest {
   @Test fun `allay-chat and its subdomains count, a lookalike doesn't`() {

@@ -1,6 +1,6 @@
 package chat.allay.modcore.menus
 
-import chat.allay.core.LanguageLayout
+import chat.allay.core.menus.LanguageLayout
 
 import net.minecraft.server.level.ServerPlayer
 
