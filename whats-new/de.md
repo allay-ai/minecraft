@@ -4,9 +4,9 @@ Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Da
 
 ## 7.0.0
 
+- Auf allay.chat bekommt dein Server ein eigenes Kontrollpanel im Browser: Ausgaben, Spieler und Sperren, Server und Lizenz. Du meldest dich per Link aus dem Spiel an, ohne Passwort.
 - Admins sehen Tarif, Limit und Testphase in einer Truhe, wechseln den Tarif, laden das Limit auf und zahlen per Karte oder mit Telegram Stars.
-- Auf allay.chat probiert ein neuer Server Allay erst kostenlos aus. Wenn der Test endet, lesen Spieler das klar, und Admins bekommen einen Knopf zum Abo.
-- Wenn das Limit zur Neige geht, sehen Admins unter einer Antwort einen kurzen Hinweis mit einem Knopf zum Abo, und eine Zahlung zeigt sich im Spiel nach wenigen Augenblicken.
+- Auf allay.chat probiert ein neuer Server Allay erst kostenlos aus. Wenn Test oder Limit zur Neige gehen, bekommen Admins einen Knopf zum Abo, und eine Zahlung zeigt sich im Spiel nach wenigen Augenblicken.
 
 ## 6.39.1
 

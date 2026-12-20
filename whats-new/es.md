@@ -4,9 +4,9 @@ Resúmenes breves de cada versión de Allay para jugadores y dueños de servidor
 
 ## 7.0.0
 
+- En allay.chat tu servidor tiene su propio panel de control en el navegador: gastos, jugadores y bloqueos, servidores y licencia. Entras con un enlace desde el juego, sin contraseña.
 - Los admins ven el plan, el límite y la prueba en un cofre, cambian de plan, recargan el límite y pagan con tarjeta o con Telegram Stars.
-- En allay.chat, un servidor nuevo prueba Allay gratis primero. Cuando la prueba termina, los jugadores lo leen claramente y los admins reciben un botón para suscribirse.
-- Cuando el límite se está acabando, los admins ven una breve pista bajo una respuesta con un botón para suscribirse, y un pago aparece en el juego en unos momentos.
+- En allay.chat, un servidor nuevo prueba Allay gratis primero. Cuando la prueba o el límite se acaban, los admins reciben un botón para suscribirse, y un pago aparece en el juego en unos momentos.
 
 ## 6.39.1
 

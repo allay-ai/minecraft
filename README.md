@@ -84,6 +84,7 @@
 - **Who sees what.** Allay sees only the asker’s things, never gives items to regular players, and respects claims and vanish.
 - **A plugin and a mod.** The same Allay runs as a plugin on Spigot and Paper, and as a mod on Fabric and NeoForge: on a dedicated server, or in your own singleplayer world, where it helps just you.
 - **Privacy.** Your server signs in to the backend, which keeps each server’s players apart. `/allay privacy` tells a player what’s kept and erases it on request, and full privacy hides their name from the backend’s admin panel.
+- **A control panel for your server.** On allay.chat, `/allay panel` shows your server’s plan and limit in a chest and opens its control panel in the browser: spending, players and bans, your servers, and the license, where you buy, switch, top up, and restore a plan. No account or password: the link from the game signs you in.
 
 ## Privacy and the law
 
