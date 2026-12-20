@@ -377,13 +377,7 @@ class Agents(
   /** What's kept of [task] until it comes back. */
   private fun snapshot(task: Task): JsonObject? {
     val agent = agents[key(task)] ?: return null
-    val snapshot = AgentSnapshot(
-      id = task.id, name = task.name, kind = task.kind.wire, depth = task.depth, parent = task.parent, brief = task.brief,
-      started_at = task.startedAt, active_ms = task.activeMs, wakes = task.wakes, state = task.state.wire, question = task.question,
-      wake_at = task.wakeAt, inbox = task.inbox.toList(), results = task.results(), anchor = agent.anchor, scope = task.scope,
-      parked = task.parked, held = reservations.export(task.id), job = agent.job?.let(world::snapshot), limits = task.limits,
-      broke = task.current?.takeIf { task.running },
-    )
+    val snapshot = AgentSnapshot.of(task, agent.anchor, reservations.export(task.id), agent.job?.let(world::snapshot))
     return SNAPSHOTS.encodeToJsonElement(AgentSnapshot.serializer(), snapshot).jsonObject
   }
 
@@ -403,19 +397,7 @@ class Agents(
       // An admin may have switched the kind off or taken the permission away meanwhile.
       if (allowed(player, kind) != null) continue
       if (snapshot.parent != null && book.find(player.uuid, snapshot.parent) == null) continue
-      val task = Task(snapshot.id, player.uuid, snapshot.name, kind, snapshot.depth, snapshot.parent, snapshot.brief, snapshot.started_at)
-      task.activeMs = snapshot.active_ms
-      task.wakes = snapshot.wakes
-      task.state = Task.State.entries.firstOrNull { it.wire == snapshot.state && it != Task.State.DONE } ?: Task.State.WAITING
-      task.question = snapshot.question
-      task.wakeAt = snapshot.wake_at
-      task.scope = snapshot.scope
-      task.parked = snapshot.parked
-      task.limits = snapshot.limits
-      task.restore(snapshot.results)
-      snapshot.inbox.forEach { task.inbox += it }
-      // A wake that was out when it stopped may have run tools: it reads the world again before acting.
-      snapshot.broke?.let { task.inbox.addFirst(task.resume(it)) }
+      val task = snapshot.task(player.uuid, kind)
       book.adopt(task)
       val agent = Agent(task, snapshot.anchor)
       agents[key(task)] = agent

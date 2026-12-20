@@ -70,7 +70,36 @@ import java.util.logging.Logger
   val limits: TaskLimits? = null,
   /** A wake was out when it stopped: its tools may have run, so it reads the world again first. */
   val broke: String? = null,
-)
+) {
+  /** The [Task] again, for [owner], as [kind]: a finished state comes back waiting. */
+  fun task(owner: UUID, kind: Kind): Task {
+    val task = Task(id, owner, name, kind, depth, parent, brief, started_at)
+    task.activeMs = active_ms
+    task.wakes = wakes
+    task.state = Task.State.entries.firstOrNull { it.wire == state && it != Task.State.DONE } ?: Task.State.WAITING
+    task.question = question
+    task.wakeAt = wake_at
+    task.scope = scope
+    task.parked = parked
+    task.limits = limits
+    task.restore(results)
+    inbox.forEach { task.inbox += it }
+    // A wake that was out when it stopped may have run tools: it reads the world again before acting.
+    broke?.let { task.inbox.addFirst(task.resume(it)) }
+    return task
+  }
+
+  companion object {
+    /** What's kept of [task]: [anchor] where its agent works, [held] what it reserved, [job] its work in the world. */
+    fun of(task: Task, anchor: Protocol.Position, held: List<HeldItems>, job: JsonObject?) = AgentSnapshot(
+      id = task.id, name = task.name, kind = task.kind.wire, depth = task.depth, parent = task.parent, brief = task.brief,
+      started_at = task.startedAt, active_ms = task.activeMs, wakes = task.wakes, state = task.state.wire, question = task.question,
+      wake_at = task.wakeAt, inbox = task.inbox.toList(), results = task.results(), anchor = anchor, scope = task.scope,
+      parked = task.parked, held = held, job = job, limits = task.limits,
+      broke = task.current?.takeIf { task.running },
+    )
+  }
+}
 
 /**
  * Each player's automation agents on this server, kept by the backend (6.31) so they go on after the player comes back
