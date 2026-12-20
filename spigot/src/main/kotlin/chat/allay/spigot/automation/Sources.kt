@@ -1,5 +1,6 @@
 package chat.allay.spigot.automation
 
+import chat.allay.core.tasks.Pool
 import chat.allay.core.tasks.Reservations
 import chat.allay.core.tasks.SourceScope
 import chat.allay.spigot.Claims
@@ -24,15 +25,15 @@ class Sources private constructor(val list: List<Source>, private val dropped: L
    * chest it lies in, a bundle's too.
    */
   class Source(
-    val place: String, val own: Boolean, val block: Block?, private val read: () -> List<ItemStack?>, private val write: (List<ItemStack?>) -> Unit,
+    override val place: String, val own: Boolean, val block: Block?, private val read: () -> List<ItemStack?>, private val write: (List<ItemStack?>) -> Unit,
     val chest: Block? = block,
-  ) {
+  ) : Pool.Place<ItemStack> {
     fun slots() = read()
 
-    fun count(match: (ItemStack) -> Boolean) = read().filterNotNull().filter(match).sumOf { it.amount }
+    override fun count(match: (ItemStack) -> Boolean) = read().filterNotNull().filter(match).sumOf { it.amount }
 
     /** Takes up to [amount] of what [match] finds; returns what it took. */
-    fun take(match: (ItemStack) -> Boolean, amount: Int): List<ItemStack> {
+    override fun take(match: (ItemStack) -> Boolean, amount: Int): List<ItemStack> {
       val slots = read().toMutableList()
       val taken = mutableListOf<ItemStack>()
       var left = amount
@@ -100,52 +101,21 @@ class Sources private constructor(val list: List<Source>, private val dropped: L
     return Sources(kept, out)
   }
 
-  /** How many [match] finds that nobody holds yet, [task] included: a task never books the same items twice. */
-  fun free(match: (ItemStack) -> Boolean, key: String, holds: Reservations, task: String): Int =
-    list.sumOf { (it.count(match) - holds.held(it.place, key)).coerceAtLeast(0) }
+  private val pool = Pool(list, dropped) { item: ItemStack -> item.amount }
 
-  /** Reserves [amount] of [key] for [task], from the places that have them; false when there aren't enough. */
-  fun reserve(match: (ItemStack) -> Boolean, key: String, amount: Int, holds: Reservations, task: String): Boolean {
-    var left = amount
-    for (source in list) {
-      if (left <= 0) break
-      val free = (source.count(match) - holds.held(source.place, key)).coerceAtLeast(0)
-      val take = minOf(left, free)
-      if (take > 0) holds.reserve(task, source.place, key, take)
-      left -= take
-    }
-    return left <= 0
-  }
+  /** How many [match] finds that nobody holds yet, [task] included: see [Pool.free]. */
+  fun free(match: (ItemStack) -> Boolean, key: String, holds: Reservations, task: String): Int = pool.free(match, key, holds, task)
 
-  /**
-   * Takes [amount] the task reserved, place by place. Returns what it took and the place it fell short at, if any:
-   * someone took what was reserved there.
-   */
+  /** Reserves [amount] of [key] for [task]: see [Pool.reserve]. */
+  fun reserve(match: (ItemStack) -> Boolean, key: String, amount: Int, holds: Reservations, task: String): Boolean = pool.reserve(match, key, amount, holds, task)
+
+  /** Takes [amount] the task reserved: see [Pool.takeReserved]. */
   fun takeReserved(match: (ItemStack) -> Boolean, key: String, amount: Int, holds: Reservations, task: String): Pair<List<ItemStack>, Source?> =
-    takeReservedFrom(match, key, amount, holds, task).let { (parts, short) -> parts.flatMap { it.second } to short }
+    pool.takeReserved(match, key, amount, holds, task)
 
-  /**
-   * [takeReserved], keeping each stack with the place it came from, so a refusal can put it back there. A place this
-   * look left out ([now]) where the task holds [key] counts as the place it fell short at.
-   */
-  fun takeReservedFrom(match: (ItemStack) -> Boolean, key: String, amount: Int, holds: Reservations, task: String): Pair<List<Pair<Source, List<ItemStack>>>, Source?> {
-    val taken = mutableListOf<Pair<Source, List<ItemStack>>>()
-    var left = amount
-    val held = holds.of(task)
-    for (source in list) {
-      if (left <= 0) break
-      val mine = held[source.place]?.get(key) ?: continue
-      val want = minOf(left, mine)
-      val got = source.take(match, want)
-      val n = got.sumOf { it.amount }
-      if (got.isNotEmpty()) taken += source to got
-      holds.take(task, source.place, key, n)
-      left -= n
-      if (n < want) return taken to source
-    }
-    if (left > 0) dropped.firstOrNull { held[it.place]?.get(key) != null }?.let { return taken to it }
-    return taken to null
-  }
+  /** [takeReserved], keeping each stack with the place it came from: see [Pool.takeReservedFrom]. */
+  fun takeReservedFrom(match: (ItemStack) -> Boolean, key: String, amount: Int, holds: Reservations, task: String): Pair<List<Pair<Source, List<ItemStack>>>, Source?> =
+    pool.takeReservedFrom(match, key, amount, holds, task)
 
   companion object {
     /** How deep bundles nest in bundles, as the game allows. */
