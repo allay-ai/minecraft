@@ -116,13 +116,7 @@ class SpigotGame(private val plugin: JavaPlugin, private val allay: Allay<ToolCo
 
   override fun settings(player: PlayerAudience) {
     val bukkit = player.player
-    SettingsMenu(bukkit, locales.of(bukkit), features, allay.memory, allay.privacy, allay.platform.version, allay.languages, SettingsMenu.Admin(
-      reload = { allay.reload(player) },
-      status = { allay.panel.open(player) },
-      // Nothing to pay with a key of your own, a backend without billing, or a subscription that runs.
-      pay = { !allay.config.provider.byok && allay.watch?.status?.let { it.billing && it.active } != true },
-      link = { allay.panel.open(player) },
-    ), { languages(player) }, { zones(player) }).open()
+    SettingsMenu(bukkit, SettingsLayout.of(player, allay, features, bukkit::hasPermission, { languages(player) }) { zones(player) }).open()
   }
 
   override fun chest(player: PlayerAudience, chest: Chest?) {
