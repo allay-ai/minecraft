@@ -1,6 +1,7 @@
 package chat.allay.modcore.menus
 
 import chat.allay.core.Allay
+import chat.allay.core.LanguageLayout
 import chat.allay.core.PlayerAudience
 import chat.allay.modcore.of
 import chat.allay.modcore.player
@@ -21,7 +22,7 @@ object Menus {
   }
 
   fun languages(player: PlayerAudience, allay: Allay<ToolContext>, back: () -> Unit): Unit =
-    LanguageMenu(player.player, allay.locales, allay.languages, back).open()
+    LanguageMenu(player.player, LanguageLayout.of(player, allay.locales, allay.languages, back)).open()
 
   fun zones(player: PlayerAudience, allay: Allay<ToolContext>, features: Features, back: () -> Unit): Unit =
     ZoneMenu(player.player, allay.locales, features.zones, back).open()
