@@ -60,7 +60,7 @@ class GoalsGameTests {
       build()
     }).result.jsonObject
 
-  private fun goals(player: ServerPlayer) = Players.features.goals.of(player.uuid).all()
+  private fun goals(player: ServerPlayer) = Players.features.goals.store.of(player.uuid).all()
 
   @GameTest(environment = ENVIRONMENT, maxTicks = 100)
   fun aLevelGoalShowsItsBarAndCompletes(helper: GameTestHelper) {

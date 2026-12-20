@@ -149,7 +149,7 @@ class SpigotGame(private val plugin: JavaPlugin, private val allay: Allay<ToolCo
     // Allay loads at STARTUP, before PlaceholderAPI and Plan; by the first tick every plugin is on.
     server.scheduler.runTask(plugin, Runnable {
       if (Placeholders.available) placeholders = Placeholders.register(plugin, allay.settings, goals, locales) { allay.handler }
-      if (Plan.available) plan = Plan.register(plugin, PlanExtension.Sources(allay.settings, goals::snapshot, allay.reminders, locales, allay.license, { allay.config }, { allay.watch?.status }, allay.usage.book))
+      if (Plan.available) plan = Plan.register(plugin, PlanExtension.Sources(allay.settings, goals.store::snapshot, allay.reminders, locales, allay.license, { allay.config }, { allay.watch?.status }, allay.usage.book))
       worldApi.connect()
       // config.yml is read only after start(), so bStats waits for the first tick too.
       stats = Stats.start(plugin, { allay.config }, allay.usage.tally)
@@ -165,7 +165,7 @@ class SpigotGame(private val plugin: JavaPlugin, private val allay: Allay<ToolCo
     stats?.close()
     worldApi.disconnect()
     automation.stop()
-    server.onlinePlayers.forEach { goals.save(it.uniqueId) }
+    server.onlinePlayers.forEach { goals.store.save(it.uniqueId) }
     goals.stop()
     menus.stop()
     Marks.clearAll()

@@ -60,7 +60,7 @@ object Placeholders {
     return when (name) {
       "chat_mode" -> bool(sources.settings.of(id).chat_mode)
       "thinking" -> bool(sources.handler().busy(id))
-      "goals" -> "${sources.goals.count(id)}"
+      "goals" -> "${sources.goals.store.count(id)}"
       "language" -> online?.let { sources.locales.code(it.audience) } ?: ""
       else -> null
     }

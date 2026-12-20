@@ -138,7 +138,7 @@ class ModGame(val platform: ModPlatform, val allay: Allay<ToolContext>) : Allay.
     placeholders?.close()
     integrations.forEach { it.close() }
     automation.stop()
-    server.playerList.players.forEach { goals.save(it.uuid) }
+    server.playerList.players.forEach { goals.store.save(it.uuid) }
     goals.stop()
     Marks.clearAll()
     Drafts.stop()

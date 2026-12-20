@@ -60,7 +60,7 @@ object OnFabric : Loader {
     val allay = game.allay
     // Plan starts with the server too; by the first tick it's on.
     val later = game.platform.scheduler.later(1) {
-      plan = Plan.register(PlanExtension.Sources(allay.settings, game.goals::snapshot, allay.reminders, allay.locales, allay.license, { allay.config }, { allay.watch?.status }, allay.usage.book))
+      plan = Plan.register(PlanExtension.Sources(allay.settings, game.goals.store::snapshot, allay.reminders, allay.locales, allay.license, { allay.config }, { allay.watch?.status }, allay.usage.book))
     }
     return listOf(AutoCloseable {
       later.close()

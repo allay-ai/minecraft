@@ -1,6 +1,5 @@
 package chat.allay.spigot.tools
 
-import chat.allay.core.Lang
 import chat.allay.core.Locales
 import chat.allay.spigot.of
 import chat.allay.spigot.code
@@ -34,29 +33,17 @@ import org.bukkit.scheduler.BukkitTask
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.hypot
-import kotlin.math.max
 
-/**
- * Goals, their boss bars, and the events and ticks that move them. The goals are part of each player's state on the
- * backend ([PlayerData]); while the player plays, the book here is the live copy.
- */
+/** Goals' boss bars, and the events and ticks that move them; the books are in [store]. */
 class Goals(
   private val plugin: Plugin,
   private val locales: Locales,
-  private val data: PlayerData,
-  private val max: () -> Int,
+  data: PlayerData,
+  max: () -> Int,
 ) : Listener {
-  private val books = ConcurrentHashMap<UUID, GoalBook>()
+  val store = GoalStore(data, max)
   private val bars = ConcurrentHashMap<String, BossBar>()
   private var ticker: BukkitTask? = null
-
-  fun of(uuid: UUID): GoalBook = books.computeIfAbsent(uuid) { GoalBook(data.of(it).goals.orEmpty(), max) }
-
-  /** How many goals an online player has; safe from any thread. */
-  fun count(uuid: UUID): Int = books[uuid]?.all()?.size ?: 0
-
-  /** A player's goals, from the live book or the state in memory; safe from any thread. */
-  fun snapshot(uuid: UUID): List<Goal> = books[uuid]?.all() ?: data.of(uuid).goals.orEmpty()
 
   /**
    * The backend sent the player's state after they joined: their goals replace the empty book they started with. Called
@@ -64,7 +51,7 @@ class Goals(
    */
   fun loaded(uuid: UUID, state: PlayerState) {
     plugin.server.scheduler.runTask(plugin, Runnable {
-      books[uuid] = GoalBook(state.goals.orEmpty(), max)
+      store.replace(uuid, state)
       bars.keys.filter { it.startsWith("$uuid:") }.forEach { bars.remove(it)?.removeAll() }
       plugin.server.getPlayer(uuid)?.let(::show)
     })
@@ -83,32 +70,18 @@ class Goals(
 
   /** Validates a goal from the assistant's arguments and starts tracking it for the player. */
   fun add(player: Player, spec: Goal): Goal {
-    val book = of(player.uniqueId)
-    val start = baseline(player, spec)
-    // A place's bar fills with the distance covered, so its target is the distance at the start.
-    val target = if (spec.kind == "reach") max(1, start) else spec.target
-    val goal = book.add { id -> spec.copy(id = id, baseline = start, target = target, createdAt = System.currentTimeMillis()) }
-    save(player.uniqueId)
+    val goal = store.add(player.uniqueId, spec, baseline(player, spec))
     // The player may already be there, or at that level.
     poll(player)
     show(player)
     // Met already: the poll above finished it and told the player, so the model hears it's done too.
-    return book.all().firstOrNull { it.id == goal.id } ?: goal.copy(progress = goal.target)
+    return store.now(player.uniqueId, goal)
   }
 
   fun remove(player: Player, id: String?): Int {
-    val book = of(player.uniqueId)
-    val removed = if (id == null) book.all().map { it.id }.also { book.clear() } else listOfNotNull(book.remove(id)?.id)
+    val removed = store.remove(player.uniqueId, id)
     removed.forEach { bars.remove(key(player.uniqueId, it))?.removeAll() }
-    if (removed.isNotEmpty()) save(player.uniqueId)
     return removed.size
-  }
-
-  /** What the bar says, in the player's language: the title, then where the player stands. */
-  fun label(goal: Goal, lang: Lang): String = when (goal.kind) {
-    "reach" -> if (goal.baseline == Goal.UNSET) goal.title else lang.text("goals.bar_distance", "title" to goal.title, "blocks" to max(0, goal.target - goal.progress))
-    "advancement", "biome", "dimension" -> goal.title
-    else -> lang.text("goals.bar_count", "title" to goal.title, "progress" to goal.progress / goal.scale, "target" to goal.target / goal.scale)
   }
 
   private fun baseline(player: Player, goal: Goal): Long = when (goal.kind) {
@@ -135,7 +108,7 @@ class Goals(
 
   /** Reads every goal that follows the player's state rather than events. */
   private fun poll(player: Player) {
-    val book = books[player.uniqueId] ?: return
+    val book = store.live(player.uniqueId) ?: return
     for (goal in book.all()) {
       val value = when (goal.kind) {
         "stat" -> statistic(player, goal) - goal.baseline
@@ -159,25 +132,23 @@ class Goals(
   private fun update(player: Player, goal: Goal) {
     if (goal.done) return complete(player, goal)
     val bar = bars[key(player.uniqueId, goal.id)] ?: return show(player)
-    bar.setTitle(Legacy.color(label(goal, locales.of(player))))
+    bar.setTitle(Legacy.color(GoalStore.label(goal, locales.of(player))))
     bar.progress = goal.fraction
   }
 
   private fun complete(player: Player, goal: Goal) {
-    of(player.uniqueId).remove(goal.id)
-    save(player.uniqueId)
+    store.finish(player.uniqueId, goal.id)
     bars.remove(key(player.uniqueId, goal.id))?.removeAll()
     player.playSound(player.location, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1f)
     locales.of(player).send(player, "goals.done", "title" to goal.title)
   }
 
   private fun show(player: Player) {
-    val book = books[player.uniqueId] ?: of(player.uniqueId)
-    for (goal in book.all()) {
+    for (goal in store.of(player.uniqueId).all()) {
       bars.computeIfAbsent(key(player.uniqueId, goal.id)) {
         val color = runCatching { BarColor.valueOf(goal.color.uppercase()) }.getOrDefault(BarColor.GREEN)
         val style = runCatching { BarStyle.valueOf(goal.style.uppercase()) }.getOrDefault(BarStyle.SOLID)
-        Bukkit.createBossBar(Legacy.color(label(goal, locales.of(player))), color, style)
+        Bukkit.createBossBar(Legacy.color(GoalStore.label(goal, locales.of(player))), color, style)
       }.apply {
         progress = goal.fraction
         if (player !in players) addPlayer(player)
@@ -190,9 +161,9 @@ class Goals(
   @EventHandler fun onQuit(event: PlayerQuitEvent) {
     val uuid = event.player.uniqueId
     // Progress counted by the ticks goes out with the rest of the player's state.
-    save(uuid)
+    store.save(uuid)
     bars.keys.filter { it.startsWith("$uuid:") }.forEach { bars.remove(it)?.removeAll() }
-    books.remove(uuid)
+    store.drop(uuid)
   }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -202,16 +173,16 @@ class Goals(
     val count = stack.amount - event.remaining
     // A player's own throws come back without counting; so do items from their death, through the book.
     if (count <= 0 || event.item.thrower == player.uniqueId) return
-    val book = books[player.uniqueId] ?: return
+    val book = store.live(player.uniqueId) ?: return
     val moved = book.pickedUp(stack.type.key.key, count)
     if (moved.isEmpty()) return
-    save(player.uniqueId)
+    store.save(player.uniqueId)
     moved.forEach { update(player, it) }
   }
 
   @EventHandler(priority = EventPriority.MONITOR)
   fun onDeath(event: PlayerDeathEvent) {
-    val book = books[event.entity.uniqueId] ?: return
+    val book = store.live(event.entity.uniqueId) ?: return
     book.died(event.drops.groupBy { it.type.key.key }.mapValues { (_, stacks) -> stacks.sumOf { it.amount } })
   }
 
@@ -219,13 +190,8 @@ class Goals(
 
   /** Erasure, on the server thread: the player's goals and their bars go. */
   fun forget(uuid: UUID) {
-    books.remove(uuid)
+    store.drop(uuid)
     bars.keys.filter { it.startsWith("$uuid:") }.forEach { bars.remove(it)?.removeAll() }
-  }
-
-  fun save(uuid: UUID) {
-    val book = books[uuid] ?: return
-    data.update(uuid) { it.copy(goals = book.all().takeIf(List<Goal>::isNotEmpty)) }
   }
 
   private fun key(uuid: UUID, id: String) = "$uuid:$id"

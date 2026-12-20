@@ -24,7 +24,7 @@ object GoalTools {
     when (val action = args.string("action")?.lowercase() ?: "list") {
       "set" -> set(context, player, args)
       "list" -> {
-        val goals = context.features.goals.of(player.uuid).all()
+        val goals = context.features.goals.store.of(player.uuid).all()
         ToolOutput(buildJsonObject { put("goals", buildJsonArray { goals.forEach { add(describe(it)) } }) }, if (goals.isEmpty()) context.lang.text("summary.goals_none") else context.lang.text("summary.goals", "count" to goals.size))
       }
       "cancel" -> {

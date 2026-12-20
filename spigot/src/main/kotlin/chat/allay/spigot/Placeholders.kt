@@ -57,7 +57,7 @@ object Placeholders {
       return when (params.lowercase()) {
         "chat_mode" -> bool(settings.of(id).chat_mode)
         "thinking" -> bool(handler().busy(id))
-        "goals" -> "${goals.count(id)}"
+        "goals" -> "${goals.store.count(id)}"
         "language" -> player.player?.let { locales.code(it) } ?: ""
         else -> null
       }
