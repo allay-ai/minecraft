@@ -6,25 +6,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import chat.allay.core.Protocol.Event
-import chat.allay.core.tasks.AgentStore
 import chat.allay.core.tasks.Task
 import chat.allay.core.tasks.TaskBook
-import chat.allay.core.tools.Death
 import chat.allay.core.tools.NOT_OPERATOR
 import chat.allay.core.tools.TimeZones
 import chat.allay.core.tools.ToolError
 import chat.allay.core.tools.ToolRegistry
 import chat.allay.core.tools.ToolScope
 import java.io.EOFException
-import java.net.URLEncoder
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -62,7 +57,7 @@ interface Host<C> {
   fun <T> onMain(seconds: Long, block: () -> T): T
 }
 
-/** Talks to the Allay backend: the v2 stream with tools, or v1 when the backend is older. */
+/** Talks to the Allay backend: the v2 stream with tools, or v1 when the backend is older. [UserApi] holds the rest. */
 class Service<C>(
   private val config: Config,
   private val client: OkHttpClient,
@@ -77,12 +72,12 @@ class Service<C>(
   /** The automation agents, so a question tells the backend which of the asker's are running. */
   private val taskBook: TaskBook? = null,
   /** A byok server's license as its identity on a hosted backend, fetched before the first request that needs it. */
-  private val identity: Identity? = null,
+  identity: Identity? = null,
   /** Whether a player has full privacy on, so each question tells the backend to keep them out of its admin panel. */
   private val fullPrivacy: (UUID) -> Boolean = { false },
   /** Other plugins' and mods' expansions: their prompt lines go with every question, their tools with the runs that offer them. */
   private val expansions: Expansions? = null,
-) : Consents.Backend, PlayerData.Backend, AgentStore.Backend {
+) {
   @Serializable data class AskRequest(val question: String, val platform: String = "minecraft", val user_id: String? = null, val provider: Protocol.Provider? = null)
   @Serializable data class AskResponse(val answer: String, val status: String? = null, val timestamp: String? = null)
   @Serializable data class AskXRequest(val action: String, val platform: String = "minecraft", val user_id: String? = null, val provider: Protocol.Provider? = null)
@@ -113,17 +108,12 @@ class Service<C>(
     const val CHAT_HISTORY = "chat_history"
   }
 
-  // encodeDefaults sends platform: without it the backend files v1 requests under "unknown".
-  private val json = Json {
-    ignoreUnknownKeys = true
-    encodeDefaults = true
-    explicitNulls = false
-  }
-  private val errorParser = ErrorParser()
+  private val calls = BackendCalls(config, client, credentials, identity)
+  private val json = calls.json
 
   /** The answer's streams: silence past `http.stream_idle_seconds` means the connection is gone, though no error came. */
   private val streams = client.newBuilder().readTimeout(config.http.streamIdleSeconds, TimeUnit.SECONDS).build()
-  private val jsonType = "application/json".toMediaType()
+  private val jsonType = calls.jsonType
 
   suspend fun chat(run: Run, message: String, listener: Listener): Outcome = withContext(IO) {
     try {
@@ -147,7 +137,7 @@ class Service<C>(
     run.onCancel = { cancelOnBackend(run) }
     while (true) {
       try {
-        identity?.ensure()
+        calls.ensure()
         return read(run, message, listener, taskLimit) { reach.reached() }
       } catch (_: TooManyTasks) {
         // An older backend refuses more than four; the newest four go again rather than the question failing.
@@ -192,7 +182,7 @@ class Service<C>(
     call.execute().use { response ->
       if (!reading && (response.code == 404 || response.code == 405)) throw V2Unsupported()
       if (!response.isSuccessful) {
-        val error = errorParser.parseErrorFromResponse(response)
+        val error = calls.error(response)
         if (!reading && error.code == ErrorCodes.BAD_REQUEST && "tasks" in error.message && taskLimit > OLD_MAX_TASKS) throw TooManyTasks()
         throw failure(error)
       }
@@ -312,7 +302,7 @@ class Service<C>(
   }
 
   /** The error with the key and the license masked out of its message, should the backend ever echo them. */
-  private fun failure(error: ApiError) = ApiErrorException(error.copy(message = credentials.scrub(error.message)))
+  private fun failure(error: ApiError) = calls.failure(error)
 
   /** Only a player can be an operator here: the console asks without the tools that change the game. */
   private fun isOperator(asker: Asker) = asker.uuid != null && asker.operator
@@ -370,7 +360,7 @@ class Service<C>(
       try {
         client.newCall(Request.Builder().url("${config.server.url}/api/v2/chat/$runId/tools/${call.call_id}").post(body.toRequestBody(jsonType)).build()).execute().use { response ->
           if (response.isSuccessful || response.code == 404 || response.code == 409) return
-          throw failure(errorParser.parseErrorFromResponse(response))
+          throw failure(calls.error(response))
         }
       } catch (error: Exception) {
         val seconds = reach.next(error) ?: return host.log.warning("❌ Couldn't send the result of ${call.name}: $error")
@@ -428,186 +418,9 @@ class Service<C>(
     }
   }
 
-  /**
-   * A remembered fact; since backend 6.9 one may have a [place], as notes once did. Since 6.27 it has a [kind]
-   * (fact, preference, goal, place), a [title] for the list, [tags], a [pinned] flag, and a place a [category].
-   */
-  @Serializable data class Memory(
-    val id: String, val text: String, val place: Place? = null, val created_at: String? = null,
-    val kind: String? = null, val title: String? = null, val tags: List<String> = emptyList(), val pinned: Boolean = false, val category: String? = null,
-  ) {
-    /** What the list shows: the title, or the text. */
-    val label get() = title ?: text
-  }
-  @Serializable data class Place(val x: Int, val y: Int, val z: Int, val dimension: String, val world: String? = null, val radius: Int? = null)
-  @Serializable private data class Memories(val memories: List<Memory> = emptyList())
-  @Serializable private data class Deleted(val deleted: Int = 0)
-  @Serializable private data class Remember(val text: String, val place: Place? = null, val title: String? = null, val tags: List<String>? = null)
-  @Serializable private data class Remembered(val memory: Memory)
-
-  /**
-   * The memory window's edits (backend 6.27): what [changes] holds replaces what was, an empty title removes it.
-   * Too many pinned answers `MEMORY_PINS_FULL`.
-   */
-  suspend fun change(userId: String, id: String, changes: JsonObject): Memory = withContext(IO) {
-    json.decodeFromString<Remembered>(send("/api/v2/users/${path(userId)}/memories/${path(id)}", "PATCH", changes.toString())).memory
-  }
-
-  /** `/allay new`: the backend forgets the conversation but keeps the memories. */
-  suspend fun resetSession(userId: String) = withContext(IO) { send("/api/v2/users/${path(userId)}/session", "DELETE") }
-
-  suspend fun memories(userId: String): List<Memory> = withContext(IO) {
-    json.decodeFromString<Memories>(send("/api/v2/users/${path(userId)}/memories", "GET")).memories
-  }
-
-  /**
-   * `/allay memory add <text>` (the memory window) and the note button: saves a fact as the memories tool would, with a [place] (backend 6.9;
-   * an older one drops it). A full memory answers `MEMORY_FULL`.
-   */
-  suspend fun remember(userId: String, text: String, place: Place? = null, title: String? = null, tags: List<String> = emptyList()): Memory = withContext(IO) {
-    val body = json.encodeToString(Remember.serializer(), Remember(text, place, title, tags.ifEmpty { null }))
-    json.decodeFromString<Remembered>(send("/api/v2/users/${path(userId)}/memories", "POST", body)).memory
-  }
-
-  @Serializable data class Erased(val erased: Boolean = false, val memories: Int = 0, val runs: Int = 0, val traces: Int = 0)
-
-  @Serializable data class ExportLink(val url: String, val expires_at: String? = null)
-
-  /** `/allay privacy export`: a link to everything the backend keeps about the player, good for 24 hours (backend 6.9). */
-  suspend fun exportLink(userId: String): ExportLink = withContext(IO) {
-    json.decodeFromString<ExportLink>(send("/api/v2/users/${path(userId)}/export", "POST", "{}"))
-  }
-
-  @Serializable private data class StateAnswer(val state: PlayerState? = null, val updated_at: String? = null)
-
-  /** The player's time zone, settings, and goals, kept by the backend since 6.9. */
-  override suspend fun state(userId: String): PlayerState? = withContext(IO) {
-    json.decodeFromString<StateAnswer>(send("/api/v2/users/${path(userId)}/state", "GET")).state
-  }
-
-  override suspend fun saveState(userId: String, state: PlayerState) = withContext(IO) {
-    send("/api/v2/users/${path(userId)}/state", "PUT", json.encodeToString(PlayerState.serializer(), state))
-    Unit
-  }
-
-  @Serializable private data class AgentsAnswer(val agents: List<JsonObject> = emptyList())
-  @Serializable private data class AgentsBody(val server_id: String, val agents: List<JsonObject>)
-
-  /** A player's automation agents on this server (backend 6.31), to bring them back after a rejoin or a restart. */
-  override suspend fun agents(userId: String, serverId: String): List<JsonObject> = withContext(IO) {
-    json.decodeFromString<AgentsAnswer>(workState(userId) { route -> send("$route?server_id=${path(serverId)}", "GET") }).agents
-  }
-
-  override suspend fun saveAgents(userId: String, serverId: String, agents: List<JsonObject>) = withContext(IO) {
-    workState(userId) { route -> send(route, "PUT", json.encodeToString(AgentsBody.serializer(), AgentsBody(serverId, agents))) }
-    Unit
-  }
-
-  /** The player's work state on the backend: `/workstate` since 6.32, `/agents` on 6.31.0, which knew only that name. */
-  private fun workState(userId: String, call: (String) -> String): String = try {
-    call("/api/v2/users/${path(userId)}/workstate")
-  } catch (error: ApiErrorException) {
-    if (error.apiError.statusCode != 404) throw error
-    call("/api/v2/users/${path(userId)}/agents")
-  }
-
-  /** One death, for the history the backend pages for the model (6.9). */
-  override suspend fun death(userId: String, death: Death) = withContext(IO) {
-    send("/api/v2/users/${path(userId)}/deaths", "POST", json.encodeToString(Death.serializer(), death))
-    Unit
-  }
-
-  @Serializable private data class ChatHistoryBody(val server_id: String, val lines: List<ChatHistory.Line>)
-
-  /** A batch of the server's chat for `chat_history` (backend 6.34). */
-  suspend fun chatHistory(lines: List<ChatHistory.Line>) = withContext(IO) {
-    send("/api/v2/chat-history", "POST", json.encodeToString(ChatHistoryBody.serializer(), ChatHistoryBody(serverId, lines)))
-    Unit
-  }
-
-  @Serializable private data class ChatReset(val deleted: Int = 0)
-
-  /** `/allay chathistory reset`: the backend forgets this server's whole chat (backend 6.34). */
-  suspend fun resetChatHistory(): Int = withContext(IO) {
-    json.decodeFromString<ChatReset>(send("/api/v2/chat-history?server_id=${path(serverId)}", "DELETE")).deleted
-  }
-
-  /** `/allay privacy erase`: the backend forgets the player on this server; their questions stay only as numbers. */
-  suspend fun erase(userId: String): Erased = withContext(IO) { json.decodeFromString<Erased>(send("/api/v2/users/${path(userId)}", "DELETE")) }
-
-  @Serializable private data class Register(
-    val id: String,
-    val name: String? = null,
-    val motd: String? = null,
-    val software: String,
-    val version: String,
-    val plugin_version: String,
-    val address: String? = null,
-    val port: Int? = null,
-    val loader: String? = null,
-    val side: String? = null,
-    /** Since backend 7.0: how many players the server takes, which helps it recognise a server that tried Allay before. */
-    val max_players: Int? = null,
-  )
-
-  /**
-   * At start and on reload: the server's name, MOTD, and address for the backend's admin panel (since backend 6.7).
-   * A name another server on the backend holds fails with `NAME_TAKEN`.
-   */
-  suspend fun register(motd: String?, maxPlayers: Int? = null) = withContext(IO) {
-    val body = Register(serverId, config.server.name.ifEmpty { null }, motd, host.software, host.gameVersion, host.pluginVersion, config.server.address.ifEmpty { host.address }, host.port, host.loader, host.side, maxPlayers)
-    send("/api/v2/server", "PUT", json.encodeToString(Register.serializer(), body))
-    Unit
-  }
-
-  @Serializable private data class Privacy(val full: Boolean)
-  @Serializable data class PrivacyAnswer(val full: Boolean = false, val forgotten: Boolean = false)
-
-  /** `/allay privacy full`: the admin panel forgets the player's name at once, or names them again from the next question (since backend 6.5). */
-  suspend fun privacy(userId: String, full: Boolean): PrivacyAnswer = withContext(IO) {
-    json.decodeFromString<PrivacyAnswer>(send("/api/v2/users/${path(userId)}/privacy", "PUT", json.encodeToString(Privacy.serializer(), Privacy(full))))
-  }
-
-  @Serializable data class Consent(val version: Int, val hash: String? = null, val revision: String? = null, val accepted_at: String? = null, val age_confirmed: Boolean? = null)
-  @Serializable private data class ConsentAnswer(val consent: Consent? = null, val revision: String? = null)
-  @Serializable private data class GiveConsent(val version: Int, val hash: String? = null, val age_confirmed: Boolean? = null)
-  @Serializable private data class Withdrawn(val withdrawn: Boolean = false)
-
-  /** The notice the player agreed to (since backend 6.1), and the policy revision with its hash (6.9). */
-  override suspend fun consent(userId: String): Consents.Answer = withContext(IO) {
-    val answer = json.decodeFromString<ConsentAnswer>(send("/api/v2/users/${path(userId)}/consent", "GET"))
-    Consents.Answer(answer.consent?.let { Consents.Given(it.version, it.hash, it.accepted_at, it.age_confirmed) }, answer.revision)
-  }
-
-  override suspend fun giveConsent(userId: String, version: Int, hash: String?, ageConfirmed: Boolean?) = withContext(IO) {
-    send("/api/v2/users/${path(userId)}/consent", "PUT", json.encodeToString(GiveConsent.serializer(), GiveConsent(version, hash, ageConfirmed)))
-    Unit
-  }
-
-  override suspend fun withdrawConsent(userId: String): Boolean = withContext(IO) {
-    json.decodeFromString<Withdrawn>(send("/api/v2/users/${path(userId)}/consent", "DELETE")).withdrawn
-  }
-
-  /** Forgets one memory, or all of them when [id] is null; returns how many went. */
-  suspend fun forget(userId: String, id: String?): Int = withContext(IO) {
-    val suffix = id?.let { "/${path(it)}" } ?: ""
-    json.decodeFromString<Deleted>(send("/api/v2/users/${path(userId)}/memories$suffix", "DELETE")).deleted
-  }
-
-  private fun path(segment: String) = URLEncoder.encode(segment, Charsets.UTF_8).replace("+", "%20")
-
-  private fun send(path: String, method: String, body: String? = null): String {
-    identity?.ensure()
-    val request = Request.Builder().url("${config.server.url}$path").method(method, body?.toRequestBody(jsonType)).build()
-    client.newCall(request).execute().use { response ->
-      if (!response.isSuccessful) throw failure(errorParser.parseErrorFromResponse(response))
-      return response.body.string()
-    }
-  }
-
   /** The v1 API: one request, one answer, no tools. Kept for backends that predate v2. */
   private fun legacy(run: Run, message: String): Outcome {
-    identity?.ensure()
+    calls.ensure()
     val userId = run.asker.uuid?.toString() ?: "console"
     return when (run.mode) {
       Run.Mode.ASK -> {
@@ -629,7 +442,7 @@ class Service<C>(
     val call = client.newCall(Request.Builder().url("${config.server.url}$path").post(body.toRequestBody(jsonType)).build())
     run.call = call
     call.execute().use { response ->
-      if (!response.isSuccessful) throw failure(errorParser.parseErrorFromResponse(response))
+      if (!response.isSuccessful) throw failure(calls.error(response))
       return read(response.body.string())
     }
   }

@@ -18,9 +18,9 @@ class MemoryFormTest {
 
   @Test fun `memories from an older backend read with no kind, tags, or pin`() {
     val json = Json { ignoreUnknownKeys = true }
-    val old = json.decodeFromString(Service.Memory.serializer(), """{"id":"k3f9a","text":"base","created_at":"2026-10-11T00:00:00Z"}""")
-    assertEquals(Service.Memory("k3f9a", "base", created_at = "2026-10-11T00:00:00Z"), old)
-    val new = json.decodeFromString(Service.Memory.serializer(), """{"id":"a","text":"Two layers","kind":"place","title":"Farm","tags":["ферма"],"pinned":true,"category":"farm","place":{"x":1,"y":2,"z":3,"dimension":"overworld","radius":10}}""")
+    val old = json.decodeFromString(UserApi.Memory.serializer(), """{"id":"k3f9a","text":"base","created_at":"2026-10-11T00:00:00Z"}""")
+    assertEquals(UserApi.Memory("k3f9a", "base", created_at = "2026-10-11T00:00:00Z"), old)
+    val new = json.decodeFromString(UserApi.Memory.serializer(), """{"id":"a","text":"Two layers","kind":"place","title":"Farm","tags":["ферма"],"pinned":true,"category":"farm","place":{"x":1,"y":2,"z":3,"dimension":"overworld","radius":10}}""")
     assertEquals("Farm", new.label)
     assertEquals(10, new.place?.radius)
     assertEquals(true, new.pinned)

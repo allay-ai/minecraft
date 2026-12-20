@@ -139,6 +139,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
   @Volatile lateinit var config: Config; private set
   lateinit var client: OkHttpClient; private set
   lateinit var service: Service<C>; private set
+  /** The backend's data about players and the server, next to [service]'s chat. */
+  lateinit var userApi: UserApi; private set
   lateinit var effects: Effects; private set
   lateinit var animator: Animator; private set
   lateinit var executor: Executor; private set
@@ -170,9 +172,9 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     // Players' state in memory and what waits to be sent; the backend calls go to the service of the moment.
     data = PlayerData(
       backend = object : PlayerData.Backend {
-        override suspend fun state(userId: String) = service.state(userId)
-        override suspend fun saveState(userId: String, state: PlayerState) = service.saveState(userId, state)
-        override suspend fun death(userId: String, death: Death) = service.death(userId, death)
+        override suspend fun state(userId: String) = userApi.state(userId)
+        override suspend fun saveState(userId: String, state: PlayerState) = userApi.saveState(userId, state)
+        override suspend fun death(userId: String, death: Death) = userApi.death(userId, death)
       },
       scope = scope,
       spool = Spool(File(platform.shared, Spool.FILE), secret, log),
@@ -190,7 +192,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     locales.picked = usage::picked
     languages = Languages(locales, settings)
     // The service of the moment sends it: /allay reload makes a new one.
-    history = ChatHistory(platform, scope, log, { config }, { service.chatHistory(it) }, { service.resetChatHistory() })
+    history = ChatHistory(platform, scope, log, { config }, { userApi.chatHistory(it) }, { userApi.resetChatHistory() })
     chat = ChatMode(platform, locales, settings, { handler }, { history }, { config.chatHistory.whisperCommand })
     // Outlives /allay reload, so reminders already set keep their schedule.
     reminders = Reminders(platform, locales, { effects }) { config.tools.maxReminders }
@@ -201,8 +203,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     // load() makes a new Consents each time, so the agents ask for the one of the moment.
     game.agents?.consents = { consents }
     game.agents?.usage = usage
-    // /allay reload makes a new Service, so the store asks for the one of the moment.
-    game.agents?.store = AgentStore({ service }, serverId, scope, log)
+    // /allay reload makes a new UserApi, so the store asks for the one of the moment.
+    game.agents?.store = AgentStore({ userApi }, serverId, scope, log)
     game.start()
     load()
     // Expansions registered before Allay started join now; the platform finds the rest in plugins and mods.
@@ -235,6 +237,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     val licenses = Billing(client, config, license, game.loader, game.side)
     val identity = Identity(licenses, config, { platform.motd }, log, maxPlayers = { platform.maxPlayers })
     service = Service(config, client, tools, zones, serverId, host, scope, credentials, game.tasks, identity, { settings.of(it).full_privacy }, expansions)
+    userApi = UserApi(config, client, credentials, identity, serverId, host)
     quota.report()
     billing = BillingCommands(platform, config, locales, licenses, credentials, zones, scope)
     watch?.stop()
@@ -251,7 +254,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     panel.linked = { watch?.hurry() }
     reportProvider()
     executor = Executor(platform, config, locales, animator)
-    consents = Consents(service, ::notice, consented, asksAge = { AgeGate.asks(locales.country(it)) })
+    consents = Consents(userApi, ::notice, consented, asksAge = { AgeGate.asks(locales.country(it)) })
     handler = Handler(platform, config, locales, service, animator, executor, scope, { billing }, { clicks }, quota, consents, { privacy }, game.shown, expansions, usage)
     if (::names.isInitialized) {
       names.forget()
@@ -261,8 +264,8 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     }
     clicks = Clicks(platform, config, locales, books, chat, buttons, game.buttons, { player, question, public -> handler.ask(player, question, Run.Mode.ASK, public) }, { memory },
       { player, request -> handler.stop(player, request) }, { game.agents }, { updates })
-    memory = MemoryCommands(platform, locales, service, scope, buttons)
-    privacy = PrivacyCommands(platform, config, locales, service, consents, settings, data, { game.forget(it); usage.forget(it) }, ages, scope) { game.stopAgents(it) }
+    memory = MemoryCommands(platform, locales, userApi, scope, buttons)
+    privacy = PrivacyCommands(platform, config, locales, userApi, consents, settings, data, { game.forget(it); usage.forget(it) }, ages, scope) { game.stopAgents(it) }
     registerServer()
   }
 
@@ -321,7 +324,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
     val maxPlayers = platform.maxPlayers
     scope.launch {
       try {
-        service.register(motd, maxPlayers)
+        userApi.register(motd, maxPlayers)
         if (name.isNotEmpty()) log.info("This server is “$name” in the backend's admin panel")
       } catch (error: ApiErrorException) {
         when {

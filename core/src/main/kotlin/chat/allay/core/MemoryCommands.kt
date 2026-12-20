@@ -20,14 +20,14 @@ import kotlinx.serialization.json.putJsonArray
 class MemoryCommands(
   private val platform: Platform,
   private val locales: Locales,
-  private val service: Service<*>,
+  private val api: UserApi,
   private val scope: CoroutineScope,
   /** Where the way to a memory's place gets its button id. */
   private val store: ButtonStore,
 ) {
 
   fun newSession(sender: Audience): Boolean = request(sender) { lang ->
-    service.resetSession(userId(sender))
+    api.resetSession(userId(sender))
     listOf(Legacy.color(lang.text("memory.session_cleared")))
   }
 
@@ -38,7 +38,7 @@ class MemoryCommands(
   fun open(sender: Audience, tag: String? = null) {
     val player = sender as? PlayerAudience ?: run { list(sender); return }
     load(player) { lang ->
-      val all = service.memories(userId(player))
+      val all = api.memories(userId(player))
       val memories = if (tag == null) all else all.filter { tag in it.tags }
       val buttons = buildList {
         add(Window.button(lang, "memory.window.add", "memory.window.add_hover", "/allay memory new"))
@@ -67,7 +67,7 @@ class MemoryCommands(
    * forget it.
    */
   fun show(player: PlayerAudience, id: String) = load(player) { lang ->
-    val memory = service.memories(userId(player)).firstOrNull { it.id == id } ?: return@load list(player)
+    val memory = api.memories(userId(player)).firstOrNull { it.id == id } ?: return@load list(player)
     val place = memory.place
     val here = player.position
     val away = place?.takeIf { it.dimension == here.dimension }?.let { Math.round(Math.hypot((it.x - here.x).toDouble(), (it.z - here.z).toDouble())) }
@@ -108,7 +108,7 @@ class MemoryCommands(
 
   /** `/allay memory edit <id>`: the same fields, filled with what the memory says now. */
   fun edit(player: PlayerAudience, id: String) = load(player) { lang ->
-    val memory = service.memories(userId(player)).firstOrNull { it.id == id } ?: return@load list(player)
+    val memory = api.memories(userId(player)).firstOrNull { it.id == id } ?: return@load list(player)
     Window(
       lang.text("memory.window.edit_title"), listOf(lang.text("memory.window.edit_about")),
       listOf(Window.button(lang, "memory.window.save_edit", "memory.window.save_edit_hover", "/allay memory change ${memory.id} ${FORM}")),
@@ -137,7 +137,7 @@ class MemoryCommands(
   private fun changed(player: PlayerAudience, id: String, changes: JsonObject) {
     request(player) { lang ->
       try {
-        service.change(userId(player), id, changes)
+        api.change(userId(player), id, changes)
         platform.scheduler.main { show(player, id) }
         emptyList()
       } catch (error: ApiErrorException) {
@@ -148,7 +148,7 @@ class MemoryCommands(
   }
 
   /** The window's fields: tags, a title, and the text, filled from [memory] when it's an edit. */
-  private fun fields(lang: Lang, memory: Service.Memory? = null) = listOf(
+  private fun fields(lang: Lang, memory: UserApi.Memory? = null) = listOf(
     Window.Input("text", lang.text("memory.window.field"), MAX_TEXT, Window.WIDE, memory?.text.orEmpty()),
     Window.Input("title", lang.text("memory.window.field_title"), MAX_TITLE, Window.WIDE, memory?.title.orEmpty()),
     Window.Input("tags", lang.text("memory.window.field_tags"), 120, Window.WIDE, memory?.tags?.joinToString(", ").orEmpty()),
@@ -166,7 +166,7 @@ class MemoryCommands(
 
   /** What the console reads for `/allay memory`. */
   private fun list(sender: Audience): Boolean = request(sender) { lang ->
-    val memories = service.memories(userId(sender))
+    val memories = api.memories(userId(sender))
     if (memories.isEmpty()) return@request listOf(Legacy.color(lang.text("memory.empty")))
     (listOf(lang.text("memory.header")) + memories.mapIndexed { index, memory -> line(lang, index + 1, memory) }).map(Legacy::color)
   }
@@ -178,7 +178,7 @@ class MemoryCommands(
   }
 
   /** One memory as the console reads it, pinned ones starred, with its tags; one with a place shows where. */
-  private fun line(lang: Lang, n: Int, memory: Service.Memory): String {
+  private fun line(lang: Lang, n: Int, memory: UserApi.Memory): String {
     val text = (if (memory.pinned) "★ " else "") + memory.text + memory.tags.joinToString("") { " #$it" }
     return memory.place?.let { place ->
       lang.text("memory.line_place", "n" to n, "text" to text, "x" to place.x, "y" to place.y, "z" to place.z, "dimension" to lang.text("dimensions.${place.dimension}"))
@@ -208,13 +208,13 @@ class MemoryCommands(
   fun rememberAt(player: PlayerAudience, text: String, x: Int, y: Int, z: Int, dimension: String?): Boolean {
     val position = player.position
     val where = Dimensions.normalize(dimension) ?: position.dimension
-    return save(player, text, Service.Place(x, y, z, where, position.world.takeIf { where == position.dimension }), window = false)
+    return save(player, text, UserApi.Place(x, y, z, where, position.world.takeIf { where == position.dimension }), window = false)
   }
 
-  private fun save(sender: Audience, text: String, place: Service.Place?, window: Boolean = true, title: String? = null, tags: List<String> = emptyList()): Boolean =
+  private fun save(sender: Audience, text: String, place: UserApi.Place?, window: Boolean = true, title: String? = null, tags: List<String> = emptyList()): Boolean =
     request(sender) { lang ->
       try {
-        val memory = service.remember(userId(sender), text.take(MAX_TEXT), place, title?.take(MAX_TITLE), tags)
+        val memory = api.remember(userId(sender), text.take(MAX_TEXT), place, title?.take(MAX_TITLE), tags)
         // From the window, the window shows it; the note button under an answer says so in chat.
         if (window && sender is PlayerAudience) return@request emptyList<String>().also { platform.scheduler.main { open(sender) } }
         val saved = memory.place ?: return@request listOf(Legacy.withText(lang.text("memory.remembered", "text" to Legacy.SLOT), memory.text))
@@ -226,16 +226,16 @@ class MemoryCommands(
     }
 
   /** The place the text names, read on the server thread; without a height, the player's own. */
-  private fun place(player: PlayerAudience, spot: QuickNote.Spot): Service.Place {
+  private fun place(player: PlayerAudience, spot: QuickNote.Spot): UserApi.Place {
     val position = player.position
     val dimension = spot.dimension ?: position.dimension
     // The world's name tells two overworlds apart; a place in another dimension keeps only the dimension.
-    return Service.Place(spot.x, spot.y ?: position.y, spot.z, dimension, position.world.takeIf { dimension == position.dimension })
+    return UserApi.Place(spot.x, spot.y ?: position.y, spot.z, dimension, position.world.takeIf { dimension == position.dimension })
   }
 
   /** `/allay memory forget <id>` and `/allay memory clear confirm`: then the list again. */
   fun forget(player: PlayerAudience, id: String?): Boolean = request(player) { _ ->
-    service.forget(userId(player), id)
+    api.forget(userId(player), id)
     platform.scheduler.main { open(player) }
     emptyList()
   }
@@ -281,8 +281,8 @@ class MemoryCommands(
   private fun userId(sender: Audience) = sender.uuid?.toString() ?: "console"
 
   /** Pinned first, then places in the player's dimension nearest first, then the rest newest first. */
-  private fun ordered(memories: List<Service.Memory>, here: Protocol.Position): List<Service.Memory> {
-    val distance = { m: Service.Memory -> m.place?.takeIf { it.dimension == here.dimension }?.let { Math.hypot((it.x - here.x).toDouble(), (it.z - here.z).toDouble()) } }
+  private fun ordered(memories: List<UserApi.Memory>, here: Protocol.Position): List<UserApi.Memory> {
+    val distance = { m: UserApi.Memory -> m.place?.takeIf { it.dimension == here.dimension }?.let { Math.hypot((it.x - here.x).toDouble(), (it.z - here.z).toDouble()) } }
     val (pinned, rest) = memories.reversed().partition { it.pinned }
     val (near, other) = rest.partition { distance(it) != null }
     return pinned + near.sortedBy { distance(it) } + other
@@ -292,7 +292,7 @@ class MemoryCommands(
    * The tags the player uses most, with how many memories have each. A tag on one memory filters to that memory alone,
    * which its own button already opens, so only tags shared by two or more get a button.
    */
-  private fun tags(memories: List<Service.Memory>) =
+  private fun tags(memories: List<UserApi.Memory>) =
     memories.flatMap { it.tags }.groupingBy { it }.eachCount().entries.filter { it.value > 1 }
       .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).take(TAG_BUTTONS).map { it.key to it.value }
 
@@ -317,7 +317,7 @@ class MemoryCommands(
     const val FORM = "\$(tags) | \$(title) | \$(text)"
 
     /** A mark for a memory's kind or place: a star for a pinned one first. */
-    fun icon(memory: Service.Memory): String = (if (memory.pinned) "&6★&r " else "") + when (memory.category) {
+    fun icon(memory: UserApi.Memory): String = (if (memory.pinned) "&6★&r " else "") + when (memory.category) {
       "base" -> "⌂ "; "farm" -> "☘ "; "storage" -> "▣ "; "portal" -> "◎ "; "villager" -> "☺ "; "mine" -> "⛏ "; "structure" -> "⚑ "; "build" -> "⚒ "
       else -> when {
         memory.place != null -> "⌖ "

@@ -19,7 +19,7 @@ class PrivacyCommands(
   private val platform: Platform,
   private val configuration: Config,
   private val locales: Locales,
-  private val service: Service<*>,
+  private val api: UserApi,
   private val consents: Consents,
   private val settings: PlayerSettings,
   /** What the plugin holds about a player while they play; the backend keeps the rest. */
@@ -238,7 +238,7 @@ class PrivacyCommands(
     request(player) { lang ->
       if (consents.known(player.uuid) || consents.check(player.uuid) == Consents.State.GIVEN) {
         try {
-          service.privacy(player.uuid.toString(), on)
+          api.privacy(player.uuid.toString(), on)
         } catch (error: ApiErrorException) {
           // A backend before 6.5 has no switch: it shows the name either way, and the player should know.
           if (error.apiError.statusCode in setOf(404, 405)) return@request lang.text("privacy.full_unsupported") else throw error
@@ -254,7 +254,7 @@ class PrivacyCommands(
     settings.update(player.uuid) { it.copy(full_privacy = on) }
     scope.launch {
       try {
-        if (consents.known(player.uuid) || consents.check(player.uuid) == Consents.State.GIVEN) service.privacy(player.uuid.toString(), on)
+        if (consents.known(player.uuid) || consents.check(player.uuid) == Consents.State.GIVEN) api.privacy(player.uuid.toString(), on)
       } catch (error: Exception) {
         platform.log.warning("Couldn't send full privacy to the backend: ${error.javaClass.simpleName}")
       }
@@ -321,7 +321,7 @@ class PrivacyCommands(
     stopAgents(player)
     forget(player.uuid)
     request(sender) { lang ->
-      val erased = service.erase(player.uuid.toString())
+      val erased = api.erase(player.uuid.toString())
       consents.forget(player.uuid)
       // Without the name: the log shouldn't keep who asked to be forgotten.
       platform.log.info("A player erased what Allay kept about them")
@@ -351,7 +351,7 @@ class PrivacyCommands(
     val lang = locales.of(sender)
     scope.launch {
       val line: () -> Unit = try {
-        val link = service.exportLink(uuid.toString())
+        val link = api.exportLink(uuid.toString())
         val until = link.expires_at?.let { runCatching { OffsetDateTime.parse(it).atZoneSameInstant(ZoneId.systemDefault()).format(UNTIL) }.getOrNull() } ?: "24 h"
         val intro = if (name == null) lang.text("privacy.export_ready", "until" to until) else lang.text("privacy.export_ready_for", "player" to name, "until" to until)
         ({
@@ -380,7 +380,7 @@ class PrivacyCommands(
     platform.player(target.first)?.let(stopAgents)
     forget(target.first)
     request(sender) { lang ->
-      val erased = service.erase(target.first.toString())
+      val erased = api.erase(target.first.toString())
       consents.forget(target.first)
       platform.log.info("${sender.name} erased what Allay kept about a player")
       lang.text("privacy.erased", "player" to (target.second ?: who), "memories" to erased.memories, "runs" to erased.runs)
