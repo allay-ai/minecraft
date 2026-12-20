@@ -3,7 +3,7 @@ package chat.allay.spigot.tools
 import chat.allay.core.*
 import chat.allay.core.tools.*
 
-import chat.allay.spigot.Vanish
+import chat.allay.spigot.integrations.Vanish
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority

@@ -3,7 +3,7 @@ package chat.allay.spigot.automation
 import chat.allay.core.tasks.Pool
 import chat.allay.core.tasks.Reservations
 import chat.allay.core.tasks.SourceScope
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Claims
 
 import org.bukkit.Material
 import org.bukkit.Tag

@@ -8,7 +8,7 @@ import chat.allay.core.tools.ToolError
 import chat.allay.modcore.Mod
 import chat.allay.modcore.ModGame
 import chat.allay.modcore.ModPlayer
-import chat.allay.modcore.Placeholders
+import chat.allay.modcore.integrations.Placeholders
 import chat.allay.modcore.gametest.Players.run
 import chat.allay.modcore.gametest.Players.survivor
 import chat.allay.modcore.tools.Drafts

@@ -1,4 +1,4 @@
-package chat.allay.modcore
+package chat.allay.modcore.integrations
 
 import eu.pb4.common.protection.api.CommonProtection
 import io.github.flemmli97.flan.api.ClaimHandler
@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import org.slf4j.LoggerFactory
 import java.util.concurrent.CopyOnWriteArrayList
+import chat.allay.modcore.Mod
 
 /**
  * Which containers Allay may tell a player about: the ones they could open themself. Claims come from Flan and Open

@@ -2,7 +2,7 @@ package chat.allay.modcore.tools
 
 import chat.allay.core.*
 import chat.allay.core.tools.*
-import chat.allay.modcore.Vanish
+import chat.allay.modcore.integrations.Vanish
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add

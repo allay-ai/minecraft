@@ -5,7 +5,7 @@ import chat.allay.core.tools.Death
 import chat.allay.core.tools.Dimensions
 import chat.allay.modcore.Hooks
 import chat.allay.modcore.Texts
-import chat.allay.modcore.Vanish
+import chat.allay.modcore.integrations.Vanish
 
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.damagesource.DamageSource

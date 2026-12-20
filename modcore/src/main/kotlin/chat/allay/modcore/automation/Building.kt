@@ -20,7 +20,7 @@ import chat.allay.core.tasks.TaskLimits
 import chat.allay.core.tools.Dimensions
 import chat.allay.core.tools.DraftSide
 import chat.allay.core.tools.ToolError
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 import chat.allay.modcore.Perms
 import chat.allay.modcore.Texts
 import chat.allay.modcore.tools.BlockAt

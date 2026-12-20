@@ -4,7 +4,7 @@ import chat.allay.core.*
 import chat.allay.core.tools.*
 import chat.allay.modcore.ModSender
 import chat.allay.modcore.Texts
-import chat.allay.modcore.Vanish
+import chat.allay.modcore.integrations.Vanish
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

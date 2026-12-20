@@ -2,7 +2,7 @@ package chat.allay.spigot.tools
 
 import chat.allay.core.*
 import chat.allay.core.tools.*
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Claims
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

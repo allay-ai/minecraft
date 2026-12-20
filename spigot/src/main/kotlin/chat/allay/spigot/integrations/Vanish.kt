@@ -1,4 +1,4 @@
-package chat.allay.spigot
+package chat.allay.spigot.integrations
 
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity

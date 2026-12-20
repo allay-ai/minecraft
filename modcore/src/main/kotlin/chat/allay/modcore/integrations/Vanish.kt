@@ -1,10 +1,11 @@
-package chat.allay.modcore
+package chat.allay.modcore.integrations
 
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.permissions.Permissions
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
+import chat.allay.modcore.Mod
 
 /**
  * Vanished players, as a vanish mod marks them: Vanish (`vanish`, by DrexHD) on Fabric, Vanishmod (`vmod`, by

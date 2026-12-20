@@ -4,7 +4,7 @@ import chat.allay.core.Lang
 import chat.allay.core.tasks.Kind
 import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.*
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 import chat.allay.modcore.tools.BlockAt
 import chat.allay.modcore.tools.Marks
 import chat.allay.modcore.tools.Tool

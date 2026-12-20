@@ -1,4 +1,4 @@
-package chat.allay.spigot
+package chat.allay.spigot.integrations
 
 import chat.allay.core.PlanExtension
 import org.bukkit.Bukkit

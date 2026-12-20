@@ -22,6 +22,8 @@ import org.bukkit.plugin.java.JavaPlugin
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import chat.allay.core.backend.Protocol
+import chat.allay.spigot.integrations.Placeholders
+import chat.allay.spigot.integrations.Vanish
 
 /** A Bukkit sender as the core sees it. */
 open class BukkitSender(open val sender: CommandSender) : Audience {

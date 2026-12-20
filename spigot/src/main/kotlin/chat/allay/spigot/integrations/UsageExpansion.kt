@@ -1,4 +1,4 @@
-package chat.allay.spigot
+package chat.allay.spigot.integrations
 
 import chat.allay.core.UsageBook.Totals
 import com.mairwunnx.worldapi.expansion.v2.Expansion

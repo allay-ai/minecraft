@@ -7,7 +7,7 @@ import chat.allay.core.tools.*
 import chat.allay.core.tools.TaskTools
 import chat.allay.modcore.ModPlatform
 import chat.allay.modcore.ModPlayer
-import chat.allay.modcore.Vanish
+import chat.allay.modcore.integrations.Vanish
 import chat.allay.modcore.automation.Automation
 import chat.allay.modcore.automation.PickTools
 import chat.allay.modcore.automation.Jobs

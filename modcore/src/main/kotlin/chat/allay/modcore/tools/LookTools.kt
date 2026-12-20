@@ -2,9 +2,9 @@ package chat.allay.modcore.tools
 
 import chat.allay.core.*
 import chat.allay.core.tools.*
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 import chat.allay.modcore.Texts
-import chat.allay.modcore.Vanish
+import chat.allay.modcore.integrations.Vanish
 import chat.allay.modcore.automation.Blocks
 
 import kotlinx.serialization.json.JsonObject

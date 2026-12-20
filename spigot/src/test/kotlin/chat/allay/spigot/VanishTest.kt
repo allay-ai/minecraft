@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import chat.allay.spigot.integrations.Vanish
 
 class VanishTest {
   /** A player with only what [Vanish] asks: metadata, operator status, and identity. */

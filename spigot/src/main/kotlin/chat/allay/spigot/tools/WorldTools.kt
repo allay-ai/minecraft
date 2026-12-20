@@ -18,7 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.packs.DataPack
 import chat.allay.core.tools.Facts.round1
 import chat.allay.spigot.paper.PaperCatalog
-import chat.allay.spigot.Vanish
+import chat.allay.spigot.integrations.Vanish
 
 /** Tools about the world around the asker and the server itself. */
 object WorldTools {

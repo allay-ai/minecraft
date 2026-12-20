@@ -4,7 +4,7 @@ import chat.allay.core.Lang
 import chat.allay.core.tasks.Kind
 import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.*
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Claims
 import chat.allay.spigot.tools.Marks
 import chat.allay.spigot.tools.Tool
 import chat.allay.spigot.tools.ToolContext

@@ -3,7 +3,7 @@ package chat.allay.modcore.automation
 import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.ToolError
 import chat.allay.core.tools.int
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 import chat.allay.modcore.tools.BlockAt
 import chat.allay.modcore.tools.Worlds
 import chat.allay.modcore.tools.at

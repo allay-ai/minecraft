@@ -2,7 +2,7 @@ package chat.allay.modcore.tools
 
 import chat.allay.core.*
 import chat.allay.core.tools.*
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder

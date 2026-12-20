@@ -1,4 +1,4 @@
-package chat.allay.modcore
+package chat.allay.modcore.integrations
 
 import chat.allay.core.Handler
 import chat.allay.core.Locales
@@ -10,6 +10,10 @@ import eu.pb4.placeholders.api.ServerPlaceholderContext
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import java.util.UUID
+import chat.allay.modcore.Mod
+import chat.allay.modcore.ModPlatform
+import chat.allay.modcore.Texts
+import chat.allay.modcore.audience
 
 /**
  * Text Placeholder API both ways, when it's there. `{papi:id}` in a text asks for `%id%` for the player the message is

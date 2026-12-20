@@ -1,6 +1,6 @@
 package chat.allay.modcore.gametest
 
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerPlayer

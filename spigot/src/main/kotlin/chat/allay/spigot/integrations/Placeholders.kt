@@ -1,4 +1,4 @@
-package chat.allay.spigot
+package chat.allay.spigot.integrations
 
 import chat.allay.core.Handler
 import chat.allay.core.Locales
@@ -12,6 +12,7 @@ import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.java.JavaPlugin
+import chat.allay.spigot.code
 
 /**
  * PlaceholderAPI both ways, when it's there. `{papi:name}` in a text turns into `%name%` for the player the

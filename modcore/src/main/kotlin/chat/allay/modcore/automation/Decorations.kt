@@ -3,7 +3,7 @@ package chat.allay.modcore.automation
 import chat.allay.core.building.Blueprint
 import chat.allay.core.building.Construction
 import chat.allay.core.building.Placement
-import chat.allay.modcore.Claims
+import chat.allay.modcore.integrations.Claims
 
 import com.google.common.collect.LinkedHashMultimap
 import com.mojang.authlib.GameProfile

@@ -20,7 +20,7 @@ import chat.allay.core.tools.TaskTools
 import chat.allay.core.tools.TimeZones
 import chat.allay.core.ChatMode
 import chat.allay.core.Locales
-import chat.allay.spigot.Vanish
+import chat.allay.spigot.integrations.Vanish
 import chat.allay.spigot.audience
 import chat.allay.spigot.automation.PickTools
 import chat.allay.spigot.automation.Jobs

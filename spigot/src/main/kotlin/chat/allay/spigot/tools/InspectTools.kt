@@ -24,7 +24,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.loot.Lootable
 import chat.allay.core.tools.Facts.place
 import chat.allay.spigot.automation.Blocks
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Claims
 import chat.allay.core.backend.Reach
 
 /** Tools that search and inspect what is around the player: containers, items, brewing. */
@@ -68,7 +68,7 @@ object InspectTools {
   }
 
   /**
-   * Containers within the radius that the player could open themself ([chat.allay.spigot.Claims]), nearest first.
+   * Containers within the radius that the player could open themself ([chat.allay.spigot.integrations.Claims]), nearest first.
    * Both halves of a double chest hold the whole inventory, so the nearer half stands for it and the other is dropped.
    */
   private fun containersNear(player: Player, radius: Int): Reach {

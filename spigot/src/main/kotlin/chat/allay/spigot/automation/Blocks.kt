@@ -3,7 +3,7 @@ package chat.allay.spigot.automation
 import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.ToolError
 import chat.allay.core.tools.int
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Claims
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

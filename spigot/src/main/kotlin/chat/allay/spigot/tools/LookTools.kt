@@ -32,8 +32,8 @@ import org.bukkit.loot.Lootable
 import chat.allay.core.Lang
 import chat.allay.core.tools.Facts.round1
 import chat.allay.core.tools.Facts.short
-import chat.allay.spigot.Vanish
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Vanish
+import chat.allay.spigot.integrations.Claims
 
 /**
  * `look_at`: whatever is under the crosshair, in one call. A block comes with its hardness, tool, and drops, plus

@@ -20,8 +20,8 @@ import chat.allay.core.tools.Facts.place
 import chat.allay.core.tools.Facts.round1
 import chat.allay.core.tools.Facts.short
 import chat.allay.spigot.automation.Blocks
-import chat.allay.spigot.Vanish
-import chat.allay.spigot.Claims
+import chat.allay.spigot.integrations.Vanish
+import chat.allay.spigot.integrations.Claims
 
 /** Tools about the asking player: state, inventory, surroundings, statistics, the villagers around. */
 object PlayerTools {

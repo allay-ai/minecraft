@@ -37,6 +37,8 @@ import java.util.logging.Level
 import java.util.logging.LogRecord
 import java.util.logging.Logger
 import chat.allay.core.backend.Protocol
+import chat.allay.modcore.integrations.Placeholders
+import chat.allay.modcore.integrations.Vanish
 
 /** A command's sender as the core sees it: the console, a command block, or a player through [ModPlayer]. */
 open class ModSender(open val source: CommandSourceStack) : Audience {

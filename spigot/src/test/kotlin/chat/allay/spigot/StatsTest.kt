@@ -2,6 +2,7 @@ package chat.allay.spigot
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import chat.allay.spigot.integrations.Stats
 
 /** What bStats learns from the URLs in config.yml: a name, never the URL. */
 class StatsTest {
