@@ -88,7 +88,7 @@ class PrivacyCommands(
       add(lang.text("consent.notice"))
       // Whoever runs the server answers for Allay on it, named by the server's name in config.yml when it has one.
       val server = configuration.server.name.takeIf { it.isNotEmpty() }?.let { lang.text("consent.server_named", "name" to it) } ?: lang.text("consent.server_this")
-      add(lang.text(if (configuration.server.token.isEmpty()) "consent.hosted" else "consent.self", "server" to server))
+      add(lang.text(Backends.consentKey(configuration.server.url, configuration.server.token), "server" to server))
       add(lang.text("consent.keeps"))
     }
     val buttons = listOfNotNull(

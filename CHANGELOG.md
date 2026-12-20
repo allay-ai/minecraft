@@ -15,6 +15,7 @@ The “Release” workflow takes the notes for a version from its section here, 
 
 - ⚡ **A payment shows up at once.** For 30 minutes after a payment link Allay checks the subscription every 20 seconds, then every 5 minutes again, so admins hear of a payment within moments.
 - 🖥️ **The player count goes with the server’s name and MOTD.** `PUT /api/v2/server` and a new license carry `max_players`, which helps allay.chat recognise a server that tried Allay before. The wiki now explains how one `license.key` serves a BungeeCord or Velocity network.
+- 🔏 **The consent notice tells who keeps the data on a copy of allay.chat.** A backend with subscriptions on another domain is no longer described as allay.chat in Helsinki under the GDPR and Spain’s LOPDGDD: its players read that whoever runs that backend keeps their data and answers for it. allay.chat’s own notice stays as it was, so nobody there agrees again.
 
 ### Fixed
 

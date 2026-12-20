@@ -883,6 +883,7 @@ consent:
   notice: "&6Bevor Allay dir antwortet\n&7Allay ist ein KI-Helfer. Für eine Antwort schickt es deine Frage, deinen Namen und deine UUID, deine Sprache und das, was es im Spiel für dich liest (Inventar, Umgebung, Koordinaten), an sein Backend."
   hosted: "&7Wer {server} betreibt, steht dort für Allay ein. allay.chat betreibt dafür das Allay-Backend, auf Servern in Helsinki (Finnland), nach der DSGVO und Spaniens LOPDGDD, mit verschlüsselten Backups bei Cloudflare. Jede Frage geht über OpenRouter in den USA an den KI-Anbieter, der die Antwort schreibt."
   self: "&7Wer {server} betreibt, hat ein eigenes Allay-Backend und speichert deine Daten. Jede Frage geht an den KI-Anbieter, den der Server gewählt hat."
+  copy: "&7Wer {server} betreibt, steht dort für Allay ein. Das Allay-Backend dieses Servers ist nicht allay.chat: Wer es betreibt, speichert deine Daten und steht dafür ein. Jede Frage geht an den KI-Anbieter, den dieses Backend gewählt hat."
   keeps: "&7Verschlüsselt gespeichert: das Gespräch 30 Tage, Erinnerungen, Orte, Tode, Einstellungen und Ziele ein Jahr nach deiner letzten Frage, Aufzeichnungen der Fragen 30 Tage. Unverschlüsselt: dein Name, deine UUID, deine Zustimmung und die Zahlen deiner Fragen, 2 Jahre. Backups bis zu 12 Monate. Die Antworten kommen von einer KI und können falsch sein. &f/allay privacy&7 zeigt, exportiert und löscht es. &f/allay privacy withdraw&7 nimmt deine Zustimmung zurück und löscht, was sie abdeckte."
   title: "Allay und deine Daten"
   agree: "&aIch stimme zu"

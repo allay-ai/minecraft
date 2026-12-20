@@ -882,6 +882,7 @@ consent:
   notice: "&6Antes de o Allay responder\n&7O Allay é um assistente de IA. Para responder, ele envia ao backend sua pergunta, seu nome e UUID, seu idioma e o que lê no jogo para você (inventário, arredores, coordenadas)."
   hosted: "&7Quem administra {server} responde pelo Allay nele. O allay.chat administra o backend do Allay para essa pessoa, em servidores em Helsinque (Finlândia), sob o RGPD e a LOPDGDD espanhola, com backups criptografados na Cloudflare. Cada pergunta passa pelo OpenRouter nos EUA até o provedor de IA que escreve a resposta."
   self: "&7Quem administra {server} tem o próprio backend do Allay e guarda seus dados. Cada pergunta vai para o provedor de IA que o servidor escolheu."
+  copy: "&7Quem administra {server} responde pelo Allay nele. O backend do Allay deste servidor não é o allay.chat: quem o administra guarda seus dados e responde por eles. Cada pergunta vai para o provedor de IA que esse backend escolheu."
   keeps: "&7Guardado criptografado: a conversa por 30 dias, a memória, os lugares, as mortes, as configurações e as metas até um ano depois da sua última pergunta, os registros de perguntas por 30 dias. Guardado como está: seu nome, UUID, seu consentimento e os números das suas perguntas, por 2 anos. Backups por até 12 meses. As respostas vêm de uma IA e podem estar erradas. &f/allay privacy&7 mostra, exporta e apaga. &f/allay privacy withdraw&7 retira seu consentimento e apaga o que ele cobria."
   title: "O Allay e seus dados"
   agree: "&aConcordo"

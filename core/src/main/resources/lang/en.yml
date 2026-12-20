@@ -885,6 +885,7 @@ consent:
   notice: "&6Before Allay answers you\n&7Allay is an AI helper. To answer, it sends your question, your name and UUID, your language, and what it reads in the game for you (inventory, surroundings, coordinates) to its backend."
   hosted: "&7The owner of {server} answers for Allay on it. allay.chat runs Allay’s backend for them, on servers in Helsinki, Finland, under the GDPR and Spain’s LOPDGDD, with encrypted backups at Cloudflare. Every question goes through OpenRouter in the USA to the AI provider that writes the answer."
   self: "&7The owner of {server} runs its own Allay backend and keeps your data. Every question goes to the AI provider the server picked."
+  copy: "&7The owner of {server} answers for Allay on it. This server’s Allay backend isn’t allay.chat: whoever runs that backend keeps your data and answers for it. Every question goes to the AI provider that backend picked."
   keeps: "&7Kept encrypted: the conversation 30 days, memories, places, deaths, settings, and goals a year after your last question, records of questions 30 days. Kept as is: your name, UUID, your agreement, and the numbers of your questions, 2 years. Backups up to 12 months. Answers come from an AI and can be wrong. &f/allay privacy&7 shows, exports, and erases it. &f/allay privacy withdraw&7 takes your agreement back and erases what it covered."
   title: "Allay and your data"
   agree: "&aI agree"

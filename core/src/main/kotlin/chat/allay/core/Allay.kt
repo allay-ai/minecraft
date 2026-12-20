@@ -375,7 +375,7 @@ class Allay<C>(val platform: Platform, private val build: (Allay<C>) -> Game<C>)
    */
   private fun notice(): List<String> {
     val english = platform.resource("lang/en.yml")!!.reader(Charsets.UTF_8).use(Texts::read)
-    val keys = listOf("consent.notice", if (config.server.token.isEmpty()) "consent.hosted" else "consent.self", "consent.keeps")
+    val keys = listOf("consent.notice", Backends.consentKey(config.server.url, config.server.token), "consent.keeps")
     return keys.map { english[it]?.toString().orEmpty() }
   }
 

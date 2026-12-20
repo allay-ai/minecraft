@@ -1,5 +1,6 @@
 package chat.allay.spigot
 
+import chat.allay.core.Backends
 import chat.allay.core.Config
 import chat.allay.core.Tally
 import org.bstats.bukkit.Metrics
@@ -67,7 +68,7 @@ object Stats {
   }
 
   /** allay.chat or a backend of the server's own; never the URL. */
-  fun backend(url: String): String = host(url)?.let { if (it == "allay.chat" || it.endsWith(".allay.chat")) "allay.chat" else null } ?: "self-hosted"
+  fun backend(url: String): String = if (Backends.isAllayChat(url)) "allay.chat" else "self-hosted"
 
   private fun host(url: String): String? = runCatching { URI(url.trim()).host?.lowercase()?.removeSuffix(".") }.getOrNull()
 }
