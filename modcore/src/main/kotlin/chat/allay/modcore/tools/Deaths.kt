@@ -77,9 +77,8 @@ class Deaths(private val data: PlayerData, private val consented: (UUID) -> Bool
    */
   private fun dropped(player: ServerPlayer, items: List<ItemStack>) {
     val death = dying.remove(player.uuid) ?: return
-    val piles = items.groupBy { Recipes.id(it.item) }.mapValues { (_, stacks) -> stacks.sumOf { it.count } }
-    val drops = piles.entries.sortedByDescending { it.value }.take(Death.MAX_DROPS).associate { it.key to it.value }
-    record(player.uuid, death.copy(drops = drops.takeIf { it.isNotEmpty() }, more_drops = (piles.size - drops.size).takeIf { it > 0 }))
+    val (drops, more) = Death.piles(items.map { Recipes.id(it.item) to it.count })
+    record(player.uuid, death.copy(drops = drops, more_drops = more))
   }
 
   private fun record(uuid: UUID, death: Death) {

@@ -35,6 +35,16 @@ data class Death(
     const val MAX_DROPS = 20
 
     /**
+     * [stacks] (an item id and its count each) piled by kind, the biggest [MAX_DROPS] piles as [drops] wants them, and
+     * how many kinds more as [more_drops] wants it; null for none.
+     */
+    fun piles(stacks: List<Pair<String, Int>>): Pair<Map<String, Int>?, Int?> {
+      val piles = stacks.groupBy { it.first }.mapValues { (_, same) -> same.sumOf { it.second } }
+      val drops = piles.entries.sortedByDescending { it.value }.take(MAX_DROPS).associate { it.key to it.value }
+      return drops.takeIf { it.isNotEmpty() } to (piles.size - drops.size).takeIf { it > 0 }
+    }
+
+    /**
      * The game's death message with each name in [hidden] (other players the victim may not learn about: they never
      * agreed here, or they're vanished) put as “a player”, so the history never names them.
      */

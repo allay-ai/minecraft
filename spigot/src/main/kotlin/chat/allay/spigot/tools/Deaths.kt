@@ -38,8 +38,7 @@ class Deaths(private val data: PlayerData, private val consented: (UUID) -> Bool
     }
     // The game's message names whoever it likes; the rest of the players stay unnamed in the history.
     val hidden = player.server.onlinePlayers.filter { it != player && !named(it) }.map { it.name }
-    val piles = event.drops.groupBy { it.type.key.key }.mapValues { (_, stacks) -> stacks.sumOf { it.amount } }
-    val drops = piles.entries.sortedByDescending { it.value }.take(Death.MAX_DROPS).associate { it.key to it.value }
+    val (drops, more) = Death.piles(event.drops.map { it.type.key.key to it.amount })
     val death = Death(
       at = System.currentTimeMillis(),
       world = world.name,
@@ -53,9 +52,9 @@ class Deaths(private val data: PlayerData, private val consented: (UUID) -> Bool
       message = Death.scrub(event.deathMessage, hidden),
       level = player.level,
       kept_inventory = event.keepInventory.takeIf { it },
-      drops = drops.takeIf { it.isNotEmpty() },
+      drops = drops,
       experience = event.droppedExp.takeIf { it > 0 },
-      more_drops = (piles.size - drops.size).takeIf { it > 0 },
+      more_drops = more,
     )
     last[player.uniqueId] = death
     data.died(player.uniqueId, death)

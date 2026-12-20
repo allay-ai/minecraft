@@ -2,7 +2,7 @@ package chat.allay.spigot.tools
 
 import chat.allay.core.Permissions
 import chat.allay.core.building.Blueprints
-import chat.allay.core.building.EstimateSheet
+import chat.allay.core.building.BuildReport
 import chat.allay.core.building.Families
 import chat.allay.core.building.Materials
 import chat.allay.core.building.Placement
@@ -23,7 +23,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.bukkit.GameMode
 import org.bukkit.Material
-import org.bukkit.World
 import org.bukkit.entity.Player
 
 /**
@@ -51,7 +50,7 @@ object BuildTools {
         when (action) {
           "move" -> {
             val moved = preview.placement.moved(args.int("right") ?: 0, args.int("up") ?: 0, args.int("forward") ?: 0)
-            if (!Previews.fits(preview.world, preview.blueprint, moved)) throw ToolError(height(preview.world, preview.placement, preview))
+            if (!Previews.fits(preview.world, preview.blueprint, moved)) throw ToolError(height(preview))
             preview.placement = moved
             Previews.changed(preview)
           }
@@ -126,24 +125,11 @@ object BuildTools {
     }
   }
 
-  /** Why a move can't go there: it would take the build past the world's height, from where it stands at [placement]. */
-  private fun height(world: World, placement: Placement, preview: Previews.Preview): String {
-    val (low, high) = placement.bounds(preview.blueprint)
-    return "the build would reach past this world's height (y ${world.minHeight} to ${world.maxHeight - 1}); it stands from y ${low.second} to ${high.second}, so it moves up ${world.maxHeight - 1 - high.second} and down ${low.second - world.minHeight} at most"
-  }
+  /** Why a move can't go there: it would take the build past the world's height, from where it stands now. */
+  private fun height(preview: Previews.Preview): String =
+    BuildReport.height(preview.blueprint, preview.placement, preview.world.minHeight, preview.world.maxHeight - 1)
 
-  private fun describe(preview: Previews.Preview) = buildJsonObject {
-    val b = preview.blueprint
-    put("title", preview.title)
-    put("size", "${b.width}×${b.height}×${b.length}")
-    put("blocks", b.blocks)
-    val (low, high) = preview.placement.bounds(b)
-    put("from", buildJsonObject { put("x", low.first); put("y", low.second); put("z", low.third) })
-    put("to", buildJsonObject { put("x", high.first); put("y", high.second); put("z", high.third) })
-    put("facing", preview.placement.facing.name.lowercase())
-    if (preview.placement.mirrored) put("mirrored", true)
-    if (preview.swaps.isNotEmpty()) put("swaps", buildJsonArray { preview.swaps.forEach { (from, to) -> add("$from → $to") } })
-  }
+  private fun describe(preview: Previews.Preview) = BuildReport.describe(preview.title, preview.blueprint, preview.placement, preview.swaps)
 
   /** What the preview needs against what the player has: in the inventory, the ender chest, and the chests around. */
   private fun estimate(context: ToolContext, player: Player, preview: Previews.Preview): ToolOutput {
@@ -160,37 +146,12 @@ object BuildTools {
       val key = stack?.let(Crafting::key) ?: continue
       if (key in estimate.items) (if (source.place.startsWith("ender:")) ender else have).merge(key, stack.amount, Int::plus)
     }
-    var inEnder = 0
-    var short = 0
     val unknown = estimate.items.keys.filter { Material.matchMaterial(it)?.isItem != true }.toSet()
-    val unobtainable = estimate.unobtainable + unknown.associateWith { estimate.items.getValue(it) }
-    val result = buildJsonObject {
-      put("needs", buildJsonArray {
-        estimate.items.entries.sortedByDescending { it.value }.forEach { (item, need) ->
-          if (item in unknown) return@forEach
-          val got = have[item] ?: 0
-          if (got < need) short += need - got
-          val there = minOf(ender[item] ?: 0, (need - got).coerceAtLeast(0))
-          inEnder += there
-          add(buildJsonObject { put("item", item); put("need", need); put("have", minOf(got, need)); if (there > 0) put("in_ender_chest", there) })
-        }
-      })
-      put("missing_in_all", short)
-      if (inEnder > 0) put("ender_chest_note", "$inEnder of what's short lie in the ender chest: the builder takes them only if the player allows it, said in the builder's brief")
-      if (estimate.tools.isNotEmpty()) put("tool_uses", buildJsonObject { estimate.tools.forEach { (tool, n) -> put(tool, n) } })
-      if (estimate.water) put("water_bucket", "one, kept: water sources and waterlogged blocks")
-      if (unobtainable.isNotEmpty()) {
-        put("unobtainable", buildJsonObject { unobtainable.forEach { (block, n) -> put(block, n) } })
-        put("unobtainable_note", "no survival player gets these: ask the player what to build them with (swap), or skip them")
-      }
-      if (estimate.free.isNotEmpty()) put("free", buildJsonObject { estimate.free.forEach { (block, n) -> put(block, n) } })
-      if (player.gameMode == GameMode.CREATIVE) put("creative", "the player is in creative: the builder takes nothing, so nothing is short; build it when they say")
-    }
+    val sheet = BuildReport.estimate(estimate, have, ender, unknown, player.gameMode == GameMode.CREATIVE)
     // The player reads it in a window; the model gets the same numbers to talk about.
     val catalog = Catalogs.build(context)
-    val rows = estimate.items.filterKeys { it !in unknown }.map { (item, need) -> EstimateSheet.Row(item, need, minOf(have[item] ?: 0, need), ender[item] ?: 0) }
-    EstimateMenu(player, context.lang, preview.title, rows, estimate, unobtainable, player.gameMode == GameMode.CREATIVE) { catalog.label(it, context.nameLocale) ?: it.replace('_', ' ') }.open()
-    return ToolOutput(result, context.lang.text("summary.build_estimate", "missing" to short))
+    EstimateMenu(player, context.lang, preview.title, sheet.rows, estimate, sheet.unobtainable, player.gameMode == GameMode.CREATIVE) { catalog.label(it, context.nameLocale) ?: it.replace('_', ' ') }.open()
+    return ToolOutput(sheet.json, context.lang.text("summary.build_estimate", "missing" to sheet.missing))
   }
 
   val all = listOf(build)

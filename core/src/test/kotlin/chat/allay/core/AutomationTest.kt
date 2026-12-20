@@ -20,6 +20,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import chat.allay.core.tasks.Unfit
 import kotlin.test.assertTrue
 
 class AutomationTest {
@@ -612,5 +613,16 @@ class AutomationTest {
     assertTrue(chat.allay.core.tasks.Agents.away(Protocol.Position(60, 64, 60, "overworld", "world"), anchor, 64))
     assertTrue(chat.allay.core.tasks.Agents.away(Protocol.Position(0, 64, 0, "the_nether", "world_nether"), anchor, 64))
     assertTrue(chat.allay.core.tasks.Agents.away(Protocol.Position(0, 64, 0, "overworld", "other"), anchor, 64))
+  }
+
+  @Test fun `a fuel reads as the model names it, plurals too`() {
+    assertEquals("coal_block", Workshop.fuelName("coal blocks"))
+    assertEquals("oak_log", Workshop.fuelName("Oak Logs"))
+    assertEquals("dirt", Workshop.fuelName("dirt"), "not a fuel: the id as written, for the error")
+  }
+
+  @Test fun `why a block can't take part reads to players by its key`() {
+    assertEquals("automation.unfit.busy", Unfit.BUSY.key)
+    assertEquals("a hopper feeds it or pulls from it (a farm or a sorter)", Unfit.HOPPER.model)
   }
 }

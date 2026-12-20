@@ -4,16 +4,15 @@ import chat.allay.core.PlayerSettings
 import chat.allay.core.building.BuildSave
 import chat.allay.core.tasks.Agents
 import chat.allay.core.tasks.Kind
+import chat.allay.core.tasks.Output
+import chat.allay.core.tasks.Outputs
 import chat.allay.core.tasks.Task
 import chat.allay.core.tools.ToolError
 import chat.allay.core.tools.string
 import chat.allay.spigot.tools.Tool
 
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import org.bukkit.Tag
 import org.bukkit.block.Block
 import org.bukkit.entity.Player
@@ -114,40 +113,27 @@ object Jobs : Listener {
     automation.interfered(job.task, automation.text(job.task, "automation.reason.broken", "block" to event.block.type.key.key, "x" to event.block.x, "y" to event.block.y, "z" to event.block.z))
   }
 
-  /** Where output goes: `"inventory"`, `"auto"` (the chests around that hold the same, else the inventory), or chests by coordinates. */
-  sealed interface Output {
-    data object Inventory : Output
-    data object Auto : Output
-    data class Chests(val blocks: List<Block>) : Output
-  }
-
-  fun output(player: Player, value: JsonElement?): Output? = when {
-    value == null -> null
-    value is JsonPrimitive && value.contentOrNull?.trim()?.lowercase() == "inventory" -> Output.Inventory
-    value is JsonPrimitive && value.contentOrNull?.trim()?.lowercase() == "auto" -> Output.Auto
-    value is JsonArray -> Output.Chests(Blocks.list(player, value, automation.settings().pauseDistance).map(Blocks::root).onEach { block ->
+  fun output(player: Player, value: JsonElement?): Output<Block>? = Outputs.parse(value) { list ->
+    Blocks.list(player, list, automation.settings().pauseDistance).map(Blocks::root).onEach { block ->
       // Output only goes in, so a sorter's input chest is fine.
       Blocks.unsuitable(player, block, adding = true)?.let { throw ToolError("the chest at ${block.x} ${block.y} ${block.z} can't be used: ${it.model}") }
-    })
-    else -> throw ToolError("to is \"inventory\", \"auto\", or a list of chests by x, y, z")
+    }
   }
 
   /**
    * Where [kind]'s output goes for this call: [value] when given, else what the player chose before. With [remember]
    * the choice is kept in their settings for later tasks of the kind.
    */
-  fun target(player: Player, value: JsonElement?, kind: Kind, settings: PlayerSettings, remember: Boolean): Output? {
+  fun target(player: Player, value: JsonElement?, kind: Kind, settings: PlayerSettings, remember: Boolean): Output<Block>? {
     val given = output(player, value)
     if (given != null && remember) settings.update(player.uniqueId) { it.copy(outputs = it.outputs + (kind.wire to encode(given))) }
     return given ?: settings.of(player.uniqueId).outputs[kind.wire]?.let { runCatching { decode(player, it) }.getOrNull() }
   }
 
+  private fun spot(block: Block) = Outputs.Spot(block.world.name, block.x, block.y, block.z)
+
   /** Where [to] puts things, for the model. */
-  fun describe(to: Output) = when (to) {
-    Output.Inventory -> "the inventory"
-    Output.Auto -> "the chests that hold the same, the rest to the inventory"
-    is Output.Chests -> to.blocks.joinToString("; ") { "the chest at ${it.x} ${it.y} ${it.z}" }
-  }
+  fun describe(to: Output<Block>) = Outputs.describe(to, ::spot)
 
   /** Items as the model reads them in a report: “12 × glass, 1 × bucket”. */
   fun counts(items: List<ItemStack>) = items.groupBy { it.type.key.key }.entries.joinToString(", ") { (id, stacks) -> "${stacks.sumOf { it.amount }} × $id" }
@@ -155,36 +141,17 @@ object Jobs : Listener {
   /** The output the player chose for [kind], as a tool result shows it, or null. */
   fun saved(player: Player, kind: Kind, settings: PlayerSettings): String? = settings.of(player.uniqueId).outputs[kind.wire]
 
-  fun encode(output: Output): String = when (output) {
-    Output.Inventory -> "inventory"
-    Output.Auto -> "auto"
-    is Output.Chests -> "chests:" + output.blocks.joinToString(";") { "${it.world.name}:${it.x},${it.y},${it.z}" }
-  }
+  fun encode(output: Output<Block>): String = Outputs.encode(output, ::spot)
 
   /** An output a job saved; its chests are asked again as it delivers, so nothing here checks how far they are. */
-  fun decodeSaved(text: String): Output? = when {
-    text == "inventory" -> Output.Inventory
-    text == "auto" -> Output.Auto
-    text.startsWith("chests:") -> text.removePrefix("chests:").split(';').mapNotNull(Blocks::at).ifEmpty { null }?.let(Output::Chests)
-    else -> null
-  }
+  fun decodeSaved(text: String): Output<Block>? = Outputs.decode(text, Blocks::at)
 
   /** A saved output, or null when its chests are in another world now, gone, or out of reach. */
-  private fun decode(player: Player, text: String): Output? = when {
-    text == "inventory" -> Output.Inventory
-    text == "auto" -> Output.Auto
-    text.startsWith("chests:") -> {
-      val blocks = text.removePrefix("chests:").split(';').mapNotNull { spot ->
-        val (world, place) = spot.split(':', limit = 2).takeIf { it.size == 2 } ?: return@mapNotNull null
-        if (world != player.world.name) return@mapNotNull null
-        val (x, y, z) = place.split(',').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 3 } ?: return@mapNotNull null
-        player.world.getBlockAt(x, y, z).takeIf { block ->
-          block.location.add(0.5, 0.5, 0.5).distance(player.location) <= automation.settings().pauseDistance && Blocks.unsuitable(player, block, adding = true) == null
-        }
-      }
-      if (blocks.isEmpty()) null else Output.Chests(blocks)
+  private fun decode(player: Player, text: String): Output<Block>? = Outputs.decode(text) chest@{ saved ->
+    val spot = Outputs.spot(saved)?.takeIf { it.world == player.world.name } ?: return@chest null
+    player.world.getBlockAt(spot.x, spot.y, spot.z).takeIf { block ->
+      block.location.add(0.5, 0.5, 0.5).distance(player.location) <= automation.settings().pauseDistance && Blocks.unsuitable(player, block, adding = true) == null
     }
-    else -> null
   }
 
   /**
@@ -193,7 +160,7 @@ object Jobs : Listener {
    * another world, farther than `automation.pause_distance`) is skipped. While the player is dead or gone, what's left
    * drops at [at] instead of into an inventory that loses it.
    */
-  fun deliver(player: Player, items: List<ItemStack>, to: Output, at: Block? = null) {
+  fun deliver(player: Player, items: List<ItemStack>, to: Output<Block>, at: Block? = null) {
     var left = items
     val settings = automation.settings()
     val chests = when (to) {

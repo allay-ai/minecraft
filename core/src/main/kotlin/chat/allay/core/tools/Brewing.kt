@@ -5,7 +5,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 
 /**
  * Brewing as the game keeps it since 26.3: the files in `data/minecraft/recipe/brewing/`, each a bottle of one potion plus a
@@ -198,6 +200,36 @@ object Brewing {
     rest = rest.removePrefix("potion_of_").removePrefix("potions_of_").removePrefix("bottle_of_").removeSuffix("_potions").removeSuffix("_potion")
     return rest to form
   }
+
+  /** How reservations name a bottle of [kind]. */
+  fun key(kind: Bottle) = if (kind == WATER) "water_bottle" else "${kind.item}:${kind.potion}"
+
+  /** A bottle as a brewing job's snapshot writes it: `item:potion`. */
+  fun stored(text: String) = Bottle(text.substringBefore(':'), text.substringAfter(':'))
+
+  /**
+   * One load of a stand in a brewing job: [potion]'s chain from [step] on, with [bottles] bottles; [standing] when
+   * they're in the stand already, and then [extra] of them go in beside those to fill it up.
+   */
+  class Work(val potion: Int, val step: Int, val bottles: Int, val standing: Boolean = false, val extra: Int = 0) {
+    /** As a job's snapshot keeps it. */
+    fun json() = buildJsonObject {
+      put("potion", potion); put("step", step); put("bottles", bottles); put("standing", standing); put("extra", extra)
+    }
+
+    companion object {
+      /** A load from a job's snapshot; what's missing reads as 0 or false. */
+      fun of(saved: JsonObject) = Work(saved.int("potion") ?: 0, saved.int("step") ?: 0, saved.int("bottles") ?: 0, saved.bool("standing") == true, saved.int("extra") ?: 0)
+    }
+  }
+
+  /** The step of [chain] bottles of [kind] start at: 0 for an empty stand, null when they aren't a step of it. */
+  fun fit(kind: Bottle?, chain: List<Brew>): Int? = if (kind == null) 0 else chain.indexOfFirst { it.from == kind }.takeIf { it >= 0 }
+
+  /** Why [count] bottles of [kind] suit none of [chains], for the model. */
+  fun mismatch(kind: Bottle, count: Int, chains: List<List<Brew>>) =
+    if (chains.any { it.lastOrNull()?.to == kind }) "it holds $count finished ${kind.item} ${kind.potion}; collect them first"
+    else "its $count × ${kind.item} ${kind.potion} aren't a step toward this potion; the player takes them out first"
 
   private fun strip(id: String) = id.removePrefix("minecraft:")
 

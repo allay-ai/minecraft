@@ -32,9 +32,6 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import java.util.Base64
 import java.util.UUID
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * What a builder puts up beside blocks: frames, paintings, and armor stands, empty, only where the player may build,
@@ -50,7 +47,7 @@ object Decorations {
     if (level.getEntities(null as Entity?, AABB.ofSize(Vec3.atCenterOf(pos), 1.2, 1.2, 1.2)) { id(it) == entity.id }.isNotEmpty()) return Result.THERE
     val spawned: Entity = when (entity.id) {
       "armor_stand" -> ArmorStand(level, pos.x + 0.5, pos.y.toDouble(), pos.z + 0.5).apply {
-        val yaw = yaw(entity.yaw, blueprint, placement)
+        val yaw = placement.yaw(blueprint, entity.yaw)
         yRot = yaw
         yBodyRot = yaw
         yHeadRot = yaw
@@ -99,17 +96,5 @@ object Decorations {
     val (dx, dz) = Construction.step(facing) ?: return null
     val (wx, wz) = placement.direction(blueprint, dx, dz)
     return Direction.entries.firstOrNull { it.stepX == wx && it.stepZ == wz && it.stepY == 0 }
-  }
-
-  /** A yaw of the schematic as it looks in the world, the build turned and mirrored. */
-  private fun yaw(yaw: Float, blueprint: Blueprint, placement: Placement): Float {
-    val radians = Math.toRadians(yaw.toDouble())
-    val vx = -sin(radians)
-    val vz = cos(radians)
-    val (ex, ez) = placement.direction(blueprint, 1, 0)
-    val (fx, fz) = placement.direction(blueprint, 0, 1)
-    val wx = vx * ex + vz * fx
-    val wz = vx * ez + vz * fz
-    return Math.toDegrees(atan2(-wx, wz)).toFloat()
   }
 }

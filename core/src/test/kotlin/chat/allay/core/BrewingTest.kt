@@ -141,4 +141,30 @@ class BrewingTest {
     assertEquals(listOf(bile), Brewing.chain(listOf(bile), bile.to))
     assertEquals("redbull:crude_taurine", Brewing.find(listOf(bile), "redbull:crude_taurine"))
   }
+
+  @Test fun `reservations name a bottle, and a snapshot's bottle reads back`() {
+    assertEquals("water_bottle", Brewing.key(Brewing.WATER))
+    assertEquals("splash_potion:healing", Brewing.key(Bottle("splash_potion", "healing")))
+    assertEquals(Bottle("potion", "awkward"), Brewing.stored("potion:awkward"))
+  }
+
+  @Test fun `a stand's load keeps its fields in a snapshot`() {
+    val work = Brewing.Work(1, 2, 3, standing = true, extra = 1)
+    assertEquals("""{"potion":1,"step":2,"bottles":3,"standing":true,"extra":1}""", work.json().toString())
+    val back = Brewing.Work.of(work.json())
+    assertEquals(listOf(1, 2, 3, 1), listOf(back.potion, back.step, back.bottles, back.extra))
+    assertEquals(true, back.standing)
+    val empty = Brewing.Work.of(kotlinx.serialization.json.JsonObject(emptyMap()))
+    assertEquals(listOf(0, 0, 0, 0), listOf(empty.potion, empty.step, empty.bottles, empty.extra))
+    assertEquals(false, empty.standing)
+  }
+
+  @Test fun `bottles in a stand fit a step of the chain, or say why not`() {
+    val chain = Brewing.chain(brews, Bottle("potion", "night_vision"))!!
+    assertEquals(0, Brewing.fit(null, chain))
+    assertEquals(1, Brewing.fit(Bottle("potion", "awkward"), chain))
+    assertNull(Brewing.fit(Bottle("potion", "mundane"), chain))
+    assertEquals("it holds 3 finished potion night_vision; collect them first", Brewing.mismatch(Bottle("potion", "night_vision"), 3, listOf(chain)))
+    assertEquals("its 2 × potion mundane aren't a step toward this potion; the player takes them out first", Brewing.mismatch(Bottle("potion", "mundane"), 2, listOf(chain)))
+  }
 }

@@ -26,9 +26,6 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.Material
 import java.net.URI
 import java.util.UUID
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * What a builder puts up beside blocks: frames, paintings, and armor stands, empty, as a player would place them, and a
@@ -52,7 +49,7 @@ object Decorations {
     if (world.getNearbyEntities(center, 0.6, 0.6, 0.6).any { it.type.key.key == entity.id }) return Result.THERE
     val spawned: Entity = try {
       if (type == ArmorStand::class.java) {
-        world.spawn(Location(world, block.x + 0.5, block.y.toDouble(), block.z + 0.5, yaw(entity.yaw, blueprint, placement), 0f), ArmorStand::class.java)
+        world.spawn(Location(world, block.x + 0.5, block.y.toDouble(), block.z + 0.5, placement.yaw(blueprint, entity.yaw), 0f), ArmorStand::class.java)
       } else {
         val face = face(entity.facing, blueprint, placement) ?: return Result.REFUSED
         world.spawn(block.location, type) { hanging ->
@@ -99,17 +96,5 @@ object Decorations {
     val (dx, dz) = Construction.step(facing) ?: return null
     val (wx, wz) = placement.direction(blueprint, dx, dz)
     return BlockFace.entries.firstOrNull { it.modX == wx && it.modZ == wz && it.modY == 0 }
-  }
-
-  /** A yaw of the schematic as it looks in the world, the build turned and mirrored. */
-  private fun yaw(yaw: Float, blueprint: Blueprint, placement: Placement): Float {
-    val radians = Math.toRadians(yaw.toDouble())
-    val vx = -sin(radians)
-    val vz = cos(radians)
-    val (ex, ez) = placement.direction(blueprint, 1, 0)
-    val (fx, fz) = placement.direction(blueprint, 0, 1)
-    val wx = vx * ex + vz * fx
-    val wz = vx * ez + vz * fz
-    return Math.toDegrees(atan2(-wx, wz)).toFloat()
   }
 }

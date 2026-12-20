@@ -61,4 +61,13 @@ class PlacementTest {
     val solid = Blueprint.Builder(3, 3, 3).apply { for (x in 0..2) for (y in 0..2) for (z in 0..2) set(x, y, z, 1) }.build(listOf("minecraft:air", "minecraft:stone"), 0, emptyList(), "", "")
     assertEquals(26, Shell.of(solid, booleanArrayOf(false, true)).size, "the middle of a solid cube never shows")
   }
+
+  @Test fun `a decoration's yaw turns and mirrors with the build`() {
+    val north = Placement.before(hut, Triple(0, 64, 0), DraftSide.NORTH)
+    assertEquals(90f, north.yaw(hut, 90f), 1e-3f, "facing north, the build stands as saved")
+    // Facing east, the schematic's south (yaw 0) looks west in the world (yaw 90).
+    assertEquals(90f, Placement.before(hut, Triple(0, 64, 0), DraftSide.EAST).yaw(hut, 0f), 1e-3f)
+    // Mirrored, west and east swap.
+    assertEquals(-90f, north.copy(mirrored = true).yaw(hut, 90f), 1e-3f)
+  }
 }

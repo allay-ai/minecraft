@@ -20,6 +20,9 @@ object Workshop {
   /** Burn ticks of [id], or null when it isn't fuel. Crimson and warped wood never burns, as in the game. */
   fun burnTicks(id: String): Int? = FUELS[id] ?: if (wood(id)) WOOD_TICKS else null
 
+  /** A fuel as the model names it, its plural too: “coal blocks” is coal_block. */
+  fun fuelName(name: String): String = Names.normalize(name).let { id -> Names.forms(id).firstOrNull { burnTicks(it) != null } ?: id }
+
   /** Logs, wood, planks, and bamboo blocks that burn. */
   fun wood(id: String): Boolean = !id.startsWith("crimson_") && !id.startsWith("warped_") && !id.startsWith("stripped_crimson_") && !id.startsWith("stripped_warped_") &&
     (id.endsWith("_log") || id.endsWith("_wood") || id.endsWith("_planks") || id == "bamboo_block" || id == "stripped_bamboo_block")

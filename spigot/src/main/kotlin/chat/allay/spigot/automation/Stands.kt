@@ -1,9 +1,12 @@
 package chat.allay.spigot.automation
 
 import chat.allay.core.tasks.Kind
+import chat.allay.core.tasks.Output
 import chat.allay.core.tasks.Reservations
 import chat.allay.core.tasks.Task
+import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.*
+import chat.allay.core.tools.Brewing.Work
 import chat.allay.spigot.tools.BrewingRecipes
 import chat.allay.spigot.tools.Marks
 import chat.allay.spigot.tools.Tool
@@ -70,15 +73,6 @@ object Stands {
 
   private val water = potion(Brewing.WATER)
 
-  /** How reservations name a bottle of [kind]. */
-  private fun key(kind: Brewing.Bottle) = if (kind == Brewing.WATER) "water_bottle" else "${kind.item}:${kind.potion}"
-
-  /**
-   * One load of a stand: [potion]'s chain from [step] on, with [bottles] bottles; [standing] when they're in the stand
-   * already, and then [extra] of them go in beside those to fill it up.
-   */
-  private class Work(val potion: Int, val step: Int, val bottles: Int, val standing: Boolean = false, val extra: Int = 0)
-
   /** A stand of a job: the load it brews now, the step it's at, and the loads waiting for their round. */
   private class Load(val block: Block, var work: Work, val rest: ArrayDeque<Work>) {
     var step = work.step
@@ -86,7 +80,7 @@ object Stands {
   }
 
   private class Job(
-    override val task: Task, val player: Player, val chains: List<List<Brewing.Brew>>, val loads: List<Load>, val sources: Sources, val to: Jobs.Output?,
+    override val task: Task, val player: Player, val chains: List<List<Brewing.Brew>>, val loads: List<Load>, val sources: Sources, val to: Output<Block>?,
   ) : Jobs.Lasting {
     override val blocks get() = loads.map { it.block }
     var delivered = 0
@@ -134,7 +128,7 @@ object Stands {
           "brewing done: $made in ${loads.size} stands ($where); all $delivered went to ${Jobs.describe(to)}"
         } else {
           // While the player is dead or away the potions wait in the stands, never in an inventory that loses them.
-          val gone = if (delivered > 0) "; $delivered from earlier rounds went to ${Jobs.describe(to ?: Jobs.Output.Inventory)}" else ""
+          val gone = if (delivered > 0) "; $delivered from earlier rounds went to ${Jobs.describe(to ?: Output.Inventory)}" else ""
           val rest = if (to != null) "; the player is dead or away, so the rest waits in the stands: collect it when they're back" else "; collect the rest"
           "brewing done: $made in ${loads.size} stands ($where)$gone$rest"
         }
@@ -151,13 +145,13 @@ object Stands {
     /** A round is done: its potions go out, and the stand's next load goes in. False when someone took what it needs. */
     private fun next(load: Load): Boolean {
       // The next round needs the stand: while the player is dead or away, this round's potions drop at it.
-      delivered += take(listOf(load.block)).also { Jobs.deliver(player, it, to ?: Jobs.Output.Inventory, at = load.block) }.sumOf { it.amount }
+      delivered += take(listOf(load.block)).also { Jobs.deliver(player, it, to ?: Output.Inventory, at = load.block) }.sumOf { it.amount }
       val work = load.rest.removeFirst()
       val kind = chains[work.potion][work.step].from
-      val (taken, short) = here().takeReserved(potion(kind), key(kind), work.bottles, Jobs.automation.reservations, task.id)
+      val (taken, short) = here().takeReserved(potion(kind), Brewing.key(kind), work.bottles, Jobs.automation.reservations, task.id)
       if (short != null || taken.sumOf { it.amount } < work.bottles) {
         give(player, taken, at = load.block)
-        Jobs.automation.interfered(task, Jobs.automation.text(task, "automation.reason.taken", "item" to key(kind), "place" to (short?.chest?.let { "${it.type.key.key} ${it.x} ${it.y} ${it.z}" } ?: "?")))
+        Jobs.automation.interfered(task, Jobs.automation.text(task, "automation.reason.taken", "item" to Brewing.key(kind), "place" to (short?.chest?.let { "${it.type.key.key} ${it.x} ${it.y} ${it.z}" } ?: "?")))
         return false
       }
       val inventory = stand(load.block)!!.inventory
@@ -263,8 +257,8 @@ object Stands {
         loads.forEach { load ->
           add(buildJsonObject {
             put("at", Blocks.place(load.block)); put("step", load.step); put("rounds", load.rounds)
-            put("work", work(load.work))
-            put("rest", buildJsonArray { load.rest.forEach { add(work(it)) } })
+            put("work", load.work.json())
+            put("rest", buildJsonArray { load.rest.forEach { add(it.json()) } })
           })
         }
       })
@@ -276,14 +270,6 @@ object Stands {
     } + (to?.let { ", output to ${Jobs.describe(it)}" } ?: "")
   }
 
-  private fun work(work: Work) = buildJsonObject {
-    put("potion", work.potion); put("step", work.step); put("bottles", work.bottles); put("standing", work.standing); put("extra", work.extra)
-  }
-
-  private fun work(saved: JsonObject) = Work(saved.int("potion") ?: 0, saved.int("step") ?: 0, saved.int("bottles") ?: 0, saved.bool("standing") == true, saved.int("extra") ?: 0)
-
-  private fun bottleOf(text: String) = Brewing.Bottle(text.substringBefore(':'), text.substringAfter(':'))
-
   /** How a snapshot names a brewing job. */
   const val TYPE = "brew"
 
@@ -294,15 +280,15 @@ object Stands {
   fun restore(task: Task, player: Player, saved: JsonObject): Jobs.Lasting? {
     val chains = (saved["chains"] as? JsonArray).orEmpty().map { chain ->
       (chain as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { brew ->
-        Brewing.Brew(bottleOf(brew.string("from") ?: return null), brew.string("reagent") ?: return null, bottleOf(brew.string("to") ?: return null))
+        Brewing.Brew(Brewing.stored(brew.string("from") ?: return null), brew.string("reagent") ?: return null, Brewing.stored(brew.string("to") ?: return null))
       }
     }
     if (chains.isEmpty() || chains.any { it.isEmpty() }) return null
     val loads = (saved["loads"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { load ->
       val block = load.string("at")?.let(Blocks::at)?.takeIf { it.type == Material.BREWING_STAND } ?: return null
-      val work = work(load["work"] as? JsonObject ?: return null)
+      val work = Work.of(load["work"] as? JsonObject ?: return null)
       if (work.potion !in chains.indices) return null
-      val rest = ArrayDeque((load["rest"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map(::work))
+      val rest = ArrayDeque((load["rest"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map(Work::of))
       Load(block, work, rest).apply {
         step = load.int("step") ?: work.step
         rounds = load.int("rounds") ?: 1
@@ -383,14 +369,14 @@ object Stands {
               val state = stand(block) ?: return@forEach
               val reason = blocked(player, block, settings.radius, settings.lineOfSight)
               val (kind, count) = held(block) ?: (null to 0)
-              val at = chain?.let { fit(kind, it) }
+              val at = chain?.let { Brewing.fit(kind, it) }
               add(buildJsonObject {
                 put("x", block.x); put("y", block.y); put("z", block.z)
                 putJsonArray("bottles") { bottles(block).forEach { item -> add(bottle(item)?.let { "${it.item} ${it.potion}" } ?: item?.type?.key?.key ?: "empty") } }
                 put("fuel", fuel(state))
                 when {
                   reason != null -> put(if (reason.startsWith("busy")) "busy" else "unsuitable", reason)
-                  chain != null && at == null -> put("unsuitable", mismatch(kind!!, count, listOf(chain)))
+                  chain != null && at == null -> put("unsuitable", Brewing.mismatch(kind!!, count, listOf(chain)))
                   at != null -> put("starts_at_step", at + 1)
                 }
               })
@@ -443,7 +429,7 @@ object Stands {
           if (job != null && Jobs.active(job)) throw ToolError("still brewing; wait for the job to end")
           if (!present(player)) throw ToolError("the player is dead or away; collect once they're back")
           blocks.forEach { block ->
-            val unfit = Blocks.unusable(player, block, settings.radius, settings.lineOfSight) ?: Blocks.Unfit.BUSY.takeIf { Jobs.busy(block, task) }
+            val unfit = Blocks.unusable(player, block, settings.radius, settings.lineOfSight) ?: Unfit.BUSY.takeIf { Jobs.busy(block, task) }
             unfit?.let { throw ToolError("the stand at ${block.x} ${block.y} ${block.z} can't be used: ${it.model}") }
           }
           val taken = take(blocks)
@@ -465,14 +451,6 @@ object Stands {
     return kind to present.size
   }
 
-  /** The step of [chain] bottles of [kind] start at: 0 for an empty stand, null when they aren't a step of it. */
-  private fun fit(kind: Brewing.Bottle?, chain: List<Brewing.Brew>): Int? = if (kind == null) 0 else chain.indexOfFirst { it.from == kind }.takeIf { it >= 0 }
-
-  /** Why [count] bottles of [kind] suit none of [chains], for the model. */
-  private fun mismatch(kind: Brewing.Bottle, count: Int, chains: List<List<Brewing.Brew>>) =
-    if (chains.any { it.lastOrNull()?.to == kind }) "it holds $count finished ${kind.item} ${kind.potion}; collect them first"
-    else "its $count × ${kind.item} ${kind.potion} aren't a step toward this potion; the player takes them out first"
-
   /** Brews a stand has left: its fuel and the blaze powder waiting in its fuel slot. */
   private fun fuel(state: BrewingStand) = state.fuelLevel + (state.inventory.fuel?.takeIf { it.type == Material.BLAZE_POWDER }?.amount ?: 0) * BREWS_PER_POWDER
 
@@ -492,7 +470,7 @@ object Stands {
    * inventory without it: what a start of plain water bottles asks for. Glass bottles it lacks are a crafting agent's,
    * from glass.
    */
-  private fun water(context: ToolContext, player: Player, task: Task, count: Int, to: Jobs.Output?): ToolOutput {
+  private fun water(context: ToolContext, player: Player, task: Task, count: Int, to: Output<Block>?): ToolOutput {
     val settings = context.features.automation.settings()
     val holds = context.features.automation.reservations
     val n = count.coerceIn(1, MAX_BOTTLES)
@@ -525,7 +503,7 @@ object Stands {
     }
     val filled = taken.sumOf { it.amount }
     Water.drain(near!!, filled)
-    val output = to ?: Jobs.Output.Inventory
+    val output = to ?: Output.Inventory
     Jobs.deliver(player, List(filled) { Water.bottle() }, output)
     task.report("filled $filled glass bottles with water into ${Jobs.describe(output)}")
     return ToolOutput(buildJsonObject {
@@ -554,7 +532,7 @@ object Stands {
       .mapNotNull { block ->
         val (kind, count) = held(block) ?: (null to 0)
         val reason = blocked(player, block, settings.radius, settings.lineOfSight)
-          ?: kind?.takeIf { bottle -> chains.none { fit(bottle, it) != null } }?.let { mismatch(it, count, chains) }
+          ?: kind?.takeIf { bottle -> chains.none { Brewing.fit(bottle, it) != null } }?.let { Brewing.mismatch(it, count, chains) }
         if (reason == null) Triple(block, kind, count) else null.also { skipped += "${block.x} ${block.y} ${block.z}: $reason" }
       }
     if (fitting.isEmpty()) throw ToolError(
@@ -575,13 +553,13 @@ object Stands {
     val waiting = mutableListOf<Work>()
     val used = mutableSetOf<Block>()
     requests.forEachIndexed { index, (chain, _, bottles) ->
-      fun free(kind: Brewing.Bottle) = (sources.free(potion(kind), key(kind), holds, task.id) - (claimed[key(kind)] ?: 0)).coerceAtLeast(0)
+      fun free(kind: Brewing.Bottle) = (sources.free(potion(kind), Brewing.key(kind), holds, task.id) - (claimed[Brewing.key(kind)] ?: 0)).coerceAtLeast(0)
       fun own() = if (fresh) emptyMap() else chain.indices.drop(1).associateWith { free(chain[it].from) }.filterValues { it > 0 }
-      val here = standing.filter { it.first !in used }.mapNotNull { (block, kind, count) -> fit(kind, chain)?.let { block to Brewing.Held(it, count) } }
+      val here = standing.filter { it.first !in used }.mapNotNull { (block, kind, count) -> Brewing.fit(kind, chain)?.let { block to Brewing.Held(it, count) } }
       val total = (bottles ?: (here.filter { it.second.step > 0 }.sumOf { it.second.bottles } + own().values.sum()).takeIf { it > 0 } ?: Brewing.STAND_BOTTLES).coerceIn(1, MAX_BOTTLES)
       var inStands = 0
       Brewing.standing(here.map { it.second }, total) { step, wanted ->
-        minOf(wanted, free(chain[step].from)).also { if (it > 0) claimed.merge(key(chain[step].from), it, Int::plus) }
+        minOf(wanted, free(chain[step].from)).also { if (it > 0) claimed.merge(Brewing.key(chain[step].from), it, Int::plus) }
       }.forEach { (at, extra) ->
         val (block, held) = here[at]
         used += block
@@ -589,7 +567,7 @@ object Stands {
         inStands += held.bottles + extra
       }
       Brewing.fill((total - inStands).coerceAtLeast(0), Int.MAX_VALUE, own()).forEach { fill ->
-        if (fill.step > 0) claimed.merge(key(chain[fill.step].from), fill.bottles, Int::plus)
+        if (fill.step > 0) claimed.merge(Brewing.key(chain[fill.step].from), fill.bottles, Int::plus)
         waiting += Work(index, fill.step, fill.bottles)
       }
     }
@@ -614,7 +592,7 @@ object Stands {
       (if (brews > fuel) (brews - fuel + BREWS_PER_POWDER - 1) / BREWS_PER_POWDER else 0).also { powder += it }
     }
     val missing = mutableMapOf<String, Int>()
-    bottlesNeeded.forEach { (kind, n) -> (n - sources.free(potion(kind), key(kind), holds, task.id)).takeIf { it > 0 }?.let { missing[key(kind)] = it } }
+    bottlesNeeded.forEach { (kind, n) -> (n - sources.free(potion(kind), Brewing.key(kind), holds, task.id)).takeIf { it > 0 }?.let { missing[Brewing.key(kind)] = it } }
     needs.forEach { (id, n) ->
       val material = Material.matchMaterial(id) ?: return@forEach
       (n - sources.free(plain(material), id, holds, task.id)).takeIf { it > 0 }?.let { missing[id] = it }
@@ -671,7 +649,7 @@ object Stands {
     fun reserve(match: (ItemStack) -> Boolean, key: String, n: Int) {
       if (n > 0 && !sources.reserve(match, key, n, holds, task.id)) fail("someone took the $key meanwhile")
     }
-    bottlesNeeded.forEach { (kind, n) -> reserve(potion(kind), key(kind), n) }
+    bottlesNeeded.forEach { (kind, n) -> reserve(potion(kind), Brewing.key(kind), n) }
     needs.forEach { (id, n) -> reserve(plain(Material.matchMaterial(id)!!), id, n) }
     reserve(plain(Material.BLAZE_POWDER), "blaze_powder", minOf(powder, havePowder))
     reserve(plain(Material.BLAZE_ROD), "blaze_rod", rods)
@@ -686,9 +664,9 @@ object Stands {
       val n = if (work.standing) work.extra else work.bottles
       if (n == 0) return@map emptyList<ItemStack>()
       val kind = chains[work.potion][work.step].from
-      val (bottles, short) = sources.takeReserved(potion(kind), key(kind), n, holds, task.id)
+      val (bottles, short) = sources.takeReserved(potion(kind), Brewing.key(kind), n, holds, task.id)
       inHand += bottles
-      if (short != null) fail("the ${key(kind)} changed meanwhile")
+      if (short != null) fail("the ${Brewing.key(kind)} changed meanwhile")
       bottles.flatMap { stack -> List(stack.amount) { stack.clone().apply { amount = 1 } } }
     }
     // A blaze rod makes two powder, as the crafting table does.

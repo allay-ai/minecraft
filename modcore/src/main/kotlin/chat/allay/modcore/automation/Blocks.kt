@@ -1,5 +1,6 @@
 package chat.allay.modcore.automation
 
+import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.ToolError
 import chat.allay.core.tools.int
 import chat.allay.modcore.Claims
@@ -267,19 +268,6 @@ object Blocks {
   /** For a scan that found nothing in [radius]: the nearest such block within [far], so the agent can say where to go. */
   fun beyond(player: ServerPlayer, radius: Int, far: Int = 96, filter: (BlockAt) -> Boolean): BlockAt? =
     near(player, maxOf(far, radius), filter).firstOrNull { it.corner.distanceToSqr(player.position()) > radius.toDouble() * radius }
-
-  /** Why a block can't take part, with a line for the model; players read `automation.unfit.<name>`. */
-  enum class Unfit(val model: String) {
-    TYPE("not the kind of block asked for"),
-    CLAIM("the player can't open it (someone's claim, or an unopened structure chest)"),
-    HOPPER("a hopper feeds it or pulls from it (a farm or a sorter)"),
-    OPEN("someone has it open"),
-    FAR("too far from the player"),
-    SIGHT("a wall stands between it and the player's eyes"),
-    BUSY("it's working on something else");
-
-    val key get() = "automation.unfit.${name.lowercase()}"
-  }
 
   /**
    * Why a storage container can't be used, or null when it can. With [adding] a hopper is fine: putting things into a

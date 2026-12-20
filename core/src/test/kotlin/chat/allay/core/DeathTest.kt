@@ -20,4 +20,16 @@ class DeathTest {
     assertEquals("Steve drowned", Death.scrub("Steve drowned", listOf("Alex")))
     assertNull(Death.scrub(null, listOf("Alex")))
   }
+
+  @Test fun `drops pile by kind, the biggest piles first, and the rest only count`() {
+    val (drops, more) = Death.piles(listOf("dirt" to 64, "torch" to 3, "dirt" to 10, "stone" to 20))
+    assertEquals(listOf("dirt" to 74, "stone" to 20, "torch" to 3), drops!!.toList())
+    assertNull(more)
+    val many = (1..25).map { "item_$it" to it }
+    val (kept, rest) = Death.piles(many)
+    assertEquals(Death.MAX_DROPS, kept!!.size)
+    assertEquals(25, kept.values.first())
+    assertEquals(5, rest)
+    assertEquals(null to null, Death.piles(emptyList()))
+  }
 }

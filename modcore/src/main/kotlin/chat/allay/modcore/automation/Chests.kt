@@ -2,6 +2,7 @@ package chat.allay.modcore.automation
 
 import chat.allay.core.Lang
 import chat.allay.core.tasks.Kind
+import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.*
 import chat.allay.modcore.Claims
 import chat.allay.modcore.tools.BlockAt
@@ -231,7 +232,7 @@ object Chests {
       val blocks: List<BlockAt>, val kinds: Map<String, String>, val before: Map<String, List<ItemStack?>>, val assign: Map<String, Storage.Assign>, val targets: Set<String>, val outside: Boolean,
       val inventory: List<ItemStack?>?, val held: Int, val boxes: Set<String>,
       /** Chests around that a take passed over, with why, and how far it looked: “none” is never “none anywhere”. */
-      val skipped: List<Pair<BlockAt, Blocks.Unfit>> = emptyList(), val radius: Int = 0,
+      val skipped: List<Pair<BlockAt, Unfit>> = emptyList(), val radius: Int = 0,
     )
     // A move may also take from the player's inventory and from every chest around, with no picking.
     val from = (args["from"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.lowercase() }?.toSet().orEmpty()
@@ -242,13 +243,13 @@ object Chests {
       val player = context.requirePlayer()
       val settings = automation.settings()
       val taking = mode == "take"
-      val skipped = mutableListOf<Pair<BlockAt, Blocks.Unfit>>()
+      val skipped = mutableListOf<Pair<BlockAt, Unfit>>()
       val nearby = { adding: Boolean, skip: Collection<BlockAt>, room: Int ->
         Blocks.near(player, settings.radius) { Blocks.storage(it.state) }.map(Blocks::root).distinct()
           .filter { block ->
             val unfit = Blocks.unsuitable(player, block, adding, taking)
             // Someone's claim stays unnamed, as everywhere: only chests the player could open count as passed over.
-            if (unfit != null && unfit != Blocks.Unfit.TYPE && unfit != Blocks.Unfit.CLAIM && block !in skip) skipped += block to unfit
+            if (unfit != null && unfit != Unfit.TYPE && unfit != Unfit.CLAIM && block !in skip) skipped += block to unfit
             block !in skip && unfit == null && (adding || !automation.reservations.heldAt(Blocks.place(block), except = task.id))
           }
           .sortedBy { distance(it, player) }

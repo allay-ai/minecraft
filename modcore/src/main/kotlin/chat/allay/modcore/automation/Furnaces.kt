@@ -1,8 +1,10 @@
 package chat.allay.modcore.automation
 
 import chat.allay.core.tasks.Kind
+import chat.allay.core.tasks.Output
 import chat.allay.core.tasks.Reservations
 import chat.allay.core.tasks.Task
+import chat.allay.core.tasks.Unfit
 import chat.allay.core.tools.*
 import chat.allay.modcore.audience
 import chat.allay.modcore.mixin.FurnaceAccess
@@ -102,7 +104,7 @@ object Furnaces {
   }
 
   private class Job(
-    override val task: Task, starter: ServerPlayer, val loads: List<Load>, var sources: Sources, var total: Int, val fuel: String, val to: Jobs.Output?,
+    override val task: Task, starter: ServerPlayer, val loads: List<Load>, var sources: Sources, var total: Int, val fuel: String, val to: Output<BlockAt>?,
   ) : Jobs.Lasting {
     private val owner = starter.audience
 
@@ -219,7 +221,7 @@ object Furnaces {
       val (items, xp) = takeOutputs(player, furnaces)
       collected += items.filter { it.item != Items.BUCKET }.sumOf { it.count }
       experience += xp
-      Jobs.deliver(player, items, to ?: Jobs.Output.Inventory)
+      Jobs.deliver(player, items, to ?: Output.Inventory)
     }
 
     /** Furnaces that looked wrong at the last check: a smelt and the job's count are a tick apart, so it takes two looks. */
@@ -382,9 +384,6 @@ object Furnaces {
     return if (type == Items.COAL) have + sources.free(plain(Items.COAL_BLOCK), "coal_block", holds, task.id) * 9 else have
   }
 
-  /** A fuel as the model names it, its plural too: “coal blocks” is coal_block. */
-  private fun fuelName(name: String): String = Names.normalize(name).let { id -> Names.forms(id).firstOrNull { Workshop.burnTicks(it) != null } ?: id }
-
   /**
    * One item or several: `item` and `count`, or `items`. An item a furnace makes rather than cooks stands for what cooks
    * into it: iron_ingot (or “iron”) for raw_iron and the iron ores, glass for sand, cooked_beef for beef.
@@ -501,7 +500,7 @@ object Furnaces {
           if (blocks.isEmpty()) throw ToolError("which furnaces? pass furnaces")
           if (!present(player)) throw ToolError("the player is dead or away; collect once they're back")
           blocks.forEach { block ->
-            val unfit = Blocks.unusable(player, block, settings.radius, settings.lineOfSight) ?: Blocks.Unfit.BUSY.takeIf { Jobs.busy(block, task) }
+            val unfit = Blocks.unusable(player, block, settings.radius, settings.lineOfSight) ?: Unfit.BUSY.takeIf { Jobs.busy(block, task) }
             unfit?.let { throw ToolError("the furnace at ${block.x} ${block.y} ${block.z} can't be used: ${it.model}") }
           }
           val (items, xp) = takeOutputs(player, blocks)
@@ -533,7 +532,7 @@ object Furnaces {
     val missing = mutableListOf<String>()
     val counts = shares(asked, { item -> sources.free(plain(item), id(item), holds, task.id) }, missing).toMap()
     if (counts.isEmpty()) throw ToolError("the player has none of ${missing.joinToString()} at hand (inventory, bundles, ender chest, chests near)")
-    val wanted = args.string("fuel")?.let(::fuelName)
+    val wanted = args.string("fuel")?.let(Workshop::fuelName)
     if (wanted != null && Workshop.burnTicks(wanted) == null) throw ToolError("$wanted isn't a furnace fuel")
     val fuels = if (wanted != null) listOf(wanted) else choices(sources)
 
@@ -733,7 +732,7 @@ object Furnaces {
       .filter { block -> Blocks.unusable(player, block, settings.radius, settings.lineOfSight)?.let { skipped += "${spot(block)}: ${it.model}"; false } ?: true }
     if (around.isEmpty()) throw ToolError("no usable furnace near the player${if (types.isNotEmpty()) " of ${types.joinToString()}" else ""}${if (skipped.isNotEmpty()) "; ${skipped.joinToString("; ")}" else ""}")
     val sources = Sources.around(player, settings.radius, task.scope)
-    val asked = args.string("fuel")?.let(::fuelName)
+    val asked = args.string("fuel")?.let(Workshop::fuelName)
     val id = asked
       ?: around.mapNotNull { fuelIn(it)?.let(Slots::id) }.filter { Workshop.burnTicks(it) != null }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
       ?: choices(sources).firstOrNull { fuel -> fuelAtHand(sources, holds, task, fuel) > 0 }

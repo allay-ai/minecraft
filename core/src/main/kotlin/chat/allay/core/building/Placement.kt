@@ -3,6 +3,9 @@ package chat.allay.core.building
 import chat.allay.core.tools.DraftCell
 import chat.allay.core.tools.DraftSide
 import chat.allay.core.tools.Drafting
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Where a build stands: its near left bottom [corner] in the world, the way it [facing]s, and whether it's [mirrored]
@@ -35,6 +38,18 @@ data class Placement(val corner: Triple<Int, Int, Int>, val facing: DraftSide, v
     val (ox, _, oz) = world(blueprint, 1, 0, 1)
     val (ax, _, az) = world(blueprint, 1 + dx, 0, 1 + dz)
     return (ax - ox) to (az - oz)
+  }
+
+  /** A [yaw] of [blueprint]'s schematic as it looks in the world, the build turned and mirrored. */
+  fun yaw(blueprint: Blueprint, yaw: Float): Float {
+    val radians = Math.toRadians(yaw.toDouble())
+    val vx = -sin(radians)
+    val vz = cos(radians)
+    val (ex, ez) = direction(blueprint, 1, 0)
+    val (fx, fz) = direction(blueprint, 0, 1)
+    val wx = vx * ex + vz * fx
+    val wz = vx * ez + vz * fz
+    return Math.toDegrees(atan2(-wx, wz)).toFloat()
   }
 
   /** Moved [right], [up], and [forward] as the build faces; negative goes the other way. */
