@@ -465,6 +465,9 @@ class AutomationGameTests {
     helper.succeed()
   }
 
+  // Orbs of one value merge into one entity that counts them, and the count has no getter.
+  private val orbCount = ExperienceOrb::class.java.getDeclaredField("count").apply { isAccessible = true }
+
   @GameTest(padding = 48, maxTicks = 600)
   fun smeltingPaysTheExperienceOnce(helper: GameTestHelper) {
     val player = survivor(helper)
@@ -487,7 +490,7 @@ class AutomationGameTests {
       helper.assertTrue(news != null, "the job ends by itself: ${task.inbox}")
       equal(helper, carried(player, Items.IRON_INGOT), 2, "the ingots reach the inventory")
       val paid = Regex("with (\\d+) experience").find(news!!)!!.groupValues[1].toInt()
-      val orbs = helper.level.getEntitiesOfClass(ExperienceOrb::class.java, AABB(player.blockPosition()).inflate(2.0)).sumOf { it.value }
+      val orbs = helper.level.getEntitiesOfClass(ExperienceOrb::class.java, AABB(player.blockPosition()).inflate(2.0)).sumOf { it.value * orbCount.getInt(it) }
       // The player may have picked some of it up already.
       equal(helper, orbs + player.totalExperience, paid, "the experience waits at the player's feet or is theirs")
       helper.assertTrue(paid in 1..2, "two raw iron give one or two points: $paid")
