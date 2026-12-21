@@ -19,6 +19,7 @@ status:
   trail_hidden: "&7{name} no está en tu barra localizadora"
   answering: "Escribiendo la respuesta"
   reconnecting: "Reconectando"
+  queued: "Esperando turno, n.º {position}"
   verbs:
     - "Hojeando el libro de recetas"
     - "Fundiendo ideas en el horno"

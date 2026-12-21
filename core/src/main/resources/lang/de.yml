@@ -19,6 +19,7 @@ status:
   trail_hidden: "&7{name} ist nicht auf deiner Ortungsleiste"
   answering: "Schreibe die Antwort"
   reconnecting: "Verbinde neu"
+  queued: "Warte in der Schlange, Nr. {position}"
   verbs:
     - "Blättere im Rezeptbuch"
     - "Schmelze Gedanken im Ofen"

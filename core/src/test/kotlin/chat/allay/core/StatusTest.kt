@@ -8,6 +8,7 @@ class StatusTest {
   private val lang = Texts(mapOf("ru" to mapOf(
     "status.line" to "&6{spinner} &6{verb}… &7({seconds}с · ↑ {input} · ↓ {output} {tokens|токен|токена|токенов})",
     "status.answering" to "Пишу ответ",
+    "status.queued" to "Жду очереди, №{position}",
     "status.verbs" to listOf("Думаю"),
   )), "ru").lang("ru")
   private val format = StatusFormat(lang)
@@ -22,6 +23,10 @@ class StatusTest {
     assertEquals("&6✻ &6Обдумываю… &7(12с · ↑ 2.4k · ↓ 340 токенов)", format.line("✻", "Обдумываю", Phase.THINKING, 12, 2_400, 340))
     assertEquals("&6✻ &6Пишу ответ… &7(3с · ↑ 12k · ↓ 1.2k токенов)", format.line("✻", "Обдумываю", Phase.ANSWERING, 3, 12_345, 1_234))
     assertEquals("&6· &6Колдую… &7(0с · ↑ 0 · ↓ 1 токен)", format.line("·", "Колдую", Phase.THINKING, 0, 0, 1))
+  }
+
+  @Test fun `a question that waits in line says its place`() {
+    assertEquals("&6✻ &6Жду очереди, №3… &7(4с · ↑ 0 · ↓ 0 токенов)", format.line("✻", "Обдумываю", Phase.THINKING, 4, 0, 0, queued = 3))
   }
 
   @Test fun `output takes the larger of the estimate and the reported count`() {

@@ -200,7 +200,15 @@ class Service<C>(
       var failed: Protocol.ErrorEvent? = null
       val parser = SseParser { name, data ->
         when (val event = Protocol.decode(name, data)) {
-          is Event.Started -> run.runId = event.data.run_id
+          is Event.Started -> {
+            run.runId = event.data.run_id
+            run.queued = null
+          }
+          // The run id comes now already, so a cancel while it waits takes the question out of the line.
+          is Event.Waiting -> {
+            run.runId = event.data.run_id
+            run.queued = event.data.position
+          }
           is Event.Reasoning -> run.addReasoning(event.delta)
           is Event.Text -> run.addText(event.delta)
           is Event.Status -> status(run, event.data, listener)

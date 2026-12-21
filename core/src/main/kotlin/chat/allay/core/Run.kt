@@ -29,6 +29,8 @@ class Run(val asker: Asker, val mode: Mode, val lang: Lang, verbSeconds: Long, v
   /** The backend numbers its events: a dropped stream reads on after [lastEventId] instead of failing. */
   @Volatile var resumable = false
   @Volatile var lastEventId = 0L
+  /** Its place in the server's line while the backend has no room for it yet (backend 7.0); null once it runs. */
+  @Volatile var queued: Int? = null
   /** The backend is out of reach and the stream waits to reconnect; the status line says so. */
   @Volatile var reconnecting = false
   /** What else cancelling does: tell the backend, which no longer stops a run when its connection closes. */

@@ -19,6 +19,7 @@ status:
   trail_hidden: "&7{name}: нет на локаторе"
   answering: "Пишу ответ"
   reconnecting: "Переподключаюсь"
+  queued: "Жду очереди, №{position}"
   verbs:
     - "Листаю книгу рецептов"
     - "Переплавляю мысли в печи"

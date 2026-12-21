@@ -109,6 +109,9 @@ object Protocol {
 
   @Serializable data class Start(val run_id: String, val model: String? = null)
 
+  /** Since backend 7.0: the question waits for a place in its server's line, [position] counting from 1; `start` follows. */
+  @Serializable data class Queued(val run_id: String, val position: Int = 1)
+
   @Serializable data class Delta(val delta: String = "")
 
   @Serializable data class ToolCall(val call_id: String, val name: String, val args: JsonObject = JsonObject(emptyMap()))
@@ -159,6 +162,7 @@ object Protocol {
   /** One server-sent event after decoding; unknown event names are ignored. */
   sealed interface Event {
     data class Started(val data: Start) : Event
+    data class Waiting(val data: Queued) : Event
     data class Reasoning(val delta: String) : Event
     data class Text(val delta: String) : Event
     data class Call(val data: ToolCall) : Event
@@ -172,6 +176,7 @@ object Protocol {
   fun decode(name: String, data: String): Event? = runCatching {
     when (name) {
       "start" -> Event.Started(json.decodeFromString(data))
+      "queued" -> Event.Waiting(json.decodeFromString(data))
       "reasoning" -> Event.Reasoning(json.decodeFromString<Delta>(data).delta)
       "text" -> Event.Text(json.decodeFromString<Delta>(data).delta)
       "tool_call" -> Event.Call(json.decodeFromString(data))

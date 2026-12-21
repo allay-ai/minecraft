@@ -19,12 +19,13 @@ class Spinner(frames: String) {
 
 /** Builds the status line from the reader's language; `status.line` holds the template. */
 class StatusFormat(private val lang: Lang) {
-  /** [input] is what the model has read so far, [output] what it has written, both in tokens. */
-  fun line(spinner: String, verb: String, phase: Phase, elapsedSeconds: Long, input: Long, output: Long, reconnecting: Boolean = false): String = lang.text(
+  /** [input] is what the model has read so far, [output] what it has written, both in tokens; [queued] the place in line while it waits. */
+  fun line(spinner: String, verb: String, phase: Phase, elapsedSeconds: Long, input: Long, output: Long, reconnecting: Boolean = false, queued: Int? = null): String = lang.text(
     "status.line",
     "spinner" to spinner,
     "verb" to when {
       reconnecting -> lang.text("status.reconnecting")
+      queued != null -> lang.text("status.queued", "position" to queued)
       phase == Phase.ANSWERING -> lang.text("status.answering")
       else -> verb
     },

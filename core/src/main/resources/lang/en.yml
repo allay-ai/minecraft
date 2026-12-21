@@ -19,6 +19,8 @@ status:
   trail_hidden: "&7{name} is off your locator bar"
   answering: "Writing the answer"
   reconnecting: "Reconnecting"
+  # While the server's questions fill every place on the backend and this one waits its turn; {position} is its place.
+  queued: "Waiting in line, #{position}"
   verbs:
     - "Flipping through the recipe book"
     - "Smelting thoughts in the furnace"

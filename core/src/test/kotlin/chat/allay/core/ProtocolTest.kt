@@ -60,6 +60,7 @@ class ProtocolTest {
 
   @Test fun `every event decodes`() {
     assertEquals("r1", assertIs<Event.Started>(Protocol.decode("start", """{"run_id":"r1","model":"m"}""")).data.run_id)
+    assertEquals(Protocol.Queued("r1", 3), assertIs<Event.Waiting>(Protocol.decode("queued", """{"run_id":"r1","position":3}""")).data)
     assertEquals("hm", assertIs<Event.Reasoning>(Protocol.decode("reasoning", """{"delta":"hm"}""")).delta)
     assertEquals("Hi", assertIs<Event.Text>(Protocol.decode("text", """{"delta":"Hi"}""")).delta)
     val call = assertIs<Event.Call>(Protocol.decode("tool_call", """{"call_id":"c","name":"get_inventory","args":{"include_enderchest":true}}""")).data

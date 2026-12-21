@@ -38,6 +38,7 @@ class Animator(
       input = run.input.get(),
       output = run.output,
       reconnecting = run.reconnecting,
+      queued = run.queued,
     )
   }
 

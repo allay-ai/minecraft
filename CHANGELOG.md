@@ -13,6 +13,7 @@ The “Release” workflow takes the notes for a version from its section here, 
 
 ### Improved
 
+- ⏳ **A busy server makes questions wait, not fail.** When allay.chat already works on many of a server’s questions, a new one waits its turn, and the action bar shows its place in line. [Asking Allay](https://github.com/allay-ai/minecraft/wiki/Asking-Allay)
 - ⚡ **A payment shows up at once.** Right after you pay, Allay checks often, so the new plan works within moments.
 - 🖥️ **allay.chat knows your server better.** Allay sends the server’s player count along with its name and MOTD. The wiki now explains how one license serves a whole BungeeCord or Velocity network. [Paying for the model](https://github.com/allay-ai/minecraft/wiki/Paying-for-the-model)
 - 🔏 **An honest consent notice on a copy of allay.chat.** On a backend that copies allay.chat under another domain, players read that whoever runs it keeps their data. allay.chat’s own notice stays the same, so nobody agrees again.
