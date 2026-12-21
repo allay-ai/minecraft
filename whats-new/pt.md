@@ -42,4 +42,4 @@ Resumos curtos de cada versão do Allay para jogadores e donos de servidores, mo
 
 - Construções do catálogo do Allay: peça uma casa, veja a prévia, e o construtor a ergue com os seus próprios blocos.
 - Escolha o seu fuso horário em /allay.
-- Donos de servidores: a construção fica desligada até você ativar building.enabled no config.yml.
+- Donos de servidores: a construção fica desligada até você ativá-la no config.yml do Allay.

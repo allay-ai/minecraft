@@ -6,7 +6,7 @@ Resúmenes breves de cada versión de Allay para jugadores y dueños de servidor
 
 - En allay.chat tu servidor tiene su propio panel de control en el navegador: gastos, jugadores y bloqueos, servidores y licencia. Entras con un enlace desde el juego, sin contraseña.
 - Los admins ven el plan, el límite y la prueba en un cofre, cambian de plan, recargan el límite y pagan con tarjeta o con Telegram Stars.
-- En allay.chat, un servidor nuevo prueba Allay gratis primero. Cuando la prueba o el límite se acaban, los admins reciben un botón para suscribirse, y un pago aparece en el juego en unos momentos.
+- En allay.chat, un servidor nuevo prueba Allay gratis primero. Cuando la prueba o el límite se están acabando, los admins reciben un botón para suscribirse, y un pago aparece en el juego en unos momentos.
 
 ## 6.39.1
 
@@ -42,4 +42,4 @@ Resúmenes breves de cada versión de Allay para jugadores y dueños de servidor
 
 - Construcciones del catálogo de Allay: pide una casa, mira su vista previa y el constructor la levanta con tus propios bloques.
 - Elige tu zona horaria en /allay.
-- Dueños de servidores: la construcción sigue apagada hasta que actives building.enabled en config.yml.
+- Dueños de servidores: la construcción sigue apagada hasta que la actives en el config.yml de Allay.

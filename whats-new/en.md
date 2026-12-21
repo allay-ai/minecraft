@@ -42,4 +42,4 @@ Short summaries of each Allay version for players and server owners, shown in th
 
 - Builds from Allay’s catalog: ask for a house, look at its preview, and the builder puts it up from your own blocks.
 - Pick your time zone in /allay.
-- Server owners: building stays off until you set building.enabled in config.yml.
+- Server owners: building stays off until you turn it on in Allay’s config.yml.

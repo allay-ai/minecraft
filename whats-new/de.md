@@ -42,4 +42,4 @@ Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Da
 
 - Bauten aus Allays Katalog: Wünsch dir ein Haus, schau dir die Vorschau an, und der Baumeister baut es aus deinen eigenen Blöcken.
 - Wähle deine Zeitzone in /allay.
-- Serverbetreiber: Das Bauen bleibt aus, bis du building.enabled in config.yml einschaltest.
+- Serverbetreiber: Das Bauen bleibt aus, bis du es in Allays config.yml einschaltest.
