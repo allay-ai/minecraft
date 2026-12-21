@@ -673,7 +673,7 @@ menus:
     status: "&eAbo"
     status_what: "&7Wer das Modell bezahlt und wie viel übrig ist"
     link: "&aAllay bezahlen"
-    link_what: "&7Ein einmaliger Link zum Bezahlen in Telegram, im Chat"
+    link_what: "&7Tarif und Bezahlwege, in /allay panel"
   language:
     title: "Sprache"
     auto: "&eAutomatisch"
@@ -729,7 +729,7 @@ errors:
     TOKEN_INVALID: "&eAllay kann sich auf diesem Server gerade nicht anmelden. Deine Admins wissen, was zu tun ist."
     TOKEN_NOT_SET: "&eAllay kann sich auf diesem Server gerade nicht anmelden. Deine Admins wissen, was zu tun ist."
     PLAYER_BLOCKED: "&cAllay ist auf diesem Server für dich abgeschaltet."
-    SOLO_PLAYER_TAKEN: "&cDieses Allay gehört einem anderen Spieler: Eine Solo-Lizenz antwortet nur einem. Ihr Besitzer kann sie im Telegram-Bot weitergeben."
+    SOLO_PLAYER_TAKEN: "&cDieses Allay gehört einem anderen Spieler: Eine Solo-Lizenz antwortet nur einem. Ihr Besitzer kann sie über /allay panel weitergeben."
     PLAYER_LIMIT: "&eAllay hilft hier schon so vielen Spielern, wie die Lizenz dieses Servers erlaubt. Deine Admins wissen, was zu tun ist."
     TRIAL_BUSY: "&eGerade wollen sehr viele Allay ausprobieren, die Testfragen sind aufgebraucht. Schau in {hours} {hours|Stunde|Stunden} wieder vorbei oder schließ ein Abo ab."
   http:
@@ -752,7 +752,7 @@ errors:
   trial_ended: "&eDer Test von Allay auf diesem Server ist vorbei. Schließ ein Abo ab, um weiter zu fragen."
 
 # Das Modell bezahlen, für Admins: /allay panel und Hinweise. Ein Server zahlt mit seinem eigenen
-# Schlüssel (provider.mode: byok in config.yml) oder mit Allays Abo, bezahlt mit Telegram Stars (hosted).
+# Schlüssel (provider.mode: byok in config.yml) oder mit Allays Abo, bezahlt per Karte oder mit Telegram Stars (hosted).
 billing:
   # Java-Datumsmuster: wie „14. November“ aussieht, und mit Jahr, wenn es nicht das aktuelle ist.
   date: "d. MMMM"
@@ -771,13 +771,13 @@ billing:
   link:
     byok: "&7/allay link ist fürs Abo. Dieser Server zahlt gerade mit seinem eigenen Schlüssel. Zum Wechseln setz &fprovider.mode: hosted&7 in config.yml und führ &f/allay reload&7 aus."
     created: "&aEine neue Lizenz liegt in &fplugins/Allay/license.key&a. Behalt sie für dich: Wer sie hat, nutzt dein Abo."
-    ready: "&6Such dir einen Tarif aus und bezahl Allay mit Telegram Stars:"
-    pay: "&a[In Telegram bezahlen]"
-    pay_hover: "&7Öffnet Allays Bot in Telegram"
+    ready: "&6Such dir einen Tarif aus und bezahl Allay:"
+    pay: "&a[Allay bezahlen]"
+    pay_hover: "&7Öffnet den Link zum Bezahlen"
     copy: "&7[Link kopieren]"
     copy_hover: "&7Kopiert den Link, um ihn auf einem anderen Gerät zu öffnen"
     url: "&7Link: &f{url}"
-    once: "&8Der Link funktioniert einmal und 24 Stunden lang. Wer ihn zuerst öffnet, verknüpft das Abo mit seinem Telegram – teil ihn also mit niemandem."
+    once: "&8Der Link funktioniert einmal und 24 Stunden lang. Wer ihn zuerst öffnet, verfügt über das Abo – teil ihn also mit niemandem."
   status:
     base_url: "&7API: &f{url}"
     model: "&7Modell: &f{model}"

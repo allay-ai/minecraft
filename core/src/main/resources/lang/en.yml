@@ -676,7 +676,7 @@ menus:
     status: "&eSubscription"
     status_what: "&7Who pays for the model and how much is left"
     link: "&aPay for Allay"
-    link_what: "&7A one-time link to pay in Telegram, in chat"
+    link_what: "&7The plan and the ways to pay, in /allay panel"
   language:
     title: "Language"
     auto: "&eAutomatic"
@@ -732,7 +732,7 @@ errors:
     TOKEN_INVALID: "&eAllay can’t sign in on this server right now. Your admins know what to do."
     TOKEN_NOT_SET: "&eAllay can’t sign in on this server right now. Your admins know what to do."
     PLAYER_BLOCKED: "&cAllay is switched off for you on this server."
-    SOLO_PLAYER_TAKEN: "&cThis Allay belongs to another player: a Solo license answers one. Its owner can hand it on in the Telegram bot."
+    SOLO_PLAYER_TAKEN: "&cThis Allay belongs to another player: a Solo license answers one. Its owner can hand it on from /allay panel."
     PLAYER_LIMIT: "&eAllay already helps as many players here as this server’s license allows. Your admins know what to do."
     TRIAL_BUSY: "&eSo many servers want to try Allay right now that the trial questions have run out. Look in again in {hours} {hours|hour|hours}, or subscribe."
   http:
@@ -755,7 +755,7 @@ errors:
   trial_ended: "&eAllay’s trial on this server is over. Subscribe to keep asking."
 
 # Paying for the model, for admins: /allay panel and its notes. A server pays with its own key
-# (provider.mode: byok in config.yml) or with Allay's subscription, paid in Telegram Stars (hosted).
+# (provider.mode: byok in config.yml) or with Allay's subscription, paid by card or with Telegram Stars (hosted).
 billing:
   # Java date patterns: how “14 November” reads, and with the year when it isn't this one.
   date: "d MMMM"
@@ -774,13 +774,13 @@ billing:
   link:
     byok: "&7/allay link is for the subscription. This server pays with its own key now. To switch, set &fprovider.mode: hosted&7 in config.yml and run &f/allay reload&7."
     created: "&aA new license is saved in &fplugins/Allay/license.key&a. Keep it to yourself: whoever has it uses your subscription."
-    ready: "&6Pick a plan and pay for Allay in Telegram Stars:"
-    pay: "&a[Pay in Telegram]"
-    pay_hover: "&7Opens Allay’s bot in Telegram"
+    ready: "&6Pick a plan and pay for Allay:"
+    pay: "&a[Pay for Allay]"
+    pay_hover: "&7Opens the payment link"
     copy: "&7[Copy link]"
     copy_hover: "&7Copies the link, to open it on another device"
     url: "&7Link: &f{url}"
-    once: "&8The link works once and for 24 hours. Whoever opens it first ties the subscription to their Telegram, so don’t share it."
+    once: "&8The link works once and for 24 hours. Whoever opens it first takes over the subscription, so don’t share it."
   status:
     base_url: "&7API: &f{url}"
     model: "&7Model: &f{model}"

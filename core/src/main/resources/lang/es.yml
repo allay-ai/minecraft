@@ -673,7 +673,7 @@ menus:
     status: "&eSuscripción"
     status_what: "&7Quién paga el modelo y cuánto queda"
     link: "&aPagar Allay"
-    link_what: "&7Un enlace de un solo uso para pagar en Telegram, en el chat"
+    link_what: "&7El plan y las formas de pago, en /allay panel"
   language:
     title: "Idioma"
     auto: "&eAutomático"
@@ -729,7 +729,7 @@ errors:
     TOKEN_INVALID: "&eAllay no puede iniciar sesión en este servidor ahora. Tus admins saben qué hacer."
     TOKEN_NOT_SET: "&eAllay no puede iniciar sesión en este servidor ahora. Tus admins saben qué hacer."
     PLAYER_BLOCKED: "&cAllay está desactivado para ti en este servidor."
-    SOLO_PLAYER_TAKEN: "&cEste Allay es de otro jugador: una licencia Solo responde a uno solo. Su dueño puede pasarla en el bot de Telegram."
+    SOLO_PLAYER_TAKEN: "&cEste Allay es de otro jugador: una licencia Solo responde a uno solo. Su dueño puede pasarla desde /allay panel."
     PLAYER_LIMIT: "&eAllay ya ayuda aquí a tantos jugadores como permite la licencia de este servidor. Tus admins saben qué hacer."
     TRIAL_BUSY: "&eAhora mismo muchísimos servidores quieren probar Allay y las preguntas de prueba se han agotado. Vuelve en {hours} {hours|hora|horas} o suscríbete."
   http:
@@ -752,7 +752,7 @@ errors:
   trial_ended: "&eLa prueba de Allay en este servidor ha terminado. Suscríbete para seguir preguntando."
 
 # Pagar el modelo, para admins: /allay panel y sus avisos. Un servidor paga con su propia clave
-# (provider.mode: byok en config.yml) o con la suscripción de Allay, pagada con Telegram Stars (hosted).
+# (provider.mode: byok en config.yml) o con la suscripción de Allay, pagada con tarjeta o con Telegram Stars (hosted).
 billing:
   # Patrones de fecha de Java: cómo se lee “14 de noviembre”, y con el año si no es el actual.
   date: "d 'de' MMMM"
@@ -771,13 +771,13 @@ billing:
   link:
     byok: "&7/allay link es para la suscripción. Ahora este servidor paga con su propia clave. Para cambiar, pon &fprovider.mode: hosted&7 en config.yml y usa &f/allay reload&7."
     created: "&aSe guardó una licencia nueva en &fplugins/Allay/license.key&a. Guárdala para ti: quien la tenga usa tu suscripción."
-    ready: "&6Elige un plan y paga Allay con Telegram Stars:"
-    pay: "&a[Pagar en Telegram]"
-    pay_hover: "&7Abre el bot de Allay en Telegram"
+    ready: "&6Elige un plan y paga Allay:"
+    pay: "&a[Pagar Allay]"
+    pay_hover: "&7Abre el enlace de pago"
     copy: "&7[Copiar enlace]"
     copy_hover: "&7Copia el enlace para abrirlo en otro dispositivo"
     url: "&7Enlace: &f{url}"
-    once: "&8El enlace funciona una vez y durante 24 horas. Quien lo abra primero vincula la suscripción a su Telegram, así que no lo compartas."
+    once: "&8El enlace funciona una vez y durante 24 horas. Quien lo abra primero se queda con la suscripción, así que no lo compartas."
   status:
     base_url: "&7API: &f{url}"
     model: "&7Modelo: &f{model}"

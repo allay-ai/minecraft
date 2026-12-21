@@ -13,6 +13,7 @@ The “Release” workflow takes the notes for a version from its section here, 
 
 ### Improved
 
+- 🧾 **Texts about paying match 7.0.** The help, the pay buttons, and the note on a taken Solo license no longer send you to the Telegram bot: paying and handing a Solo license on happen in `/allay panel`.
 - ⏳ **A busy server makes questions wait, not fail.** When allay.chat already works on many of a server’s questions, a new one waits its turn, and the action bar shows its place in line. [Asking Allay](https://github.com/allay-ai/minecraft/wiki/Asking-Allay)
 - ⚡ **A payment shows up at once.** Right after you pay, Allay checks often, so the new plan works within moments.
 - 🖥️ **allay.chat knows your server better.** Allay sends the server’s player count along with its name and MOTD. The wiki now explains how one license serves a whole BungeeCord or Velocity network. [Paying for the model](https://github.com/allay-ai/minecraft/wiki/Paying-for-the-model)
