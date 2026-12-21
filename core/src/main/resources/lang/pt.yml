@@ -1180,7 +1180,7 @@ panel:
     stars_topup: "Uma recarga de +{percent}% por {stars} ⭐. O link abre o pagamento no Telegram."
     stars_payer: "&8Quem pagar passa a ser quem paga este servidor no bot do Allay. Não encaminhe o link."
     restore_title: "Restaurar uma compra"
-    restore: "O painel de controle do servidor abre na restauração: uma compra no cartão pelo e-mail e número do pedido, Stars pelo bot do Allay."
+    restore: "O painel de controle do servidor abre na restauração: uma compra no cartão pelo e-mail e o ID do pedido do portal do cliente da Polar, Stars pelo bot do Allay."
     allay_title: "Painel do Allay"
     allay_signin: "Entre no painel do Allay do seu backend."
     allay_setup: "Crie a primeira conta do painel do Allay. Você será o dono."
