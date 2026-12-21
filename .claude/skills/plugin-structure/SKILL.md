@@ -5,7 +5,7 @@ description: Where code goes in Allay for Minecraft – the six Gradle modules (
 
 # Allay for Minecraft: where code goes
 
-The plugin and both mods are one program with thin edges. Everything that can run without the game lives in `core`, and each platform adapts the game to it. The wiki’s [Architecture](https://github.com/allay-ai/minecraft/wiki/Architecture) explains the design for people, and the file table in CLAUDE.md (“How it fits together”, “Mods”) says what each file holds. This skill gives the rules for placing new code.
+The plugin and both mods are one program with thin edges. Everything that can run without the game lives in `core`, and each platform adapts the game to it. The wiki’s [Architecture](https://github.com/allay-ai/minecraft/wiki/Architecture) explains the design for people, and the file tables in `.claude/rules/code.md` and `.claude/rules/mods.md` say what each file holds. This skill gives the rules for placing new code.
 
 ## Modules and what they may import
 
@@ -46,4 +46,4 @@ A file holds one concern. Split a file that has grown a second one (as `Billing.
 
 - `./gradlew build` and the smoke checks from CLAUDE.md’s “Checking a change”.
 - `rg "^import (org\.bukkit|net\.minecraft)" core expansion` finds nothing, and `rg "net\.fabricmc|net\.neoforged" modcore/src/main` finds nothing.
-- A moved or new file gets its row in CLAUDE.md’s file table. The wiki’s Architecture changes only when the design does.
+- A moved or new file gets its row in the file table of `.claude/rules/code.md` or, for the mods, `.claude/rules/mods.md`. The wiki’s Architecture changes only when the design does.

@@ -8,7 +8,7 @@ argument-hint: "[what to show]"
 
 Hammerspoon runs `director.lua` (next to this file) and plays a whole scenario in real time: the cursor glides along a curve with easing, clicks land on slots worked out from the window and the GUI scale, keys go to the game. You write the scenario once, send it with one command, and look at one shot at the end. Don't take screenshots between steps to find where to click: the slot math already knows.
 
-The world (time, weather, teleports, items, Allay's commands) is set up through the project's MCP, not typed into chat. Type in the scenario only what the viewer should see a player type. The README's screenshots and clips have their own pipeline, `tools/shots/shoot.py` (CLAUDE.md, “Screenshots”): this skill is for new and one-off scenes.
+The world (time, weather, teleports, items, Allay's commands) is set up through the project's MCP, not typed into chat. Type in the scenario only what the viewer should see a player type. The README's screenshots and clips have their own pipeline, `tools/shots/shoot.py` (`.claude/rules/screenshots.md`): this skill is for new and one-off scenes.
 
 ## Before the first run
 
