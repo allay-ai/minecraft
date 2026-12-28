@@ -2,6 +2,12 @@
 
 The “Release” workflow takes the notes for a version from its section here, unless you type them into its `changelog` field. Since 6.37.0 each version sorts its points under “### New”, “### Improved”, “### Fixed”, and “### Updated” (dependencies), and Allay counts the first three in “What’s new”, the message operators get after an update. Its short summaries for players live in `whats-new/`.
 
+## 7.1.0
+
+### Updated
+
+- ⬆️ Updated ModDevGradle to 2.0.152 and paper-api to build 278.
+
 ## 7.0.1
 
 ### Updated
