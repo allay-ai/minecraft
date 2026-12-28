@@ -1,7 +1,7 @@
 package chat.allay.core.tools
 
 /**
- * The locator bar's rules as the game has them (`ServerWaypointManager` and `WaypointTransmitter` in 26.3), in plain
+ * The locator bar's rules as the game has them (`ServerWaypointManager` and `WaypointTransmitter` in 26.4.1), in plain
  * numbers, so every platform shows other players to Allay exactly as the bar shows them, and tests hold it to the game.
  */
 object LocatorBar {

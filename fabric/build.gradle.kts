@@ -7,9 +7,9 @@ plugins {
   id("com.gradleup.shadow")
 }
 
-val minecraft = "26.3"
+val minecraft = "26.4.1"
 val loader = "0.20.1"
-val fabricApi = "0.170.0+26.3"
+val fabricApi = "0.170.1+26.4.1"
 
 base {
   archivesName = "allay-fabric"
@@ -59,13 +59,13 @@ dependencies {
   shade(project(":core"))
   shade(project(":modcore")) { isTransitive = false }
   // Optional mods: Allay asks them only when they're loaded.
-  // 0.7.2 adds check(CommandSourceStack, …), which LuckPerms 5.5.85 bundles without: stay on 0.7.0 until LuckPerms ships it.
-  compileOnly("me.lucko:fabric-permissions-api:0.7.0")
-  compileOnly("eu.pb4:placeholder-api:3.2.0+26.3") { isTransitive = false }
+  // 0.7.2 checks a CommandSourceStack, which is no longer a SharedSuggestionProvider since 26.4; LuckPerms 5.5.98 bundles it.
+  compileOnly("me.lucko:fabric-permissions-api:0.7.2")
+  compileOnly("eu.pb4:placeholder-api:3.3.0+26.4") { isTransitive = false }
   compileOnly("eu.pb4:common-protection-api:2.0.0") { isTransitive = false }
-  compileOnly("maven.modrinth:flan:26.3-1.12.9-fabric") { isTransitive = false }
+  compileOnly("maven.modrinth:flan:26.4-1.12.9-fabric") { isTransitive = false }
   // The game tests run with Text Placeholder API and a claims provider of their own behind Common Protection API.
-  "gametestImplementation"("eu.pb4:placeholder-api:3.2.0+26.3") { isTransitive = false }
+  "gametestImplementation"("eu.pb4:placeholder-api:3.3.0+26.4") { isTransitive = false }
   "gametestImplementation"("eu.pb4:common-protection-api:2.0.0") { isTransitive = false }
 
   testImplementation(kotlin("test"))

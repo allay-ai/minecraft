@@ -2,6 +2,11 @@
 
 Kurze Zusammenfassungen jeder Allay-Version für Spieler und Serverbetreiber. Das Spiel zeigt sie nach einem Update. Alle Änderungen stehen in CHANGELOG.md.
 
+## 7.1.0
+
+- Allay läuft jetzt auf Minecraft 26.4.1, auf Paper, Spigot, Fabric und NeoForge, und kennt den neuen Trank des Frosts.
+- Allay berechnet Treue und Ausfallschritt am Amboss so wie das Spiel.
+
 ## 7.0.0
 
 - Auf allay.chat bekommt dein Server ein eigenes Kontrollpanel im Browser: Ausgaben, Spieler und Sperren, Server und Lizenz. Du meldest dich per Link aus dem Spiel an, ohne Passwort.

@@ -195,7 +195,8 @@ class ModPlatform(val server: MinecraftServer) : Platform {
   override val scheduler = ModScheduler(server) { on }
   override val enabled get() = on
   override val players: Collection<PlayerAudience> get() = server.playerList.players.map(::ModPlayer)
-  override val console: Audience get() = ModSender(server.createCommandSourceStack())
+  /** The console as the game makes it: in the respawn dimension since 26.4, which is unset only while worlds load. */
+  override val console: Audience get() = ModSender(Mod.consoleOf(server))
   override fun player(id: UUID) = server.playerList.getPlayer(id)?.let(::ModPlayer)
   override fun player(name: String) = server.playerList.getPlayerByName(name)?.let(::ModPlayer)
 
@@ -222,9 +223,8 @@ class ModPlatform(val server: MinecraftServer) : Platform {
    */
   override fun dispatch(who: Audience, command: String): Boolean {
     val source = (who as ModSender).source
-    val dispatcher = server.commands.dispatcher
-    if (dispatcher.root.getChild(command.trim().substringBefore(' ')) == null) return false
-    server.commands.performCommand(dispatcher.parse(command, source), command)
+    if (Mod.commandTree.root.getChild(command.trim().substringBefore(' ')) == null) return false
+    server.commands.performPrefixedCommand(source, command)
     return true
   }
 

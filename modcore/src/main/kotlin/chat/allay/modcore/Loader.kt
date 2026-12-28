@@ -1,6 +1,7 @@
 package chat.allay.modcore
 
 import net.minecraft.commands.CommandSourceStack
+import java.util.function.Predicate
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.crafting.Ingredient
@@ -43,6 +44,12 @@ interface Loader {
 
   /** A permissions mod's answer for a player, or [fallback] without one. */
   fun permission(player: ServerPlayer, permission: String, fallback: Boolean): Boolean
+
+  /**
+   * A command's requirement of [permission], in the loader's own wrapper: since 26.4 the game copies the tree to parse
+   * and to suggest, and refuses a requirement it can't carry over unless the loader made it.
+   */
+  fun requirement(permission: String): Predicate<CommandSourceStack>
 
   /**
    * The id of the mod whose jar holds [type], or null where the loader can't tell: whose a command is, from the class

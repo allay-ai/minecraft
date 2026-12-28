@@ -2,8 +2,9 @@ package chat.allay.neoforge.mixin.client;
 
 import chat.allay.modcore.Elsewhere;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.neoforged.neoforge.client.ClientCommandHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,8 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = ClientCommandHandler.class, remap = false)
 abstract class CommandMergeMixin {
-  @Inject(method = "mergeServerCommands", at = @At("HEAD"))
-  private static void allay$serverCommands(CommandDispatcher<ClientSuggestionProvider> server, CommandBuildContext context, CallbackInfoReturnable<CommandDispatcher<ClientSuggestionProvider>> callback) {
+  // Since 26.4 the public overload builds the server's tree from the packet and hands it to this one.
+  @Inject(method = "mergeServerCommands(Lcom/mojang/brigadier/CommandDispatcher;Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/SuggestionBox;", at = @At("HEAD"))
+  private static void allay$serverCommands(CommandDispatcher<SuggestionContext> server, CommandBuildContext context, CallbackInfoReturnable<SuggestionBox> callback) {
     Elsewhere.serverCommands(server.getRoot().getChildren().stream().map(node -> node.getName()).toList());
   }
 }

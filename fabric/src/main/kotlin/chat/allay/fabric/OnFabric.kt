@@ -2,12 +2,18 @@ package chat.allay.fabric
 
 import chat.allay.core.PlanExtension
 import chat.allay.modcore.Loader
+import chat.allay.modcore.Perms
 import chat.allay.modcore.ModGame
 
 import me.lucko.fabric.api.permissions.v0.Permissions
 import net.fabricmc.fabric.api.recipe.v1.ingredient.FabricIngredient
 import net.fabricmc.loader.api.FabricLoader
+import net.fabricmc.fabric.api.permission.v1.PermissionContext
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.server.permissions.PermissionLevel
+import java.util.function.Predicate
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.crafting.Ingredient
 import java.nio.file.Files
@@ -53,6 +59,18 @@ object OnFabric : Loader {
 
   override fun permission(player: ServerPlayer, permission: String, fallback: Boolean) =
     if (permissions) Permissions.check(player, permission, fallback) else fallback
+
+  // Fabric API hands a requirement the sender, or on a copy of the tree the player behind it and their level.
+  @Suppress("UNCHECKED_CAST")
+  override fun requirement(permission: String): Predicate<CommandSourceStack> = PermissionPredicates.custom<PermissionContextOwner>({ context ->
+    val source = PermissionContext.COMMAND_SOURCE_STACK.takeIf { it in context.keys() }?.let(context::get)
+    val player = PermissionContext.ENTITY.takeIf { it in context.keys() }?.let(context::get) as? ServerPlayer
+    when {
+      source != null -> Perms.check(source, permission)
+      player != null -> Perms.check(player, permission)
+      else -> chat.allay.core.Permissions.byDefault(permission, context.permissionLevel().isEqualOrHigherThan(PermissionLevel.GAMEMASTERS))
+    }
+  }, chat.allay.core.Permissions.byDefault(permission, false)) as Predicate<CommandSourceStack>
 
   override fun integrations(game: ModGame): List<AutoCloseable> {
     if (!Plan.available) return emptyList()

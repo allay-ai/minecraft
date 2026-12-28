@@ -132,8 +132,9 @@ class ToolsTest {
   }
 
   @Test fun `server versions read the same on Spigot and Paper`() {
-    assertEquals("26.3", WorldTools.version("26.3-R0.1-SNAPSHOT"))
-    assertEquals("26.3", WorldTools.version("26.3.build.169-beta"))
+    assertEquals("26.4.1", WorldTools.version("26.4.1-R0.1-SNAPSHOT"))
+    assertEquals("26.4.1", WorldTools.version("26.4.1.build.93-beta"))
+    assertEquals("26.4", WorldTools.version("26.4-R0.1-SNAPSHOT"))
     assertEquals("26.1.2", WorldTools.version("26.1.2-R0.1-SNAPSHOT"))
   }
 }

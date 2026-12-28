@@ -16,7 +16,7 @@ object FireworkItems {
     "creeper" to FireworkExplosion.Shape.CREEPER, "burst" to FireworkExplosion.Shape.BURST,
   )
 
-  private fun colors(names: List<String>) = IntArrayList(names.map { DyeColor.byName(it, DyeColor.WHITE)!!.fireworkColor })
+  private fun colors(names: List<String>) = IntArrayList(names.map { FireworkExplosion.defaultFireworkTint(DyeColor.byName(it, DyeColor.WHITE)!!) })
 
   private fun explosion(star: Fireworks.Star) = FireworkExplosion(SHAPES.getValue(star.shape), colors(star.colors), colors(star.fade), star.trail, star.twinkle)
 

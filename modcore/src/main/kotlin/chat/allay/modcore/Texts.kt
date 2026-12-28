@@ -45,12 +45,12 @@ object Texts {
   /** The game's text with its styles as `§` codes, as Bukkit gives an item's name or lore. */
   fun legacyOf(component: Component): String {
     val out = StringBuilder()
-    component.visit({ style, text ->
+    component.visitWithoutResult({ style, text ->
       if (text.isNotEmpty()) {
         out.append(codes(style))
         out.append(text)
       }
-      Optional.empty<Unit>()
+      Optional.empty()
     }, Style.EMPTY)
     return out.toString()
   }

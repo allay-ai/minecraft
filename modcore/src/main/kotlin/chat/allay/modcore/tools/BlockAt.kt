@@ -45,8 +45,8 @@ class BlockAt(val level: ServerLevel, pos: BlockPos) {
 
   val liquid: Boolean get() = state.liquid()
 
-  /** The biome as Bukkit's `Block.getBiome` reads it: the game's stored cell of 4×4×4 blocks, not the blended biome. */
-  val biome: Holder<Biome> get() = level.getNoiseBiome(x shr 2, y shr 2, z shr 2)
+  /** The biome as Bukkit's `Block.getBiome` reads it: the game's stored cell of 4×4×4 blocks, which the game itself reads since 26.4. */
+  val biome: Holder<Biome> get() = level.getBiome(x, y, z)
 
   /** Distance from the block's middle to [point]. */
   fun distance(point: Vec3) = center.distanceTo(point)

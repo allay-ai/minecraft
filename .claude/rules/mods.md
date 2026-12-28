@@ -7,7 +7,7 @@ paths:
 
 # Mods
 
-Two mods for 26.3, on Fabric and NeoForge, built without remapping (the game ships unobfuscated). Each builds the core's `Allay` for each server the game starts, a dedicated one or the one under a singleplayer world, and drops it when that server stops; a singleplayer game may start many. Kotlin and the libraries are shaded and relocated under `chat.allay.libs`, as in the plugin, so a player needs only Fabric API on Fabric and nothing on NeoForge.
+Two mods for 26.4.1, on Fabric and NeoForge, built without remapping (the game ships unobfuscated). Each builds the core's `Allay` for each server the game starts, a dedicated one or the one under a singleplayer world, and drops it when that server stops; a singleplayer game may start many. Kotlin and the libraries are shaded and relocated under `chat.allay.libs`, as in the plugin, so a player needs only Fabric API on Fabric and nothing on NeoForge.
 
 ## modcore
 

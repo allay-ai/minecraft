@@ -3,6 +3,7 @@ package chat.allay.neoforge
 import chat.allay.core.Permissions
 import chat.allay.core.YamlConfig
 import chat.allay.modcore.Loader
+import chat.allay.modcore.Perms
 import chat.allay.modcore.Folders
 
 import net.minecraft.commands.CommandSourceStack
@@ -13,6 +14,8 @@ import net.neoforged.fml.ModList
 import net.neoforged.fml.loading.FMLPaths
 import net.neoforged.neoforge.common.CommonHooks
 import net.neoforged.neoforge.server.permission.PermissionAPI
+import net.neoforged.neoforge.server.permission.handler.NeoPermissionProviderCheck
+import java.util.function.Predicate
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode
 import net.neoforged.neoforge.server.permission.nodes.PermissionTypes
@@ -72,6 +75,10 @@ object OnNeoForge : Loader {
     }
     event.addNodes(nodes.values)
   }
+
+  // NeoForge's wrapper carries the requirement onto the game's copies of the tree, which know the player behind a sender.
+  override fun requirement(permission: String): Predicate<CommandSourceStack> =
+    NeoPermissionProviderCheck<CommandSourceStack> { supplier -> Perms.check(supplier, supplier.player(), permission) }
 
   // A command block or the console has no player to ask PermissionAPI about.
   override fun permission(source: CommandSourceStack, permission: String, fallback: Boolean) =

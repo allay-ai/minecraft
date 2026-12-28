@@ -48,7 +48,7 @@ object Storage {
     "leather", "feather", "ink_sac", "glow_ink_sac", "wool", "string", "honeycomb", "turtle_scute", "armadillo_scute", "sapling", "moss_block", "dirt", "farmland")
   private val drops = setOf("rotten_flesh", "bone", "spider_eye", "gunpowder", "ender_pearl", "blaze_rod", "slime_ball", "phantom_membrane", "ghast_tear",
     "magma_cream", "shulker_shell", "prismarine_shard", "prismarine_crystals", "breeze_rod", "nautilus_shell", "echo_shard", "arrow", "nether_star", "rabbit_hide",
-    "rabbit_foot", "fermented_spider_eye", "heavy_core", "dragon_breath", "blaze_powder", "ender_eye")
+    "rabbit_foot", "fermented_spider_eye", "heavy_core", "dragon_breath", "blaze_powder", "ender_eye", "ice_ball")
   private val potions = setOf("potion", "splash_potion", "lingering_potion", "glass_bottle", "experience_bottle", "enchanted_book", "brewing_stand", "cauldron",
     "glistering_melon_slice", "golden_carrot", "rabbit_foot", "lapis_block", "book", "writable_book", "written_book", "bookshelf", "chiseled_bookshelf")
   private val toolSuffixes = listOf("_sword", "_pickaxe", "_axe", "_shovel", "_hoe", "_helmet", "_chestplate", "_leggings", "_boots", "_spear")

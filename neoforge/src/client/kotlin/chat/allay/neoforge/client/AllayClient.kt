@@ -2,7 +2,7 @@ package chat.allay.neoforge.client
 
 import chat.allay.modcore.Elsewhere
 
-import com.mojang.brigadier.arguments.StringArgumentType
+import net.minecraft.commands.arguments.StringArgument
 import com.mojang.brigadier.context.CommandContext
 import net.minecraft.client.Minecraft
 import net.minecraft.commands.CommandSourceStack
@@ -24,7 +24,7 @@ class AllayClient(@Suppress("UNUSED_PARAMETER") modBus: IEventBus) {
       Elsewhere.NAMES.forEach { name ->
         // Unknown to the client while the server has its own, so NeoForge sends the command to the server as typed.
         val command = Commands.literal(name).requires { mine() }.executes(::refuse)
-        command.then(Commands.argument("text", StringArgumentType.greedyString()).executes(::refuse))
+        command.then(Commands.argument("text", StringArgument.greedyString()).executes(::refuse))
         event.dispatcher.register(command)
       }
     }

@@ -7,8 +7,8 @@ plugins {
   id("com.gradleup.shadow")
 }
 
-val minecraft = "26.3"
-val neoforgeVersion = "26.3.0.119"
+val minecraft = "26.4.1"
+val neoforgeVersion = "26.4.1.7-beta"
 
 base {
   archivesName = "allay-neoforge"
@@ -95,8 +95,8 @@ dependencies {
   shade(project(":core"))
   shade(project(":modcore")) { isTransitive = false }
   // The game tests run with Text Placeholder API's NeoForge port.
-  "gametestCompileOnly"("eu.pb4:placeholder-api:3.2.0+26.3") { isTransitive = false }
-  "gametestRuntimeOnly"("maven.modrinth:placeholder-api-neoforge:3.2.0+26.3+neoforge") { isTransitive = false }
+  "gametestCompileOnly"("eu.pb4:placeholder-api:3.3.0+26.4") { isTransitive = false }
+  "gametestRuntimeOnly"("maven.modrinth:placeholder-api-neoforge:3.3.0+26.4+neoforge") { isTransitive = false }
 }
 
 kotlin {

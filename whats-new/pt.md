@@ -2,6 +2,11 @@
 
 Resumos curtos de cada versão do Allay para jogadores e donos de servidores, mostrados no jogo depois de uma atualização. Todas as mudanças estão no CHANGELOG.md.
 
+## 7.1.0
+
+- O Allay agora roda no Minecraft 26.4.1, no Paper, Spigot, Fabric e NeoForge, e conhece a nova poção de congelamento.
+- O Allay calcula o preço de Lealdade e Estocada na bigorna como o jogo calcula.
+
 ## 7.0.0
 
 - No allay.chat seu servidor ganha um painel de controle próprio no navegador: gastos, jogadores e bloqueios, servidores e licença. Você entra por um link do jogo, sem senha.

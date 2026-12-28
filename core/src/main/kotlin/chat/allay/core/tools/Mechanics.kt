@@ -84,8 +84,8 @@ object Mechanics {
     "soul_speed" to 8, "swift_sneak" to 8, "sharpness" to 1, "smite" to 2, "bane_of_arthropods" to 2, "knockback" to 2,
     "fire_aspect" to 4, "looting" to 4, "sweeping_edge" to 4, "efficiency" to 1, "silk_touch" to 8, "unbreaking" to 2,
     "fortune" to 4, "power" to 1, "punch" to 4, "flame" to 4, "infinity" to 8, "luck_of_the_sea" to 4, "lure" to 4,
-    "loyalty" to 1, "impaling" to 4, "riptide" to 4, "channeling" to 8, "multishot" to 4, "quick_charge" to 2, "piercing" to 1,
-    "mending" to 4, "vanishing_curse" to 8, "density" to 2, "breach" to 4, "wind_burst" to 4,
+    "loyalty" to 2, "impaling" to 4, "riptide" to 4, "channeling" to 8, "multishot" to 4, "quick_charge" to 2, "piercing" to 1,
+    "mending" to 4, "vanishing_curse" to 8, "density" to 2, "breach" to 4, "wind_burst" to 4, "lunge" to 2,
   )
 
   fun bookWeight(enchantment: String): Int = max(1, (ANVIL_COSTS[enchantment] ?: 4) / 2)
@@ -168,7 +168,7 @@ object Mechanics {
   data class Combined(val result: AnvilPiece, val cost: Int)
 
   /**
-   * One anvil use, priced as the game's `AnvilMenu.createResult` (26.3) does, leaving out repairs and renaming: both
+   * One anvil use, priced as the game's `AnvilMenu.createResult` (26.4.1) does, leaving out repairs and renaming: both
    * repair costs, then each enchantment on the right at its new level (equal levels go one up, to the maximum) times
    * its cost, plus 1 for every conflict. Null when the anvil shows nothing: a book on the left of an item, or nothing
    * on the right that fits.
@@ -251,7 +251,7 @@ object Mechanics {
   private const val KEEP = 24
 
   /**
-   * Each enchantment's lowest enchanting cost as the game's data has it (26.3): the cost at level 1 and its rise per
+   * Each enchantment's lowest enchanting cost as the game's data has it (26.4.1): the cost at level 1 and its rise per
    * level. A grindstone pays back from these; an enchantment a data pack or mod adds counts as 1 here, and the mods read
    * the game's own value instead.
    */

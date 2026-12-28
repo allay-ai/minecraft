@@ -178,6 +178,7 @@ object Brewing {
     "speed" to "swiftness", "jump" to "leaping", "jump_boost" to "leaping", "instant_health" to "healing", "health" to "healing",
     "heal" to "healing", "instant_damage" to "harming", "damage" to "harming", "regen" to "regeneration", "fire_res" to "fire_resistance",
     "night" to "night_vision", "invisible" to "invisibility", "breathing" to "water_breathing", "slow_fall" to "slow_falling",
+    "freeze" to "freezing", "frozen" to "freezing",
     // The names the game shows for the 1.21 potions differ from their ids.
     "infestation" to "infested", "wind_charging" to "wind_charged", "turtle" to "turtle_master",
   )

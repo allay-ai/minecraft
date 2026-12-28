@@ -75,7 +75,7 @@ abstract class Menu(val player: ServerPlayer, size: Int, private val title: Stri
   companion object {
     private val TYPES = mapOf(1 to MenuType.GENERIC_9x1, 2 to MenuType.GENERIC_9x2, 3 to MenuType.GENERIC_9x3, 4 to MenuType.GENERIC_9x4, 5 to MenuType.GENERIC_9x5, 6 to MenuType.GENERIC_9x6)
 
-    private val FILLER = ItemStack(Items.STAINED_GLASS_PANE.gray()).apply { set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay(true, linkedSetOf())) }
+    private val FILLER = ItemStack(Items.STAINED_GLASS_PANE.gray()).apply { set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay(false, true, linkedSetOf())) }
 
     /** Ticks open windows once a second; the mod calls it at start. */
     fun start() {

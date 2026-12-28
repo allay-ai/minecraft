@@ -13,10 +13,10 @@ val paper: SourceSet by sourceSets.creating
 
 dependencies {
   "paperCompileOnly"(project(":core"))
-  "paperCompileOnly"("io.papermc.paper:paper-api:26.3.build.278-stable")
+  "paperCompileOnly"("io.papermc.paper:paper-api:26.4.1.build.93-beta")
   implementation(paper.output)
   implementation(project(":core"))
-  compileOnly("org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT")
+  compileOnly("org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT")
   // Shaded and relocated: bStats refuses to run from its own package.
   implementation("org.bstats:bstats-bukkit:3.2.1")
   compileOnly("me.clip:placeholderapi:2.12.3")
@@ -24,7 +24,7 @@ dependencies {
   compileOnly("com.mairwunnx:worldapi-expansion:2.1.0")
   compileOnly("com.github.GriefPrevention:GriefPrevention:16.18.8") { isTransitive = false }
 
-  testImplementation("org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT")
+  testImplementation("org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT")
   testImplementation(kotlin("test"))
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
@@ -81,7 +81,7 @@ modrinth {
   versionName = "Allay AI ${project.version} for Spigot and Paper"
   versionType = "release"
   uploadFile.set(tasks.shadowJar)
-  gameVersions.addAll("26.3")
+  gameVersions.addAll("26.4.1")
   loaders.addAll("spigot", "paper", "purpur")
   changelog = changelogText
   syncBodyFrom = rootProject.file("MODRINTH.md").readText()
@@ -104,7 +104,7 @@ hangarPublish {
     platforms {
       register(Platforms.PAPER) {
         jar = tasks.shadowJar.flatMap { it.archiveFile }
-        platformVersions = listOf("26.3")
+        platformVersions = listOf("26.4.1")
       }
     }
   }

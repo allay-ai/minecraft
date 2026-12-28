@@ -5,7 +5,8 @@ import chat.allay.core.Permissions
 import chat.allay.modcore.tools.ToolContext
 
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.StringArgumentType
+import net.minecraft.commands.arguments.StringArgument
+import net.minecraft.commands.suggestions.SuggestionProviders
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.minecraft.commands.CommandSourceStack
@@ -116,26 +117,41 @@ object Mod {
     targets.filter { it.uuid != sender.uuid }.forEach { history.whisper(sender.audience, it.audience, message) }
   }
 
+  /**
+   * The server's whole command tree, as the loader hands it to every mod to register in. Since 26.4 the game's
+   * `Commands` keeps only copies of it, one to parse and one to suggest, so the commands catalog and [ModPlatform.dispatch]
+   * read the tree from here. A new tree (`/reload`, another world in singleplayer) replaces it.
+   */
+  @Volatile var commandTree: CommandDispatcher<CommandSourceStack> = CommandDispatcher()
+    private set
+
+  /** The server console's command source; the overworld's while the game has no respawn dimension yet. */
+  fun consoleOf(server: MinecraftServer): CommandSourceStack = server.createCommandSourceStack() ?: server.createCommandSourceStack(server.overworld())
+
   /** `/ask`, `/askall`, `/askx`, and `/allay`, with the same words after them as on Bukkit, read by the core. */
   fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
+    commandTree = dispatcher
     mapOf("ask" to Permissions.ASK, "askall" to Permissions.ASKALL, "askx" to Permissions.ASKX, "allay" to null).forEach { (name, permission) ->
       val command: LiteralArgumentBuilder<CommandSourceStack> = Commands.literal(name)
-      if (permission != null) command.requires { Perms.check(it, permission) }
+      if (permission != null) command.requires(loader.requirement(permission))
       command.executes { run(it, name, "") }
       command.then(
-        Commands.argument("text", StringArgumentType.greedyString())
-          .suggests { context, builder ->
+        // The game's own wrapper: since 26.4 it copies the tree and takes only arguments it can send.
+        Commands.argument("text", StringArgument.greedyString())
+          // Since 26.4 a suggestion the client asks the server for is the game's kind, and knows the player, not the sender.
+          .suggests(SuggestionProviders.serverOnly { server, context, builder ->
             val allay = allay
             if (allay != null && name == "allay") {
               val typed = builder.remaining
               val args = typed.split(" ")
               val start = builder.createOffset(builder.start + typed.lastIndexOf(' ') + 1)
-              allay.commands.complete(context.source.audience, name, args).filter { it.startsWith(args.last(), ignoreCase = true) }.forEach(start::suggest)
-              return@suggests start.buildFuture()
+              val who = (context.source.entity() as? ServerPlayer)?.audience ?: ModSender(consoleOf(server))
+              allay.commands.complete(who, name, args).filter { it.startsWith(args.last(), ignoreCase = true) }.forEach(start::suggest)
+              return@serverOnly start.buildFuture()
             }
             builder.buildFuture()
-          }
-          .executes { run(it, name, StringArgumentType.getString(it, "text")) },
+          })
+          .executes { run(it, name, StringArgument.getString(it, "text")) },
       )
       dispatcher.register(command)
     }

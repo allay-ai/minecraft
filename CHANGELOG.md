@@ -4,9 +4,18 @@ The “Release” workflow takes the notes for a version from its section here, 
 
 ## 7.1.0
 
+### New
+
+- 🧊 **Runs on Minecraft 26.4.1.** Allay runs on Paper and Spigot, Fabric, and NeoForge 26.4.1; Paper's and NeoForge's builds for it are still beta. It knows the new Freezing potion and sorts ice balls with the other mob drops.
+- ⚠️ **Before you update:** move the server to 26.4.1 first. This version of Allay doesn't start on 26.3; Allay 7.0.1 stays on the stores for it.
+
+### Fixed
+
+- 🔨 **Anvil prices for Loyalty and Lunge.** Allay's anvil cost estimate now matches the game for both.
+
 ### Updated
 
-- ⬆️ Updated ModDevGradle to 2.0.152 and paper-api to build 278.
+- ⬆️ Updated ModDevGradle to 2.0.152, Fabric API to 0.170.1, NeoForge to 26.4.1.7-beta, NeoForm to 26.4.1-1, paper-api to build 93, Text Placeholder API to 3.3.0, Open Parties and Claims' API to 0.34.2, Flan's API to its 26.4 build, and fabric-permissions-api to 0.7.2.
 
 ## 7.0.1
 

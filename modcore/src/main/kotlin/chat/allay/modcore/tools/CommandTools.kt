@@ -8,11 +8,12 @@ import chat.allay.modcore.Mod
 import chat.allay.modcore.ModSender
 
 import com.mojang.brigadier.CommandDispatcher
+import com.mojang.brigadier.exceptions.CommandSyntaxException
 import com.mojang.brigadier.tree.CommandNode
 import com.mojang.brigadier.tree.RootCommandNode
 import kotlinx.serialization.json.JsonObject
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.commands.Commands
+import net.minecraft.commands.ParseContext
 import net.minecraft.server.MinecraftServer
 
 /**
@@ -29,7 +30,7 @@ object CommandTools {
   private const val DEPTH = 4
 
   fun catalog(server: MinecraftServer): CommandCatalog<CommandNode<CommandSourceStack>> {
-    val dispatcher = server.commands.dispatcher
+    val dispatcher = Mod.commandTree
     return cache.get(listOf(dispatcher, dispatcher.root.children.size)) { build(dispatcher) }
   }
 
@@ -86,15 +87,20 @@ object CommandTools {
    * as it parses them before it runs anything. A parse runs nothing.
    */
   fun check(server: MinecraftServer, source: CommandSourceStack, line: String): Check {
-    val dispatcher = server.commands.dispatcher
+    val dispatcher = Mod.commandTree
     val label = CommandCatalog.label(line)
     val node = dispatcher.root.getChild(label) ?: return Check(Verdict.UNKNOWN)
     val owner = if (':' in label) label.substringBefore(':') else catalog(server).entries.firstOrNull { it.name == label || label in it.aliases }?.source
     if (!node.canUse(source)) return Check(Verdict.FORBIDDEN, owner)
     val usage = runCatching { dispatcher.getSmartUsage(RootCommandNode<CommandSourceStack>().also { it.addChild(node) }, source)[node] }.getOrNull()?.let { "/$it" }
-    val parse = dispatcher.parse(line.trim().removePrefix("/"), source)
-    Commands.getParseException(parse)?.let { return Check(Verdict.SYNTAX, owner, usage, it.message) }
-    if (parse.context.lastChild.command == null) return Check(Verdict.SYNTAX, owner, usage, "the command is incomplete")
+    // The game parses on its own copy of the tree (26.4): a command the tree knows that fails to unpack is either
+    // typed wrong, with the game's reason, or stops before anything runs.
+    try {
+      server.commands.parseBox().parse(line.trim().removePrefix("/"), ParseContext.of(source)).unpack()
+    } catch (e: CommandSyntaxException) {
+      val incomplete = e.type == CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand()
+      return Check(Verdict.SYNTAX, owner, usage, if (incomplete) "the command is incomplete" else e.message)
+    }
     return Check(Verdict.OK, owner, usage)
   }
 
@@ -103,10 +109,10 @@ object CommandTools {
 
     override fun run(context: ToolContext, args: JsonObject): ToolOutput {
       val config = context.features.config()
-      val source = (context.asker as? ModSender)?.source ?: context.server.createCommandSourceStack()
+      val source = (context.asker as? ModSender)?.source ?: Mod.consoleOf(context.server)
       // hidden_plugins names mods by id or by name; commands know them by id.
       val hidden = config.tools.hiddenPlugins.let { names -> names + Mod.loader.mods().filter { it.name.lowercase() in names }.map { it.id.lowercase() } }
-      val dispatcher = context.server.commands.dispatcher
+      val dispatcher = Mod.commandTree
       return catalog(context.server).run(context.lang, args, hidden, config.blockedCommands, { it.canUse(source) }, { check(context.server, source, it) }) { usage(dispatcher, source, it) }
     }
   }

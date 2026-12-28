@@ -59,9 +59,9 @@ Allay is **EU (GDPR) and US privacy law friendly**. Here is what it does with pl
 ## Get started
 
 1. Install Allay on Java 25:
-   - **Spigot or Paper 26.3:** the Spigot version’s jar into `plugins/`, then restart the server.
-   - **Fabric 26.3:** the Fabric version’s jar and [Fabric API](https://modrinth.com/mod/fabric-api) into `mods/` of a server or of your own game. Kotlin is inside, so nothing else is needed.
-   - **NeoForge 26.3:** the NeoForge version’s jar into `mods/` of a server or of your own game. Kotlin is inside, so nothing else is needed.
+   - **Spigot or Paper 26.4.1:** the Spigot version’s jar into `plugins/`, then restart the server.
+   - **Fabric 26.4.1:** the Fabric version’s jar and [Fabric API](https://modrinth.com/mod/fabric-api) into `mods/` of a server or of your own game. Kotlin is inside, so nothing else is needed.
+   - **NeoForge 26.4.1:** the NeoForge version’s jar into `mods/` of a server or of your own game. Kotlin is inside, so nothing else is needed.
 2. As an operator, run `/allay panel` for a subscription, or put your own OpenRouter key into `provider.byok` in `config.yml` (`plugins/Allay/` on Spigot and Paper, `config/allay/` in the mods) and run `/allay reload`. In singleplayer the world’s owner can do it, cheats or not.
 3. Type `/ask how do I craft a beacon?`.
 

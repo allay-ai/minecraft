@@ -3,7 +3,7 @@ package chat.allay.core.tools
 import kotlin.math.abs
 
 /**
- * The game's spawn protection in plain numbers (`DedicatedServer.isUnderSpawnProtection` in 26.3), for a platform
+ * The game's spawn protection in plain numbers (`DedicatedServer.isUnderSpawnProtection` in 26.4.1), for a platform
  * that can't ask the game itself: nobody may build near the world spawn but operators, and only once there are any.
  */
 object SpawnProtection {

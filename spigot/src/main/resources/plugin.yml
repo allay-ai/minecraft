@@ -2,7 +2,7 @@ name: Allay
 version: '${version}'
 description: 'An AI helper in chat, named after the friendly mob: ask about the game with /ask or right in chat mode, with answers grounded in your inventory, surroundings, and this server, in each player''s language.'
 main: chat.allay.spigot.Zygote
-api-version: '26.3'
+api-version: '26.4.1'
 author: MairwunNx
 website: https://github.com/allay-ai/minecraft
 prefix: Allay

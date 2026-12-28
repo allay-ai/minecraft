@@ -231,7 +231,7 @@ class InfoGameTests {
     helper.assertTrue(!world.containsKey("seed"), "no seed for a survivor: $world")
     val server = result(asker, "get_server")
     equal(helper, server["software"]!!.jsonPrimitive.content, WorldTools.SOFTWARE, "software")
-    equal(helper, server["version"]!!.jsonPrimitive.content, "26.3", "game version")
+    equal(helper, server["version"]!!.jsonPrimitive.content, "26.4.1", "game version")
     helper.assertTrue(server["online"]!!.jsonPrimitive.int >= 1, "the asker is online")
     val mods = server["mods"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content }
     helper.assertTrue("Allay" in mods, "Allay lists itself: $mods")

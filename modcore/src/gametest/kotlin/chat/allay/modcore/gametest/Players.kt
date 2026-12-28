@@ -59,6 +59,10 @@ object Players {
     player.connection.handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket())
     val world = helper.absoluteVec(at)
     player.teleportTo(world.x, world.y, world.z)
+    // Facing south, as the tests build ahead of it: since 26.4 a new player doesn't always join facing that way.
+    player.yRot = 0f
+    player.yHeadRot = 0f
+    player.xRot = 0f
     return player
   }
 

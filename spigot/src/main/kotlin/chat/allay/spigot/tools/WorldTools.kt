@@ -204,7 +204,7 @@ object WorldTools {
     }
   }
 
-  /** `26.3-R0.1-SNAPSHOT` on Spigot and `26.3.build.169-beta` on Paper both mean 26.3. */
+  /** `26.4.1-R0.1-SNAPSHOT` on Spigot and `26.4.1.build.93-beta` on Paper both mean 26.4.1. */
   fun version(bukkitVersion: String): String = Regex("^\\d+(\\.\\d+)*").find(bukkitVersion)?.value?.let { found ->
     if (".build" in bukkitVersion) bukkitVersion.substringBefore(".build") else found
   } ?: bukkitVersion

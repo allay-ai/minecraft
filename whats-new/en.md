@@ -2,6 +2,11 @@
 
 Short summaries of each Allay version for players and server owners, shown in the game after an update. CHANGELOG.md has every change.
 
+## 7.1.0
+
+- Allay now runs on Minecraft 26.4.1, on Paper, Spigot, Fabric, and NeoForge, and knows the new Freezing potion.
+- Allay prices Loyalty and Lunge at the anvil the way the game does.
+
 ## 7.0.0
 
 - On allay.chat your server gets its own control panel in the browser: spending, players and bans, your servers, and the license. A link from the game signs you in, no password needed.

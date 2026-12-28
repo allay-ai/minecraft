@@ -2,6 +2,11 @@
 
 Resúmenes breves de cada versión de Allay para jugadores y dueños de servidores, que el juego muestra tras una actualización. Todos los cambios están en CHANGELOG.md.
 
+## 7.1.0
+
+- Allay ya funciona en Minecraft 26.4.1, en Paper, Spigot, Fabric y NeoForge, y conoce la nueva poción de congelación.
+- Allay calcula el precio de Lealtad y Estocada en el yunque igual que el juego.
+
 ## 7.0.0
 
 - En allay.chat tu servidor tiene su propio panel de control en el navegador: gastos, jugadores y bloqueos, servidores y licencia. Entras con un enlace desde el juego, sin contraseña.
