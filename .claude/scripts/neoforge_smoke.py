@@ -70,10 +70,11 @@ def neoforge(game, wanted, java):
     if not wanted:
         prefix = game + (".0." if game.count(".") == 1 else ".")
         versions = re.findall(r"<version>([^<]+)</version>", fetch(f"{MAVEN}/maven-metadata.xml").decode())
-        releases = [v for v in versions if v.startswith(prefix) and re.fullmatch(r"[\d.]+", v)]
+        # Any release counts, a beta too: NeoForge marks its first builds for a game version so.
+        releases = [v for v in versions if v.startswith(prefix) and re.fullmatch(r"[\d.]+(-beta)?", v)]
         if not releases:
             sys.exit(f"NeoForge: no release for {game}")
-        wanted = max(releases, key=lambda v: [int(p) for p in v.split(".")])
+        wanted = max(releases, key=lambda v: [int(p) for p in v.removesuffix("-beta").split(".")])
     print(f"NeoForge {wanted} for {game}")
     home = os.path.join(CACHE, f"server-{wanted}")
     if not os.path.exists(os.path.join(home, "libraries", "net", "neoforged", "neoforge", wanted, "unix_args.txt")):
